@@ -77,6 +77,11 @@
     if (!f) return 0;
     return f.v.stock == null ? 20 : f.v.stock;
   }
+  // modo de cada colección: "venta" (carrito + Mercado Pago), "cotizar" (obra única, precio a consultar)
+  // o "proximamente" (se muestra, pero aún no se vende).
+  const modo = (p) => { const c = CAT.collections.find((x) => x.handle === p.collection); return (c && c.modo) || "venta"; };
+  const vendible = (p) => modo(p) === "venta";
+  const WA = (txt) => `https://wa.me/${esc(CFG.whatsapp || "56935733021")}?text=${encodeURIComponent(txt)}`;
   const inStock = (v) => v.stock == null || v.stock > 0;
   const productAvailable = (p) => p.variants.some(inStock);
   const minPrice = (p) => Math.min(...p.variants.map((v) => v.price));
@@ -93,6 +98,15 @@
 
   // ---------- vistas ----------
   function card(p) {
+    const m = modo(p);
+    if (m !== "venta") {
+      return `<a class="card ${m}" href="#/p/${esc(p.handle)}">
+        <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
+          <span class="badge ${m === "proximamente" ? "soon" : ""}">${m === "cotizar" ? "Pieza única" : "Próximamente"}</span></div>
+        <h3>${esc(prettyTitle(p.title))}</h3>
+        <span class="price muted">${m === "cotizar" ? "Precio a consultar" : "Muy pronto"}</span>
+      </a>`;
+    }
     const sold = !productAvailable(p);
     const multi = new Set(p.variants.map((v) => v.price)).size > 1;
     const cmp = p.variants[0].compareAt;
@@ -115,13 +129,13 @@
     const sections = shown.map((c) => {
       const ps = CAT.products.filter((p) => p.collection === c.handle)
         .sort((a, b) => productAvailable(b) - productAvailable(a));
-      return `<section>
-        <div class="colhead"><div><h2>${esc(c.title)}</h2><p>${esc(c.description)}</p></div>
+      return `<section class="col-${esc(c.modo || "venta")}">
+        <div class="colhead"><div>${c.modo === "proximamente" ? `<span class="pill">Próximamente</span>` : c.modo === "cotizar" ? `<span class="pill">Precio a consultar</span>` : ""}<h2>${esc(c.title)}</h2><p>${esc(c.description)}</p></div>
           ${colHandle ? "" : `<a class="tab" href="#/c/${esc(c.handle)}">Ver todo</a>`}</div>
         <div class="grid">${ps.map(card).join("")}</div></section>`;
     }).join("");
     app.innerHTML = `<div class="hero"><p class="eyebrow">Tienda oficial</p><h1>${colHandle ? esc(shown[0] ? shown[0].title : "Tienda") : "Arte para llevar"}</h1>
-      <p>Obras originales, fine art prints, street wear y coleccionables de Nicolás Sark «PEW1». Pago seguro con Mercado Pago y despacho a todo Chile.</p></div>
+      <p>Obras originales de la serie Animal Interior, fine art prints y coleccionables de Nicolás Sark «PEW1». Pago seguro con Mercado Pago y despacho a todo Chile. La ropa PEW1 llega muy pronto.</p></div>
       ${tabs}${sections || `<p class="empty">No encontramos esa colección.</p>`}`;
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
@@ -139,6 +153,7 @@
     const images = p.images.length ? p.images : [cover(p)];
 
     const current = () => p.variants.find((v) => p.options.every((o, i) => v.options[i] === sel[i])) || null;
+    const m = modo(p);
 
     function render() {
       const v = current();
@@ -157,7 +172,17 @@
         <div class="info">
           <p class="eyebrow">${esc(col ? col.title : "")}</p>
           <h1>${esc(prettyTitle(p.title))}</h1>
-          <span class="price">${v ? clp(v.price) : clp(minPrice(p))}${v && v.compareAt ? `<s>${clp(v.compareAt)}</s>` : ""}</span>
+          ${m === "cotizar" ? `<span class="price">Precio a consultar</span>
+          <span class="stock">Pieza única · firmada · certificado de autenticidad</span>
+          <div class="buy">
+            <a class="btn" href="${WA(`Hola PEW1, me interesa la obra original «${prettyTitle(p.title)}». ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+            <a class="btn ghost" href="mailto:contactosark@icloud.com?subject=${encodeURIComponent("Obra original: " + prettyTitle(p.title))}">Escribir por correo</a>
+          </div>
+          <p class="note">Te respondo con el valor, opciones de pago y el despacho o retiro de la obra. ¿Buscas algo más accesible? Mira los <a href="#/c/fine-art-print">fine art prints</a> de esta serie.</p>`
+          : m === "proximamente" ? `<span class="price">Próximamente</span>
+          <span class="stock">Estamos preparando la nueva colección de ropa PEW1.</span>
+          <div class="buy"><a class="btn" href="${WA(`Hola PEW1, avísame cuando esté disponible «${prettyTitle(p.title)}».`)}" target="_blank" rel="noopener">Avísame cuando llegue</a></div>`
+          : `<span class="price">${v ? clp(v.price) : clp(minPrice(p))}${v && v.compareAt ? `<s>${clp(v.compareAt)}</s>` : ""}</span>
           <span class="stock ${v && v.stock != null && v.stock > 0 && v.stock <= 3 ? "low" : ""}">${esc(stockTxt)}</span>
           ${p.options.map((o, i) => `<div class="opt"><fieldset><legend>${esc(o.name)}</legend><div class="chips">
             ${o.values.map((val) => {
@@ -170,8 +195,7 @@
             <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Agotado"}</button>
             <button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>
           </div>
-          ${p.shipping === "cotizar" ? `<p class="note"><b>Envío por cotizar.</b> Coordinamos contigo el embalaje y despacho de la obra después del pago, o puedes retirarla en el taller.</p>`
-            : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis sobre ${clp(ENVIO.gratisDesde)}</b>.</p>`}
+          <p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis sobre ${clp(ENVIO.gratisDesde)}</b>.</p>`}
           ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
         </div>
       </div>`;
@@ -309,8 +333,8 @@
 
   const PAGES = {
     despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras sobre ${clp(ENVIO.gratisDesde)}</b>.</p>
-      <p>Los fine art prints, posters y street wear se preparan en hasta <b>10 días hábiles</b>. Te enviamos el número de seguimiento por correo.</p>
-      <p>Las <b>obras originales</b> se embalan a medida: el despacho se cotiza y coordina contigo después de la compra. También puedes retirarla en el taller.</p>
+      <p>Los fine art prints, posters y coleccionables se preparan en hasta <b>10 días hábiles</b>. Te enviamos el número de seguimiento por correo.</p>
+      <p>Las <b>obras originales</b> se cotizan directamente con el artista: el embalaje y despacho se coordinan a medida, o puedes retirarla en el taller.</p>
       <p>Para envíos fuera de Chile, escríbenos por WhatsApp antes de comprar.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
@@ -344,7 +368,7 @@
       const j = await r.json();
       if (!j.ok) return;
       PAGO_ACTIVO = !!j.pago_activo;
-      for (const p of CAT.products) for (const v of p.variants) {
+      for (const p of CAT.products) if (vendible(p)) for (const v of p.variants) {
         if (v.id in j.disponible) v.stock = j.disponible[v.id];
         else v.stock = 0;                     // ya no se vende
       }
@@ -357,7 +381,7 @@
       CAT = c;
       await Promise.race([cargarStock(), new Promise((r) => setTimeout(r, 2500))]);
       // Limpia del carrito variantes que ya no existen
-      cart.write(cart.read().filter((i) => findVariant(i.v)));
+      cart.write(cart.read().filter((i) => { const f = findVariant(i.v); return f && vendible(f.p); }));
       window.addEventListener("hashchange", route);
       route();
     })

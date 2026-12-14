@@ -8,133 +8,74 @@
  "collections": [
   {
    "handle": "originals",
-   "title": "Animal Interior — Serie 2026",
-   "description": "Obras originales en acrílico sobre tela. Piezas únicas, firmadas y con certificado de autenticidad."
+   "title": "Obras originales",
+   "description": "Serie Animal Interior 2026. Acrílico sobre tela, piezas únicas firmadas con certificado de autenticidad. Precio a consultar.",
+   "modo": "cotizar"
   },
   {
    "handle": "fine-art-print",
    "title": "Fine Art Print",
-   "description": "Impresiones fine art de edición limitada, firmadas por el artista."
-  },
-  {
-   "handle": "pew1-street-wear",
-   "title": "PEW1 Street Wear",
-   "description": "Ropa urbana con las obras de la serie."
-  },
-  {
-   "handle": "siz-street-wear",
-   "title": "SIZ Street Wear",
-   "description": "Ropa urbana creada por grafiteros del sur de Chile, en homenaje a nuestro hermano SIZE."
+   "description": "Réplicas fine art de las obras originales en edición limitada, firmadas por el artista.",
+   "modo": "venta"
   },
   {
    "handle": "poster",
-   "title": "Poster",
-   "description": "Impresión poster de ilustración digital."
+   "title": "Posters",
+   "description": "Impresión poster de ilustración digital.",
+   "modo": "venta"
   },
   {
    "handle": "coleccionables",
    "title": "Coleccionables",
-   "description": "Tazones, stickers y postales PEW1."
+   "description": "Tazones, stickers y postales PEW1.",
+   "modo": "venta"
+  },
+  {
+   "handle": "pew1-street-wear",
+   "title": "PEW1 Street Wear",
+   "description": "Ropa urbana con las obras de la serie.",
+   "modo": "proximamente"
+  },
+  {
+   "handle": "siz-street-wear",
+   "title": "SIZ Street Wear",
+   "description": "Ropa urbana creada por grafiteros del sur de Chile, en homenaje a nuestro hermano SIZE.",
+   "modo": "proximamente"
   },
   {
    "handle": "personalizadas",
    "title": "Prendas personalizadas",
-   "description": "Diseña tu prenda con arte PEW1."
+   "description": "Diseña tu prenda con arte PEW1.",
+   "modo": "proximamente"
   }
  ],
  "products": [
   {
-   "id": "9513795584097",
-   "handle": "calma",
-   "title": "Calma",
+   "id": "7447328358497",
+   "handle": "rugido-original-paint",
+   "title": "Rugido",
    "collection": "originals",
    "type": "Pintura Original",
    "tags": [
     "estado:disponible",
-    "n:7",
+    "n:1",
     "Painting",
     "Paints",
     "serie:animal-interior"
    ],
-   "description": "Un perfil sereno, una garza que vigila a sus espaldas y una garcilla posada en la rama: nadie en el cuadro se apura. La calma es otra manera de estar acompañado.\nObra VII de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
+   "description": "La pantera abre las fauces sobre el rostro sereno; el colibrí se sostiene en el vértice exacto entre la furia y la calma. Rugir también es una forma de nombrarse.\nObra I de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
    "options": [],
    "images": [
-    "img/calma-bfbb8d.jpg"
+    "img/rugido-original-paint-2003f3.jpg",
+    "img/rugido-original-paint-7bded6.jpg",
+    "img/rugido-original-paint-bda640.jpg",
+    "img/rugido-original-paint-663ab0.jpg",
+    "img/rugido-original-paint-ea032a.jpg"
    ],
    "shipping": "cotizar",
    "variants": [
     {
-     "id": "49462214262881",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 650000,
-     "compareAt": null,
-     "stock": 1,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "9513795485793",
-   "handle": "selva",
-   "title": "Selva",
-   "collection": "originals",
-   "type": "Pintura Original",
-   "tags": [
-    "estado:disponible",
-    "n:6",
-    "Painting",
-    "Paints",
-    "serie:animal-interior"
-   ],
-   "description": "El tigre irrumpe sobre el rostro bajo la gorra; el tucán, de colores imposibles, sostiene la mirada en el verde. La selva también se lleva por dentro.\nObra VI de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
-   "options": [],
-   "images": [
-    "img/selva-3caef1.jpg"
-   ],
-   "shipping": "cotizar",
-   "variants": [
-    {
-     "id": "49462214164577",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 650000,
-     "compareAt": null,
-     "stock": 1,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7623378501729",
-   "handle": "persistencia-original-paint-copia",
-   "title": "Resguardo",
-   "collection": "originals",
-   "type": "Pintura Original",
-   "tags": [
-    "estado:disponible",
-    "n:5",
-    "Painting",
-    "Paints",
-    "serie:animal-interior"
-   ],
-   "description": "Dos dóberman montan guardia alrededor de la calma; entre sus fauces, un colibrí bebe sin miedo. Lo feroz no siempre amenaza: a veces custodia lo más frágil.\nObra V de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
-   "options": [],
-   "images": [
-    "img/persistencia-original-paint-copia-da6651.jpg",
-    "img/persistencia-original-paint-copia-6f2daf.jpg",
-    "img/persistencia-original-paint-copia-d3b15e.jpg",
-    "img/persistencia-original-paint-copia-42a8cf.jpg",
-    "img/persistencia-original-paint-copia-49534a.jpg"
-   ],
-   "shipping": "cotizar",
-   "variants": [
-    {
-     "id": "46191644049505",
+     "id": "42729430351969",
      "title": "",
      "options": [],
      "sku": null,
@@ -219,43 +160,6 @@
    ]
   },
   {
-   "id": "7447328358497",
-   "handle": "rugido-original-paint",
-   "title": "Rugido",
-   "collection": "originals",
-   "type": "Pintura Original",
-   "tags": [
-    "estado:disponible",
-    "n:1",
-    "Painting",
-    "Paints",
-    "serie:animal-interior"
-   ],
-   "description": "La pantera abre las fauces sobre el rostro sereno; el colibrí se sostiene en el vértice exacto entre la furia y la calma. Rugir también es una forma de nombrarse.\nObra I de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
-   "options": [],
-   "images": [
-    "img/rugido-original-paint-2003f3.jpg",
-    "img/rugido-original-paint-7bded6.jpg",
-    "img/rugido-original-paint-bda640.jpg",
-    "img/rugido-original-paint-663ab0.jpg",
-    "img/rugido-original-paint-ea032a.jpg"
-   ],
-   "shipping": "cotizar",
-   "variants": [
-    {
-     "id": "42729430351969",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 650000,
-     "compareAt": null,
-     "stock": 1,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
    "id": "7447315546209",
    "handle": "sagrado-prohibido-original-paint",
    "title": "Sagrado Prohibido",
@@ -282,6 +186,109 @@
      "title": "",
      "options": [],
      "sku": "ORIGINAL01",
+     "price": 650000,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7623378501729",
+   "handle": "persistencia-original-paint-copia",
+   "title": "Resguardo",
+   "collection": "originals",
+   "type": "Pintura Original",
+   "tags": [
+    "estado:disponible",
+    "n:5",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "description": "Dos dóberman montan guardia alrededor de la calma; entre sus fauces, un colibrí bebe sin miedo. Lo feroz no siempre amenaza: a veces custodia lo más frágil.\nObra V de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
+   "options": [],
+   "images": [
+    "img/persistencia-original-paint-copia-da6651.jpg",
+    "img/persistencia-original-paint-copia-6f2daf.jpg",
+    "img/persistencia-original-paint-copia-d3b15e.jpg",
+    "img/persistencia-original-paint-copia-42a8cf.jpg",
+    "img/persistencia-original-paint-copia-49534a.jpg"
+   ],
+   "shipping": "cotizar",
+   "variants": [
+    {
+     "id": "46191644049505",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 650000,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "9513795485793",
+   "handle": "selva",
+   "title": "Selva",
+   "collection": "originals",
+   "type": "Pintura Original",
+   "tags": [
+    "estado:disponible",
+    "n:6",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "description": "El tigre irrumpe sobre el rostro bajo la gorra; el tucán, de colores imposibles, sostiene la mirada en el verde. La selva también se lleva por dentro.\nObra VI de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
+   "options": [],
+   "images": [
+    "img/selva-3caef1.jpg"
+   ],
+   "shipping": "cotizar",
+   "variants": [
+    {
+     "id": "49462214164577",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 650000,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "9513795584097",
+   "handle": "calma",
+   "title": "Calma",
+   "collection": "originals",
+   "type": "Pintura Original",
+   "tags": [
+    "estado:disponible",
+    "n:7",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "description": "Un perfil sereno, una garza que vigila a sus espaldas y una garcilla posada en la rama: nadie en el cuadro se apura. La calma es otra manera de estar acompañado.\nObra VII de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
+   "options": [],
+   "images": [
+    "img/calma-bfbb8d.jpg"
+   ],
+   "shipping": "cotizar",
+   "variants": [
+    {
+     "id": "49462214262881",
+     "title": "",
+     "options": [],
+     "sku": null,
      "price": 650000,
      "compareAt": null,
      "stock": 1,
@@ -656,6 +663,234 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7588008296545",
+   "handle": "poster-gray",
+   "title": "POSTER GRAY",
+   "collection": "poster",
+   "type": "",
+   "tags": [],
+   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
+   "options": [],
+   "images": [
+    "img/poster-gray-aa41f3.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "45104214540385",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 10000,
+     "compareAt": null,
+     "stock": 10,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7588008231009",
+   "handle": "poster-red-and-green",
+   "title": "POSTER RED AND GREEN",
+   "collection": "poster",
+   "type": "",
+   "tags": [],
+   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
+   "options": [],
+   "images": [
+    "img/poster-red-and-green-a4c907.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "45104214179937",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 10000,
+     "compareAt": null,
+     "stock": 10,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7588008067169",
+   "handle": "poster-copia",
+   "title": "POSTER CYAN",
+   "collection": "poster",
+   "type": "",
+   "tags": [],
+   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
+   "options": [],
+   "images": [
+    "img/poster-copia-54fe98.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "45104213885025",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 10000,
+     "compareAt": null,
+     "stock": 10,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7588008034401",
+   "handle": "poster",
+   "title": "POSTER",
+   "collection": "poster",
+   "type": "",
+   "tags": [],
+   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
+   "options": [],
+   "images": [
+    "img/poster-9db019.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "45104213852257",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 10000,
+     "compareAt": null,
+     "stock": 10,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7550228332641",
+   "handle": "set-stickers-pew1-graffiti-copia",
+   "title": "SET STICKERS PEW1 MURAL",
+   "collection": "coleccionables",
+   "type": "Stickers",
+   "tags": [
+    "stickers"
+   ],
+   "description": "Set Stickers Mural\nMedidas : 12x10 cm c/u\n5 Unidades .",
+   "options": [],
+   "images": [
+    "img/set-stickers-pew1-graffiti-copia-34ea99.jpg",
+    "img/set-stickers-pew1-graffiti-copia-36db15.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "44329569910881",
+     "title": "",
+     "options": [],
+     "sku": "STK02",
+     "price": 5000,
+     "compareAt": null,
+     "stock": 16,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7586069413985",
+   "handle": "set-postales",
+   "title": "SET POSTALES",
+   "collection": "coleccionables",
+   "type": "",
+   "tags": [
+    "Postal"
+   ],
+   "description": "Set de 5 postales\nFormato 10 × 15 cm\nImpresión de alta calidad.\nAcabado profesional.\nEdición Murales por Latino America Edición fotográfica de autor.\nPerfectas para enmarcar, regalar o coleccionar.\nENVIO GRATIS",
+   "options": [],
+   "images": [
+    "img/set-postales-a26aa2.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "45099612668001",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 22000,
+     "compareAt": null,
+     "stock": 30,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7550228201569",
+   "handle": "set-stickers-pew1-graffiti",
+   "title": "SET STICKERS PEW1 GRAFFITI",
+   "collection": "coleccionables",
+   "type": "Stickers",
+   "tags": [
+    "stickers"
+   ],
+   "description": "Set 5 Stickers Graffiti",
+   "options": [],
+   "images": [
+    "img/set-stickers-pew1-graffiti-f861c8.jpg",
+    "img/set-stickers-pew1-graffiti-ee08d1.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "44329560146017",
+     "title": "",
+     "options": [],
+     "sku": "STK01",
+     "price": 5000,
+     "compareAt": null,
+     "stock": 20,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "7448428937313",
+   "handle": "tazones-pew1",
+   "title": "Tazones PEW1",
+   "collection": "coleccionables",
+   "type": "Ceramica",
+   "tags": [
+    "Tazones"
+   ],
+   "description": "Tazones 1 Oz - Edicion Limitad",
+   "options": [],
+   "images": [
+    "img/tazones-pew1-52f09c.jpg",
+    "img/tazones-pew1-e4418d.jpg",
+    "img/tazones-pew1-152064.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "42733460652129",
+     "title": "",
+     "options": [],
+     "sku": null,
+     "price": 12000,
+     "compareAt": null,
+     "stock": 15,
      "image": null,
      "grams": 0
     }
@@ -2438,234 +2673,6 @@
      "price": 25000,
      "compareAt": null,
      "stock": 0,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7588008296545",
-   "handle": "poster-gray",
-   "title": "POSTER GRAY",
-   "collection": "poster",
-   "type": "",
-   "tags": [],
-   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
-   "options": [],
-   "images": [
-    "img/poster-gray-aa41f3.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "45104214540385",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 10000,
-     "compareAt": null,
-     "stock": 10,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7588008231009",
-   "handle": "poster-red-and-green",
-   "title": "POSTER RED AND GREEN",
-   "collection": "poster",
-   "type": "",
-   "tags": [],
-   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
-   "options": [],
-   "images": [
-    "img/poster-red-and-green-a4c907.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "45104214179937",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 10000,
-     "compareAt": null,
-     "stock": 10,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7588008067169",
-   "handle": "poster-copia",
-   "title": "POSTER CYAN",
-   "collection": "poster",
-   "type": "",
-   "tags": [],
-   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
-   "options": [],
-   "images": [
-    "img/poster-copia-54fe98.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "45104213885025",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 10000,
-     "compareAt": null,
-     "stock": 10,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7588008034401",
-   "handle": "poster",
-   "title": "POSTER",
-   "collection": "poster",
-   "type": "",
-   "tags": [],
-   "description": "Poster ilustracion Digital -\nIlustración digital realizada en 3D y Procreate.\nTAMAÑO A4",
-   "options": [],
-   "images": [
-    "img/poster-9db019.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "45104213852257",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 10000,
-     "compareAt": null,
-     "stock": 10,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7550228332641",
-   "handle": "set-stickers-pew1-graffiti-copia",
-   "title": "SET STICKERS PEW1 MURAL",
-   "collection": "coleccionables",
-   "type": "Stickers",
-   "tags": [
-    "stickers"
-   ],
-   "description": "Set Stickers Mural\nMedidas : 12x10 cm c/u\n5 Unidades .",
-   "options": [],
-   "images": [
-    "img/set-stickers-pew1-graffiti-copia-34ea99.jpg",
-    "img/set-stickers-pew1-graffiti-copia-36db15.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "44329569910881",
-     "title": "",
-     "options": [],
-     "sku": "STK02",
-     "price": 5000,
-     "compareAt": null,
-     "stock": 16,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7586069413985",
-   "handle": "set-postales",
-   "title": "SET POSTALES",
-   "collection": "coleccionables",
-   "type": "",
-   "tags": [
-    "Postal"
-   ],
-   "description": "Set de 5 postales\nFormato 10 × 15 cm\nImpresión de alta calidad.\nAcabado profesional.\nEdición Murales por Latino America Edición fotográfica de autor.\nPerfectas para enmarcar, regalar o coleccionar.\nENVIO GRATIS",
-   "options": [],
-   "images": [
-    "img/set-postales-a26aa2.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "45099612668001",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 22000,
-     "compareAt": null,
-     "stock": 30,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7550228201569",
-   "handle": "set-stickers-pew1-graffiti",
-   "title": "SET STICKERS PEW1 GRAFFITI",
-   "collection": "coleccionables",
-   "type": "Stickers",
-   "tags": [
-    "stickers"
-   ],
-   "description": "Set 5 Stickers Graffiti",
-   "options": [],
-   "images": [
-    "img/set-stickers-pew1-graffiti-f861c8.jpg",
-    "img/set-stickers-pew1-graffiti-ee08d1.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "44329560146017",
-     "title": "",
-     "options": [],
-     "sku": "STK01",
-     "price": 5000,
-     "compareAt": null,
-     "stock": 20,
-     "image": null,
-     "grams": 0
-    }
-   ]
-  },
-  {
-   "id": "7448428937313",
-   "handle": "tazones-pew1",
-   "title": "Tazones PEW1",
-   "collection": "coleccionables",
-   "type": "Ceramica",
-   "tags": [
-    "Tazones"
-   ],
-   "description": "Tazones 1 Oz - Edicion Limitad",
-   "options": [],
-   "images": [
-    "img/tazones-pew1-52f09c.jpg",
-    "img/tazones-pew1-e4418d.jpg",
-    "img/tazones-pew1-152064.jpg"
-   ],
-   "shipping": "normal",
-   "variants": [
-    {
-     "id": "42733460652129",
-     "title": "",
-     "options": [],
-     "sku": null,
-     "price": 12000,
-     "compareAt": null,
-     "stock": 15,
      "image": null,
      "grams": 0
     }

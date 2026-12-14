@@ -1,0 +1,389 @@
+/* PEW1 — landing: fondo aerosol, motion al hacer scroll, obras desde la tienda y portafolio interactivo. */
+(function () {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const clp = (n) => "$" + Math.round(n).toLocaleString("es-CL");
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const WSP = "56935733021";
+  const wa = (t) => `https://wa.me/${WSP}?text=${encodeURIComponent(t)}`;
+  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+  /* ---------- fondo aerosol (mismo ajuste que la landing anterior) ---------- */
+  if (!REDUCED && window.PEW1Aerosol) {
+    try { window.PEW1Aerosol.init($("#aerosol"), { intensity: 1.15, fade: 0.012, density: 1.1, maxDPR: 2 }); }
+    catch (e) { $("#aerosol").style.display = "none"; }
+  }
+
+  /* ---------- título del hero palabra por palabra ---------- */
+  $$("[data-split]").forEach((h) => {
+    let i = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((w) => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(" ")); return; }
+            const outer = document.createElement("span"); outer.className = "w";
+            const inner = document.createElement("span"); inner.textContent = w;
+            inner.style.animationDelay = (0.08 + i++ * 0.07) + "s";
+            outer.appendChild(inner); frag.appendChild(outer);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(h);
+  });
+
+  /* ---------- aparición al entrar en pantalla ---------- */
+  const io = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  const watch = (root = document) => $$("[data-reveal]:not(.in), .tile:not(.in)", root).forEach((el) => io.observe(el));
+  watch();
+
+  /* ---------- contadores ---------- */
+  const cio = new IntersectionObserver((ents) => ents.forEach((e) => {
+    if (!e.isIntersecting) return;
+    cio.unobserve(e.target);
+    const el = e.target, to = +el.dataset.count, pre = el.dataset.prefix || "";
+    if (REDUCED) return;
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = clamp((t - t0) / 1400, 0, 1), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      el.textContent = pre + v;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), { threshold: 0.6 });
+  $$("[data-count]").forEach((el) => cio.observe(el));
+
+  /* ---------- menú móvil ---------- */
+  const burger = $("[data-burger]"), menu = $("[data-menu]");
+  const setMenu = (open) => {
+    burger.setAttribute("aria-expanded", open); menu.hidden = !open;
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  burger.addEventListener("click", () => setMenu(menu.hidden));
+  $$("a", menu).forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+  /* ---------- cursor ---------- */
+  if (FINE && !REDUCED) {
+    const cur = $(".cursor");
+    let cx = -100, cy = -100, tx = -100, ty = -100;
+    addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; cur.classList.add("on"); }, { passive: true });
+    document.addEventListener("mouseleave", () => cur.classList.remove("on"));
+    document.addEventListener("mouseover", (e) => cur.classList.toggle("big", !!e.target.closest("a,button,.tile,.obra,input,textarea")));
+    const loop = () => { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); };
+    loop();
+  }
+
+  /* ---------- obras del hero siguen al mouse ---------- */
+  if (FINE && !REDUCED) {
+    const floats = $$("[data-depth]");
+    addEventListener("mousemove", (e) => {
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      floats.forEach((f) => { const d = +f.dataset.depth; f.style.transform = `translate(${-x * d}px,${-y * d}px)`; });
+    }, { passive: true });
+  }
+
+  /* =================================================================
+     Datos: obras y prints desde la tienda; portafolio desde data/
+     ================================================================= */
+  const prettyTitle = (t) => t !== t.toUpperCase() ? t : t.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  const ficha = (d) => { const m = /(Acr[ií]lico[^\n·]*·\s*[\d,.]+\s*[×x]\s*[\d,.]+\s*cm)/i.exec(d || ""); return m ? m[1] : "Acrílico sobre tela · 2026"; };
+  const numOf = (p) => { const t = (p.tags || []).find((x) => x.startsWith("n:")); return t ? +t.slice(2) : 99; };
+
+  fetch("/tienda/catalogo.json").then((r) => r.json()).then((cat) => {
+    // --- obras originales (precio a consultar) ---
+    const obras = cat.products.filter((p) => p.collection === "originals").sort((a, b) => numOf(a) - numOf(b));
+    const track = $("[data-hs-track]");
+    track.innerHTML = obras.map((p) => {
+      const n = numOf(p), t = prettyTitle(p.title);
+      return `<article class="obra">
+        <a class="ph" href="/tienda/#/p/${esc(p.handle)}" aria-label="Ver ficha de ${esc(t)}"><img src="/tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy"><span class="num">${ROMAN[n] || n} / VIII</span></a>
+        <h3>${esc(t)}</h3>
+        <p class="ficha">${esc(ficha(p.description))}</p>
+        <div class="acts">
+          <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Cotizar</a>
+          <a href="/tienda/#/p/${esc(p.handle)}">Ver ficha</a>
+        </div>
+      </article>`;
+    }).join("") + `<div class="obra end"><span class="pill">Serie completa</span><h3>Animal Interior</h3>
+        <p class="ficha">Ocho obras, ocho almas. Conoce la serie completa, su historia y las piezas por revelar.</p>
+        <a class="btn" href="/animal-interior/">Ver la serie</a></div>`;
+    $("[data-hs-total]").textContent = String(obras.length).padStart(2, "0");
+    setupTilt($$(".obra .ph", track));
+    layout();
+
+    // --- prints ---
+    const prints = cat.products.filter((p) => p.collection === "fine-art-print");
+    $("[data-prints]").innerHTML = prints.map((p, i) => {
+      const min = Math.min(...p.variants.map((v) => v.price));
+      const t = prettyTitle(p.title).replace(/^Fine Art Print\s*/i, "");
+      return `<a class="print" href="/tienda/#/p/${esc(p.handle)}" data-reveal style="--d:${(i % 4) * 0.07}s">
+        <div class="ph"><img src="/tienda/${esc(p.images[0])}" alt="Fine art print ${esc(t)}" loading="lazy"></div>
+        <h3>${esc(t)}</h3><span>Desde ${clp(min)}</span></a>`;
+    }).join("");
+    watch($("[data-prints]"));
+  }).catch(() => { $("[data-hs-track]").innerHTML = `<p class="lead" style="padding:0 var(--pad)">Mira las obras en <a href="/animal-interior/">la serie Animal Interior</a>.</p>`; });
+
+  let GALLERY = [];
+  fetch("/data/portafolio.json").then((r) => r.json()).then((pf) => {
+    // --- murales destacados (tarjetas apiladas) ---
+    $("[data-stack]").innerHTML = pf.destacados.map((m, i) => `
+      <article class="stack-card" style="--i:${i}">
+        <img src="/assets/portafolio/${esc(m.img)}.jpg" alt="${esc(m.titulo)}${m.lugar ? ", " + esc(m.lugar) : ""}" loading="${i < 2 ? "eager" : "lazy"}">
+        <div class="stack-info">
+          <div>
+            <div class="where">${m.lugar ? `<span>${esc(m.lugar)}</span>` : ""}${m.anio ? `<span class="y">${esc(m.anio)}</span>` : ""}</div>
+            <h3>${esc(m.titulo)}</h3>
+            <p>${esc(m.texto)}</p>
+          </div>
+          <span class="idx">${String(i + 1).padStart(2, "0")}</span>
+        </div>
+      </article>`).join("");
+
+    // --- galería filtrable ---
+    GALLERY = pf.galeria;
+    const g = $("[data-gallery]");
+    g.innerHTML = GALLERY.map((it, i) => `
+      <figure class="tile" data-cat="${esc(it.cat)}" data-i="${i}" tabindex="0" role="button" aria-label="Ampliar ${esc(it.titulo)}">
+        <img src="/assets/portafolio/sm/${esc(it.img)}.jpg" alt="${esc(it.titulo)}" loading="lazy">
+        <figcaption><span>${esc(it.titulo)}</span>${it.lugar ? `<span>${esc(it.lugar)}</span>` : ""}</figcaption>
+      </figure>`).join("");
+    setFilter("todo");
+    g.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t) openLb(+t.dataset.i); });
+    g.addEventListener("keydown", (e) => { const t = e.target.closest(".tile"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLb(+t.dataset.i); } });
+
+    // --- ruta ---
+    buildRuta(pf.ruta);
+    layout();
+  });
+
+  /* ---------- filtros ---------- */
+  const LIMIT = 12;
+  let curFilter = "todo", expanded = false;
+  function setFilter(f, keep) {
+    if (!keep) expanded = false;
+    curFilter = f;
+    $$("[data-filters] button").forEach((b) => b.setAttribute("aria-selected", b.dataset.f === f));
+    let n = 0, hiddenMore = 0;
+    $$(".tile").forEach((t) => {
+      const show = f === "todo" || t.dataset.cat === f;
+      const extra = show && !expanded && n >= LIMIT;
+      if (show) n++;
+      if (extra) hiddenMore++;
+      const was = t.classList.contains("in") && !t.classList.contains("out") && !t.classList.contains("more");
+      t.classList.toggle("out", !show);
+      t.classList.toggle("more", extra);
+      if (show && !extra && !(keep && was)) { t.classList.remove("in"); setTimeout(() => t.classList.add("in"), 30 + (n % 12) * 35); }
+    });
+    const mb = $("[data-more]");
+    mb.hidden = hiddenMore === 0;
+    mb.textContent = `Ver ${hiddenMore} fotos más`;
+  }
+  $("[data-more]").addEventListener("click", () => { expanded = true; setFilter(curFilter, true); });
+  $("[data-filters]").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setFilter(b.dataset.f); });
+  $$("[data-goto-filter]").forEach((a) => a.addEventListener("click", () => setTimeout(() => setFilter(a.dataset.gotoFilter), 350)));
+
+  /* ---------- visor ---------- */
+  const lb = $("[data-lightbox]"), lbImg = $("[data-lb-img]"), lbCap = $("[data-lb-cap]");
+  let lbList = [], lbPos = 0, lastFocus = null;
+  function openLb(i) {
+    lbList = $$(".tile:not(.out)").map((t) => +t.dataset.i);
+    lbPos = Math.max(0, lbList.indexOf(i));
+    lastFocus = document.activeElement;
+    showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; $("[data-lb-close]").focus();
+  }
+  function showLb() {
+    const it = GALLERY[lbList[lbPos]];
+    lbImg.src = `/assets/portafolio/${it.img}.jpg`; lbImg.alt = it.titulo;
+    lbCap.innerHTML = `<b>${esc(it.titulo)}</b>${it.lugar ? " · " + esc(it.lugar) : ""} <span style="opacity:.6">· ${lbPos + 1} / ${lbList.length}</span>`;
+  }
+  const step = (d) => { lbPos = (lbPos + d + lbList.length) % lbList.length; showLb(); };
+  const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); };
+  $("[data-lb-close]").onclick = closeLb;
+  $("[data-lb-prev]").onclick = () => step(-1);
+  $("[data-lb-next]").onclick = () => step(1);
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+  addEventListener("keydown", (e) => {
+    if (lb.hidden) return;
+    if (e.key === "Escape") closeLb(); else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+  });
+  let sx = null;
+  lb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+
+  /* ---------- mapa de la ruta ---------- */
+  const PX = (lon) => (lon + 82) * 10, PY = (lat) => (13 - lat) * 9.565;
+  // Contorno simplificado de Sudamérica (lat, lon)
+  const COAST = [[12.4,-71.7],[11,-74.8],[9.4,-75.8],[8.6,-77.4],[7,-77.8],[4,-77.4],[1.8,-78.8],[-1,-80.4],[-2.2,-80.9],[-4.6,-81.3],[-6,-81],[-8,-79.4],[-12,-77.1],[-14,-76.3],[-15.5,-75],[-18,-70.4],[-20,-70.2],[-23.6,-70.4],[-27,-70.9],[-30,-71.4],[-33,-71.7],[-36.8,-73.1],[-39.8,-73.4],[-41.8,-73.9],[-44,-74.5],[-47,-75.6],[-50,-75.4],[-52.5,-74.8],[-54,-72],[-55,-68],[-54.8,-65.3],[-52.4,-68.4],[-50,-68.9],[-47.7,-65.9],[-45,-67.5],[-42.5,-63.8],[-40.8,-62.3],[-38.9,-62.1],[-36.3,-56.7],[-34.9,-56.2],[-33.7,-53.4],[-30,-50.2],[-28.5,-48.8],[-25.4,-48.4],[-23,-43.2],[-22,-41],[-20.3,-40.3],[-18,-39.2],[-13,-38.5],[-10.9,-37],[-8,-34.9],[-5.2,-35.5],[-3.7,-38.5],[-2.5,-44.3],[-1.4,-48.5],[0,-50],[1.8,-50.6],[4,-51.6],[5.8,-55],[5.8,-57],[6.8,-58.2],[8.5,-60],[10.6,-61.9],[10.6,-63.5],[10.5,-66],[11.5,-69.9],[12.4,-71.7]];
+  let routeLen = 0;
+  function buildRuta(ruta) {
+    const svg = $("[data-map]"), tip = $("[data-tip]");
+    const land = COAST.map(([la, lo], i) => (i ? "L" : "M") + PX(lo).toFixed(1) + " " + PY(la).toFixed(1)).join(" ") + "Z";
+    let grid = "";
+    for (let lo = -80; lo <= -35; lo += 10) grid += `<line x1="${PX(lo)}" y1="0" x2="${PX(lo)}" y2="660"/>`;
+    for (let la = 10; la >= -55; la -= 10) grid += `<line x1="0" y1="${PY(la)}" x2="480" y2="${PY(la)}"/>`;
+    // ciudades con coordenadas (en orden cronológico de primera visita)
+    const cities = [];
+    ruta.forEach((r) => {
+      if (r.lat == null) return;
+      let c = cities.find((x) => x.ciudad === r.ciudad);
+      if (!c) cities.push(c = { ciudad: r.ciudad, pais: r.pais, lat: r.lat, lon: r.lon, ev: [] });
+    });
+    ruta.forEach((r) => { const c = cities.find((x) => x.ciudad === r.ciudad); if (c) c.ev.push(r); });
+    const pts = cities.map((c) => [PX(c.lon), PY(c.lat)]);
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0;
+      d += ` Q${(mx - dy * 0.12).toFixed(1)} ${(my + dx * 0.12).toFixed(1)} ${x1} ${y1}`;
+    }
+    svg.innerHTML = `<g class="grid">${grid}</g><path class="land" d="${land}"/><path class="route" d="${d}"/>` +
+      cities.map((c, i) => {
+        const x = PX(c.lon), y = PY(c.lat), right = ["Santiago", "Aguaytía", "Caldera"].includes(c.ciudad) ? false : x < 330;
+        return `<g class="city" data-pais="${esc(c.pais)}" data-k="${i}" tabindex="0" role="button" aria-label="${esc(c.ciudad)}, ${esc(c.pais)}">
+          <circle class="halo" cx="${x}" cy="${y}" r="6"/><circle class="c" cx="${x}" cy="${y}" r="4.5"/>
+          <text x="${right ? x + 10 : x - 10}" y="${y + 4}" text-anchor="${right ? "start" : "end"}">${esc(c.ciudad)}</text></g>`;
+      }).join("");
+    // los nombres muy juntos en Colombia se superponen: deja solo uno visible
+    $$(".city", svg).forEach((g) => { if (["Pamplona", "Chinácota", "Arauca"].includes(g.querySelector("text").textContent)) g.querySelector("text").style.display = "none"; });
+    const route = $(".route", svg);
+    routeLen = route.getTotalLength();
+    route.style.strokeDasharray = routeLen; route.style.strokeDashoffset = REDUCED ? 0 : routeLen;
+
+    const showTip = (g) => {
+      const c = cities[+g.dataset.k], box = svg.getBoundingClientRect(), circ = g.querySelector(".c");
+      const cb = circ.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(c.ciudad)} · ${esc(c.pais)}</b>` + c.ev.map((e) => `${e.anio} — ${esc(e.evento)}`).join("<br>");
+      tip.style.left = (cb.left + cb.width / 2 - box.left) + "px"; tip.style.top = (cb.top - box.top) + "px"; tip.hidden = false;
+    };
+    $$(".city", svg).forEach((g) => {
+      g.addEventListener("mouseenter", () => showTip(g));
+      g.addEventListener("focus", () => showTip(g));
+      g.addEventListener("mouseleave", () => (tip.hidden = true));
+      g.addEventListener("blur", () => (tip.hidden = true));
+      g.addEventListener("click", () => { selectCountry(g.dataset.pais); showTip(g); });
+    });
+
+    // píldoras por país + línea de tiempo
+    const paises = ["Todos", "Chile", "Argentina", "Brasil", "Perú", "Colombia"];
+    const box = $("[data-countries]");
+    box.innerHTML = paises.map((p) => `<button type="button" data-p="${p}" aria-pressed="${p === "Todos"}">${p}<small>${p === "Todos" ? ruta.length : ruta.filter((r) => r.pais === p).length}</small></button>`).join("");
+    box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) selectCountry(b.dataset.p); });
+    function selectCountry(p) {
+      $$("button", box).forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === p));
+      $$(".city", svg).forEach((g) => { g.classList.toggle("dim", p !== "Todos" && g.dataset.pais !== p); g.classList.toggle("hot", g.dataset.pais === p); });
+      const list = ruta.filter((r) => p === "Todos" || r.pais === p).slice().sort((a, b) => b.anio - a.anio);
+      $("[data-timeline]").innerHTML = list.map((r, i) => `<li style="animation-delay:${i * 0.04}s"><span class="y">${r.anio}</span> · <span class="c">${esc(r.pais)}</span><span class="e">${esc(r.evento)}</span><span class="c">${esc(r.ciudad)}</span></li>`).join("");
+    }
+    selectCountry("Todos");
+  }
+
+  /* ---------- inclinación 3D de las obras ---------- */
+  function setupTilt(els) {
+    if (!FINE || REDUCED) return;
+    els.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+      });
+      el.addEventListener("mouseleave", () => (el.style.transform = ""));
+    });
+  }
+
+  /* ---------- cotizador ---------- */
+  const form = $("[data-cotiza]");
+  $$("[data-choice] button", form).forEach((b) => b.addEventListener("click", () => {
+    $$("button", b.parentNode).forEach((x) => x.setAttribute("aria-pressed", x === b));
+  }));
+  const m2 = $("[data-m2]"), m2o = $("[data-m2-out]");
+  const upd = () => (m2o.textContent = (+m2.value >= 300 ? "300+ " : m2.value + " ") + "m²");
+  m2.addEventListener("input", upd); upd();
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const tipo = ($("[data-choice] [aria-pressed=true]", form) || {}).textContent || "";
+    const txt = `Hola PEW1, quiero cotizar un proyecto.\n• Tipo: ${tipo}\n• Superficie aprox.: ${m2o.textContent}` +
+      (f.get("ciudad") ? `\n• Ciudad: ${f.get("ciudad")}` : "") + (f.get("idea") ? `\n• Idea: ${f.get("idea")}` : "") +
+      (f.get("nombre") ? `\nSoy ${f.get("nombre")}.` : "");
+    window.open(wa(txt), "_blank", "noopener");
+  });
+
+  /* =================================================================
+     Motion ligado al scroll (un solo bucle con requestAnimationFrame)
+     ================================================================= */
+  const nav = $("[data-nav]"), bar = $(".progress span");
+  const hs = $("[data-hscroll]"), hsTrack = $("[data-hs-track]"), hsBar = $("[data-hs-bar]"), hsIdx = $("[data-hs-index]");
+  const spyLinks = $$("[data-spy]");
+  const spyTargets = spyLinks.map((a) => $(a.getAttribute("href")));
+  let hsDist = 0, lastY = scrollY, ticking = false;
+
+  function layout() {
+    if (REDUCED) { hs.classList.add("native"); hs.style.height = ""; hsDist = 0; return; }
+    hs.classList.remove("native");
+    hsDist = Math.max(0, hsTrack.scrollWidth - innerWidth);
+    hs.style.height = (innerHeight + hsDist) + "px";
+    onScroll();
+  }
+  addEventListener("resize", () => { clearTimeout(layout._t); layout._t = setTimeout(layout, 120); });
+  addEventListener("load", layout);
+
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, vh = innerHeight;
+    bar.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - vh), 0, 1)})`;
+    if (menu.hidden) nav.classList.toggle("hide", y > lastY + 4 && y > 400);
+    if (y < lastY - 4) nav.classList.remove("hide");
+    lastY = y;
+
+    // obras: scroll vertical -> desplazamiento horizontal
+    if (hsDist > 0) {
+      const top = hs.offsetTop, p = clamp((y - top) / hsDist, 0, 1);
+      hsTrack.style.transform = `translate3d(${-p * hsDist}px,0,0)`;
+      hsBar.style.transform = `scaleX(${p})`;
+      const cards = hsTrack.children.length - 1;
+      hsIdx.textContent = String(clamp(Math.round(p * (cards - 1)) + 1, 1, Math.max(cards, 1))).padStart(2, "0");
+    }
+
+    // tarjetas apiladas: la de abajo empuja y achica a la anterior
+    const cards = $$(".stack-card");
+    cards.forEach((c, i) => {
+      const next = cards[i + 1], img = c.firstElementChild;
+      const r = c.getBoundingClientRect();
+      img.style.transform = `scale(${1.08 - clamp(1 - r.top / vh, 0, 1) * 0.06})`;
+      if (!next) return;
+      const p = clamp(1 - (next.getBoundingClientRect().top - r.top) / vh, 0, 1);
+      c.style.transform = `scale(${1 - p * 0.07})`;
+      c.style.filter = `brightness(${1 - p * 0.45})`;
+    });
+
+    // parallax suave
+    $$("[data-speed]").forEach((el) => {
+      const r = el.getBoundingClientRect(), mid = r.top + r.height / 2 - vh / 2;
+      el.style.transform = `translate3d(0,${mid * +el.dataset.speed}px,0)`;
+    });
+
+    // ruta: el trazo se dibuja al recorrer la sección
+    const route = $(".route");
+    if (route && routeLen && !REDUCED) {
+      const r = $("[data-map]").getBoundingClientRect();
+      const p = clamp((vh - r.top) / (vh * 0.9 + r.height * 0.4), 0, 1);
+      route.style.strokeDashoffset = routeLen * (1 - p);
+    }
+
+    // sección activa en el menú
+    let on = -1;
+    spyTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < vh * 0.4) on = i; });
+    spyLinks.forEach((a, i) => a.classList.toggle("on", i === on));
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  layout();
+})();
