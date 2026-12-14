@@ -1,0 +1,227 @@
+{
+ "products": [
+  {
+   "id": 9513795584097,
+   "handle": "calma",
+   "title": "Calma",
+   "tags": [
+    "estado:disponible",
+    "n:7",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>Un perfil sereno, una garza que vigila a sus espaldas y una garcilla posada en la rama: nadie en el cuadro se apura. La calma es otra manera de estar acompañado.</p><p>Obra VII de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela · 130 × 100 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/calma-bfbb8d.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 49462214262881,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 9513795485793,
+   "handle": "selva",
+   "title": "Selva",
+   "tags": [
+    "estado:disponible",
+    "n:6",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>El tigre irrumpe sobre el rostro bajo la gorra; el tucán, de colores imposibles, sostiene la mirada en el verde. La selva también se lleva por dentro.</p><p>Obra VI de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela · 130 × 100 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/selva-3caef1.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 49462214164577,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7623378501729,
+   "handle": "persistencia-original-paint-copia",
+   "title": "Resguardo",
+   "tags": [
+    "estado:disponible",
+    "n:5",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>Dos dóberman montan guardia alrededor de la calma; entre sus fauces, un colibrí bebe sin miedo. Lo feroz no siempre amenaza: a veces custodia lo más frágil.</p><p>Obra V de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela · 130 × 100 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/persistencia-original-paint-copia-da6651.jpg"
+    },
+    {
+     "src": "/tienda/img/persistencia-original-paint-copia-6f2daf.jpg"
+    },
+    {
+     "src": "/tienda/img/persistencia-original-paint-copia-d3b15e.jpg"
+    },
+    {
+     "src": "/tienda/img/persistencia-original-paint-copia-42a8cf.jpg"
+    },
+    {
+     "src": "/tienda/img/persistencia-original-paint-copia-49534a.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 46191644049505,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7610848116833,
+   "handle": "sombras-y-vuelo-original-paint-copia",
+   "title": "Persistencia",
+   "tags": [
+    "estado:disponible",
+    "n:2",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>Dos cuervos custodian a la mujer que decide no huir. Persistir es permanecer cuando todo alrededor empuja hacia el vuelo.</p><p>Obra II de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela · 130 × 100 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-copia-268d0d.jpg"
+    },
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-copia-4e4cf5.jpg"
+    },
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-copia-121157.jpg"
+    },
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-copia-c0fa89.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 45817346719841,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7447328456801,
+   "handle": "sombras-y-vuelo-original-paint",
+   "title": "Sombras y Vuelo",
+   "tags": [
+    "estado:disponible",
+    "n:3",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>En la penumbra azul, el cuervo emprende el gesto que la figura todavía no se atreve a hacer. Toda sombra guarda, en algún pliegue, un ala.</p><p>Obra III de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela (pintura flúor) · 130 × 100 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-f491c5.jpg"
+    },
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-0d80c1.jpg"
+    },
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-3f7567.jpg"
+    },
+    {
+     "src": "/tienda/img/sombras-y-vuelo-original-paint-3f3624.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 42729430483041,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7447328358497,
+   "handle": "rugido-original-paint",
+   "title": "Rugido",
+   "tags": [
+    "estado:disponible",
+    "n:1",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>La pantera abre las fauces sobre el rostro sereno; el colibrí se sostiene en el vértice exacto entre la furia y la calma. Rugir también es una forma de nombrarse.</p><p>Obra I de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela · 130 × 100 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/rugido-original-paint-2003f3.jpg"
+    },
+    {
+     "src": "/tienda/img/rugido-original-paint-7bded6.jpg"
+    },
+    {
+     "src": "/tienda/img/rugido-original-paint-bda640.jpg"
+    },
+    {
+     "src": "/tienda/img/rugido-original-paint-663ab0.jpg"
+    },
+    {
+     "src": "/tienda/img/rugido-original-paint-ea032a.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 42729430351969,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": 7447315546209,
+   "handle": "sagrado-prohibido-original-paint",
+   "title": "Sagrado Prohibido",
+   "tags": [
+    "estado:disponible",
+    "n:4",
+    "Painting",
+    "Paints",
+    "serie:animal-interior"
+   ],
+   "body_html": "<p>La serpiente blanca cruza el rostro como advertencia y como ofrenda. Lo prohibido y lo sagrado comparten, casi siempre, el mismo altar.</p><p>Obra IV de VIII · Serie Animal Interior · 2026</p><p>Acrílico sobre tela · 150 × 125 cm</p><p>Obra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.</p><p>Entrega en 10 días hábiles.</p>",
+   "images": [
+    {
+     "src": "/tienda/img/sagrado-prohibido-original-paint-3b08a8.jpg"
+    },
+    {
+     "src": "/tienda/img/sagrado-prohibido-original-paint-a1f0d7.jpg"
+    },
+    {
+     "src": "/tienda/img/sagrado-prohibido-original-paint-3e9701.jpg"
+    }
+   ],
+   "variants": [
+    {
+     "id": 42729383788641,
+     "price": "650000",
+     "available": true
+    }
+   ]
+  }
+ ]
+}
