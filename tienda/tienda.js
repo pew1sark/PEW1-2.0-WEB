@@ -273,8 +273,8 @@
     localStorage.setItem("pew1_comprador", JSON.stringify(data));
     const items = cart.read().map((i) => ({ variantId: i.v, cantidad: i.q }));
 
-    if (!CFG.apiUrl) {
-      // Backend aún no conectado: deriva a WhatsApp con el pedido armado.
+    if (!CFG.apiUrl || PAGO_ACTIVO === false) {
+      // Mercado Pago aún no conectado: deriva a WhatsApp con el pedido armado.
       const lines = cart.lines();
       const t = totals(lines);
       const txt = `Hola, quiero comprar en la tienda PEW1:\n` + lines.map((l) =>
@@ -289,12 +289,16 @@
     try {
       const res = await fetch(CFG.apiUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(CFG.anonKey ? { apikey: CFG.anonKey, Authorization: "Bearer " + CFG.anonKey } : {}) },
-        body: JSON.stringify({ items, comprador: data }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion: "pagar", items, comprador: data }),
       });
       const out = await res.json().catch(() => ({}));
+      if (out.error === "PAGO_NO_CONFIGURADO") {
+        PAGO_ACTIVO = false; btn.disabled = false; btn.textContent = "Pagar con Mercado Pago"; return checkout(ev);
+      }
+      if (out.codigo === "SIN_STOCK" || out.codigo === "PRODUCTO_NO_DISPONIBLE") await cargarStock();
       if (!res.ok || !out.init_point) throw new Error(out.error || "No pudimos iniciar el pago.");
-      if (out.ajustes && out.ajustes.length) localStorage.setItem("pew1_ajustes", JSON.stringify(out.ajustes));
+      localStorage.setItem("pew1_ultimo_pedido", out.numero);
       location.href = out.init_point;
     } catch (e) {
       err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
@@ -331,10 +335,27 @@
     if (kind !== "c" || !arg) window.scrollTo(0, 0);
   }
 
+  // Stock en vivo desde la base (descuenta lo apartado por pagos en curso). Si falla, queda el del catálogo.
+  let PAGO_ACTIVO = null;
+  async function cargarStock() {
+    if (!CFG.apiUrl) return;
+    try {
+      const r = await fetch(CFG.apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "stock" }) });
+      const j = await r.json();
+      if (!j.ok) return;
+      PAGO_ACTIVO = !!j.pago_activo;
+      for (const p of CAT.products) for (const v of p.variants) {
+        if (v.id in j.disponible) v.stock = j.disponible[v.id];
+        else v.stock = 0;                     // ya no se vende
+      }
+    } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
+  }
+
   fetch("catalogo.json", { cache: "no-cache" })
     .then((r) => r.json())
-    .then((c) => {
+    .then(async (c) => {
       CAT = c;
+      await Promise.race([cargarStock(), new Promise((r) => setTimeout(r, 2500))]);
       // Limpia del carrito variantes que ya no existen
       cart.write(cart.read().filter((i) => findVariant(i.v)));
       window.addEventListener("hashchange", route);
