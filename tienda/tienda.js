@@ -1,0 +1,344 @@
+/* Tienda SARK · PEW1 — catálogo estático + carrito local + pago con Mercado Pago (Checkout Pro).
+   Los precios que se muestran aquí son informativos: el servidor recalcula todo con su propia
+   copia del catálogo antes de crear el cobro, así que nadie puede cambiarlos desde el navegador. */
+(function () {
+  "use strict";
+  const CFG = window.TIENDA_CONFIG || {};
+  const ENVIO = CFG.envio || { chile: 4990, gratisDesde: 80000 };
+  const app = document.getElementById("app");
+  const CART_KEY = "pew1_carrito_v1";
+  let CAT = null;
+
+  const REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso",
+    "Metropolitana de Santiago", "Libertador General Bernardo O'Higgins", "Maule", "Ñuble", "Biobío",
+    "La Araucanía", "Los Ríos", "Los Lagos", "Aysén del General Carlos Ibáñez del Campo",
+    "Magallanes y de la Antártica Chilena"];
+
+  // ---------- utilidades ----------
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clp = (n) => "$" + Math.round(n).toLocaleString("es-CL");
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  const prettyTitle = (t) => {
+    // Títulos de Shopify en MAYÚSCULAS -> "Hoodie Siz «Mano Graffiti»"
+    if (t !== t.toUpperCase()) return t;
+    return t.toLowerCase().replace(/(^|[\s"«(—-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+      .replace(/\bPew1\b/g, "PEW1").replace(/\bSiz\b/g, "SIZ").replace(/"\s*([^"]+?)\s*"/g, "«$1»");
+  };
+
+  function toast(html) {
+    const t = $("[data-toast]");
+    t.innerHTML = html;
+    t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => (t.hidden = true), 3200);
+  }
+
+  // ---------- carrito ----------
+  const cart = {
+    read() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } },
+    write(items) { localStorage.setItem(CART_KEY, JSON.stringify(items)); cart.badge(); },
+    add(variantId, qty) {
+      const items = cart.read();
+      const it = items.find((i) => i.v === variantId);
+      const max = maxQty(variantId);
+      if (it) it.q = Math.min(it.q + qty, max); else items.push({ v: variantId, q: Math.min(qty, max) });
+      cart.write(items);
+    },
+    set(variantId, qty) {
+      let items = cart.read();
+      if (qty <= 0) items = items.filter((i) => i.v !== variantId);
+      else items.forEach((i) => { if (i.v === variantId) i.q = Math.min(qty, maxQty(variantId)); });
+      cart.write(items);
+    },
+    clear() { cart.write([]); },
+    lines() {
+      return cart.read().map((i) => {
+        const f = findVariant(i.v);
+        return f ? { ...f, q: i.q } : null;
+      }).filter(Boolean);
+    },
+    badge() {
+      const n = cart.read().reduce((a, i) => a + i.q, 0);
+      $$("[data-count]").forEach((el) => (el.textContent = n));
+    },
+  };
+
+  function findVariant(vid) {
+    for (const p of CAT.products) {
+      const v = p.variants.find((x) => x.id === vid);
+      if (v) return { p, v };
+    }
+    return null;
+  }
+  function maxQty(vid) {
+    const f = findVariant(vid);
+    if (!f) return 0;
+    return f.v.stock == null ? 20 : f.v.stock;
+  }
+  const inStock = (v) => v.stock == null || v.stock > 0;
+  const productAvailable = (p) => p.variants.some(inStock);
+  const minPrice = (p) => Math.min(...p.variants.map((v) => v.price));
+  const cover = (p) => p.images[0] || (p.variants.find((v) => v.image) || {}).image || "";
+
+  function totals(lines) {
+    const subtotal = lines.reduce((a, l) => a + l.v.price * l.q, 0);
+    const normal = lines.filter((l) => l.p.shipping !== "cotizar");
+    const normalSub = normal.reduce((a, l) => a + l.v.price * l.q, 0);
+    const envio = normal.length === 0 ? 0 : (normalSub >= ENVIO.gratisDesde ? 0 : ENVIO.chile);
+    const cotizar = lines.some((l) => l.p.shipping === "cotizar");
+    return { subtotal, envio, total: subtotal + envio, cotizar };
+  }
+
+  // ---------- vistas ----------
+  function card(p) {
+    const sold = !productAvailable(p);
+    const multi = new Set(p.variants.map((v) => v.price)).size > 1;
+    const cmp = p.variants[0].compareAt;
+    return `<a class="card" href="#/p/${esc(p.handle)}">
+      <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
+        ${sold ? `<span class="badge sold">${p.collection === "originals" ? "Vendida" : "Agotado"}</span>` : ""}
+        ${!sold && p.collection === "originals" ? `<span class="badge">Pieza única</span>` : ""}</div>
+      <h3>${esc(prettyTitle(p.title))}</h3>
+      <span class="price">${multi ? "Desde " : ""}${clp(minPrice(p))}${cmp && !multi ? `<s>${clp(cmp)}</s>` : ""}</span>
+    </a>`;
+  }
+
+  function viewHome(colHandle) {
+    const cols = CAT.collections.filter((c) => CAT.products.some((p) => p.collection === c.handle));
+    const shown = colHandle ? cols.filter((c) => c.handle === colHandle) : cols;
+    const tabs = `<nav class="tabs" aria-label="Colecciones">
+      <a class="tab" href="#/" aria-current="${!colHandle}">Todo</a>
+      ${cols.map((c) => `<a class="tab" href="#/c/${esc(c.handle)}" aria-current="${c.handle === colHandle}">${esc(c.title)}</a>`).join("")}
+    </nav>`;
+    const sections = shown.map((c) => {
+      const ps = CAT.products.filter((p) => p.collection === c.handle)
+        .sort((a, b) => productAvailable(b) - productAvailable(a));
+      return `<section>
+        <div class="colhead"><div><h2>${esc(c.title)}</h2><p>${esc(c.description)}</p></div>
+          ${colHandle ? "" : `<a class="tab" href="#/c/${esc(c.handle)}">Ver todo</a>`}</div>
+        <div class="grid">${ps.map(card).join("")}</div></section>`;
+    }).join("");
+    app.innerHTML = `<div class="hero"><p class="eyebrow">Tienda oficial</p><h1>${colHandle ? esc(shown[0] ? shown[0].title : "Tienda") : "Arte para llevar"}</h1>
+      <p>Obras originales, fine art prints, street wear y coleccionables de Nicolás Sark «PEW1». Pago seguro con Mercado Pago y despacho a todo Chile.</p></div>
+      ${tabs}${sections || `<p class="empty">No encontramos esa colección.</p>`}`;
+    document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
+  }
+
+  function viewProduct(handle) {
+    const p = CAT.products.find((x) => x.handle === handle);
+    if (!p) { app.innerHTML = `<div class="empty"><p>Este producto ya no está disponible.</p><a class="btn" href="#/">Volver a la tienda</a></div>`; return; }
+    const col = CAT.collections.find((c) => c.handle === p.collection);
+    const sel = {};
+    // Preselecciona la primera variante con stock
+    const first = p.variants.find(inStock) || p.variants[0];
+    p.options.forEach((o, i) => (sel[i] = first.options[i]));
+    let qty = 1;
+    let imgIdx = 0;
+    const images = p.images.length ? p.images : [cover(p)];
+
+    const current = () => p.variants.find((v) => p.options.every((o, i) => v.options[i] === sel[i])) || null;
+
+    function render() {
+      const v = current();
+      const ok = v && inStock(v);
+      const vImg = v && v.image ? images.indexOf(v.image) : -1;
+      const mainImg = images[imgIdx] || (v && v.image) || images[0];
+      const stockTxt = !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
+        : v.stock === 0 ? "Agotado" : v.stock <= 3 ? (p.collection === "originals" ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
+      app.innerHTML = `<a class="back" href="#/c/${esc(p.collection)}">← ${esc(col ? col.title : "Tienda")}</a>
+      <div class="pdp">
+        <div class="gallery">
+          <div class="main"><img src="${esc(mainImg)}" alt="${esc(p.title)}"></div>
+          ${images.length > 1 ? `<div class="thumbs">${images.map((src, i) =>
+            `<button type="button" data-img="${i}" aria-current="${i === imgIdx}" aria-label="Foto ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
+        </div>
+        <div class="info">
+          <p class="eyebrow">${esc(col ? col.title : "")}</p>
+          <h1>${esc(prettyTitle(p.title))}</h1>
+          <span class="price">${v ? clp(v.price) : clp(minPrice(p))}${v && v.compareAt ? `<s>${clp(v.compareAt)}</s>` : ""}</span>
+          <span class="stock ${v && v.stock != null && v.stock > 0 && v.stock <= 3 ? "low" : ""}">${esc(stockTxt)}</span>
+          ${p.options.map((o, i) => `<div class="opt"><fieldset><legend>${esc(o.name)}</legend><div class="chips">
+            ${o.values.map((val) => {
+              const possible = p.variants.some((x) => x.options[i] === val && inStock(x) &&
+                p.options.every((oo, j) => j === i || x.options[j] === sel[j]));
+              return `<button type="button" class="chip ${possible ? "" : "out"}" data-opt="${i}" data-val="${esc(val)}" aria-pressed="${sel[i] === val}">${esc(val)}</button>`;
+            }).join("")}</div></fieldset></div>`).join("")}
+          ${ok && maxQty(v.id) > 1 ? `<div class="qty" role="group" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="Más">+</button></div>` : ""}
+          <div class="buy">
+            <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Agotado"}</button>
+            <button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>
+          </div>
+          ${p.shipping === "cotizar" ? `<p class="note"><b>Envío por cotizar.</b> Coordinamos contigo el embalaje y despacho de la obra después del pago, o puedes retirarla en el taller.</p>`
+            : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis sobre ${clp(ENVIO.gratisDesde)}</b>.</p>`}
+          ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
+        </div>
+      </div>`;
+      $$("[data-img]").forEach((b) => b.onclick = () => { imgIdx = +b.dataset.img; render(); });
+      $$("[data-opt]").forEach((b) => b.onclick = () => {
+        sel[b.dataset.opt] = b.dataset.val;
+        // Si la combinación no existe o está agotada, busca una que sí con este valor
+        if (!current() || !inStock(current())) {
+          const alt = p.variants.find((x) => x.options[b.dataset.opt] === b.dataset.val && inStock(x));
+          if (alt) p.options.forEach((o, i) => (sel[i] = alt.options[i]));
+        }
+        qty = 1;
+        const nv = current();
+        if (nv && nv.image && images.indexOf(nv.image) >= 0) imgIdx = images.indexOf(nv.image);
+        render();
+      });
+      $$("[data-q]").forEach((b) => b.onclick = () => { qty = Math.max(1, Math.min(qty + +b.dataset.q, maxQty(v.id))); render(); });
+      const add = $("[data-add]");
+      if (add) add.onclick = () => { cart.add(v.id, qty); toast(`Agregado al carrito <a href="#/carrito">Ver carrito</a>`); };
+      const now = $("[data-buynow]");
+      if (now) now.onclick = () => { cart.add(v.id, qty); location.hash = "#/carrito"; };
+      void vImg;
+    }
+    render();
+    document.title = prettyTitle(p.title) + " | Tienda SARK · PEW1";
+  }
+
+  function viewCart() {
+    const lines = cart.lines();
+    document.title = "Carrito | Tienda SARK · PEW1";
+    if (!lines.length) {
+      app.innerHTML = `<div class="empty"><h1 style="font-size:36px">Tu carrito está vacío</h1><a class="btn" href="#/">Ver la tienda</a></div>`;
+      return;
+    }
+    const t = totals(lines);
+    const saved = JSON.parse(localStorage.getItem("pew1_comprador") || "{}");
+    app.innerHTML = `<div class="cart">
+      <div><h1>Carrito</h1>
+        ${lines.map((l) => `<div class="line">
+          <img src="${esc(l.v.image || cover(l.p))}" alt="">
+          <div><div class="t">${esc(prettyTitle(l.p.title))}</div>
+            ${l.v.title ? `<div class="v">${esc(l.v.title)}</div>` : ""}
+            <div class="qty" role="group" aria-label="Cantidad"><button type="button" data-set="${esc(l.v.id)}" data-d="-1" aria-label="Menos">−</button><span>${l.q}</span><button type="button" data-set="${esc(l.v.id)}" data-d="1" aria-label="Más">+</button></div>
+            <button class="rm" type="button" data-rm="${esc(l.v.id)}">Quitar</button>
+          </div>
+          <div class="price">${clp(l.v.price * l.q)}</div></div>`).join("")}
+        <a class="back" href="#/">← Seguir comprando</a>
+      </div>
+      <aside class="summary">
+        <h2>Resumen</h2>
+        <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
+        <div class="row"><span>Envío a Chile</span><span>${lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
+        ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
+        <div class="row total"><span>Total</span><span>${clp(t.total)}</span></div>
+        <form class="form" data-checkout novalidate>
+          <label>Nombre y apellido<input name="nombre" required autocomplete="name" value="${esc(saved.nombre)}" placeholder=" "></label>
+          <div class="two">
+            <label>Correo<input name="email" type="email" required autocomplete="email" value="${esc(saved.email)}" placeholder=" "></label>
+            <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel" value="${esc(saved.telefono)}" placeholder="+56 9 …"></label>
+          </div>
+          <label>Dirección<input name="direccion" required autocomplete="street-address" value="${esc(saved.direccion)}" placeholder="Calle, número, depto."></label>
+          <div class="two">
+            <label>Comuna<input name="comuna" required autocomplete="address-level2" value="${esc(saved.comuna)}" placeholder=" "></label>
+            <label>Región<select name="region" required>
+              <option value="">Elige…</option>
+              ${REGIONES.map((r) => `<option ${saved.region === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
+            </select></label>
+          </div>
+          <label>Notas para el pedido (opcional)<textarea name="notas" rows="2" placeholder=" ">${esc(saved.notas)}</textarea></label>
+          <label class="check"><input type="checkbox" name="acepto" required> Acepto las condiciones de <a href="#/info/despacho">despacho</a> y <a href="#/info/cambios">cambios y devoluciones</a>.</label>
+          <p class="err" data-err></p>
+          <button class="btn" type="submit">Pagar ${clp(t.total)} con Mercado Pago</button>
+          <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
+        </form>
+      </aside></div>`;
+
+    $$("[data-set]").forEach((b) => b.onclick = () => {
+      const it = cart.read().find((i) => i.v === b.dataset.set);
+      cart.set(b.dataset.set, (it ? it.q : 0) + +b.dataset.d); viewCart();
+    });
+    $$("[data-rm]").forEach((b) => b.onclick = () => { cart.set(b.dataset.rm, 0); viewCart(); });
+    $("[data-checkout]").onsubmit = checkout;
+  }
+
+  async function checkout(ev) {
+    ev.preventDefault();
+    const form = ev.target;
+    const err = $("[data-err]");
+    const btn = $("button[type=submit]", form);
+    err.textContent = "";
+    if (!form.checkValidity()) {
+      const bad = $$("input,select", form).find((i) => !i.checkValidity());
+      err.textContent = bad && bad.name === "acepto" ? "Debes aceptar las condiciones para continuar." : "Revisa los datos marcados: faltan o no son válidos.";
+      if (bad) bad.focus();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    delete data.acepto;
+    localStorage.setItem("pew1_comprador", JSON.stringify(data));
+    const items = cart.read().map((i) => ({ variantId: i.v, cantidad: i.q }));
+
+    if (!CFG.apiUrl) {
+      // Backend aún no conectado: deriva a WhatsApp con el pedido armado.
+      const lines = cart.lines();
+      const t = totals(lines);
+      const txt = `Hola, quiero comprar en la tienda PEW1:\n` + lines.map((l) =>
+        `• ${prettyTitle(l.p.title)}${l.v.title ? " (" + l.v.title + ")" : ""} x${l.q} — ${clp(l.v.price * l.q)}`).join("\n") +
+        `\nTotal: ${clp(t.total)}\nNombre: ${data.nombre}\nComuna: ${data.comuna}, ${data.region}`;
+      err.innerHTML = `El pago en línea se activa en los próximos días. Mientras tanto puedes <a href="https://wa.me/${esc(CFG.whatsapp)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">enviar tu pedido por WhatsApp</a>.`;
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Conectando con Mercado Pago…";
+    try {
+      const res = await fetch(CFG.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(CFG.anonKey ? { apikey: CFG.anonKey, Authorization: "Bearer " + CFG.anonKey } : {}) },
+        body: JSON.stringify({ items, comprador: data }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.init_point) throw new Error(out.error || "No pudimos iniciar el pago.");
+      if (out.ajustes && out.ajustes.length) localStorage.setItem("pew1_ajustes", JSON.stringify(out.ajustes));
+      location.href = out.init_point;
+    } catch (e) {
+      err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
+      btn.disabled = false;
+      btn.textContent = "Pagar con Mercado Pago";
+    }
+  }
+
+  const PAGES = {
+    despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras sobre ${clp(ENVIO.gratisDesde)}</b>.</p>
+      <p>Los fine art prints, posters y street wear se preparan en hasta <b>10 días hábiles</b>. Te enviamos el número de seguimiento por correo.</p>
+      <p>Las <b>obras originales</b> se embalan a medida: el despacho se cotiza y coordina contigo después de la compra. También puedes retirarla en el taller.</p>
+      <p>Para envíos fuera de Chile, escríbenos por WhatsApp antes de comprar.</p>`],
+    cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
+      <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
+      <p>Si tu producto llega dañado, escríbenos dentro de 48 horas con fotos y lo resolvemos.</p>
+      <p>Contacto: WhatsApp +56 9 3573 3021.</p>`],
+  };
+  function viewPage(key) {
+    const pg = PAGES[key];
+    if (!pg) return viewHome();
+    app.innerHTML = `<article class="page"><a class="back" href="#/">← Tienda</a><h1>${pg[0]}</h1>${pg[1]}</article>`;
+    document.title = pg[0] + " | Tienda SARK · PEW1";
+  }
+
+  function route() {
+    const h = location.hash.replace(/^#\/?/, "");
+    const [kind, arg] = h.split("/");
+    if (kind === "p" && arg) viewProduct(decodeURIComponent(arg));
+    else if (kind === "c" && arg) viewHome(decodeURIComponent(arg));
+    else if (kind === "carrito") viewCart();
+    else if (kind === "info") viewPage(arg);
+    else viewHome();
+    if (kind !== "c" || !arg) window.scrollTo(0, 0);
+  }
+
+  fetch("catalogo.json", { cache: "no-cache" })
+    .then((r) => r.json())
+    .then((c) => {
+      CAT = c;
+      // Limpia del carrito variantes que ya no existen
+      cart.write(cart.read().filter((i) => findVariant(i.v)));
+      window.addEventListener("hashchange", route);
+      route();
+    })
+    .catch(() => { app.innerHTML = `<p class="empty">No pudimos cargar la tienda. Recarga la página.</p>`; });
+})();

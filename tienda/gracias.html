@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Tu pedido | Tienda SARK · PEW1</title>
+<link rel="icon" href="../assets/pewi-icon-white.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tienda.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" aria-label="Volver a SARK · PEW1"><img src="../assets/pewi-wordmark-white.png" alt="PEW1"></a>
+</header>
+<main><article class="page" data-msg></article></main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  // Mercado Pago devuelve status / collection_status y external_reference (nuestro n° de pedido)
+  var status = q.get("status") || q.get("collection_status") || "";
+  var ref = (q.get("external_reference") || "").replace(/[^A-Za-z0-9-]/g, "");
+  var el = document.querySelector("[data-msg]");
+  var wa = "https://wa.me/56935733021?text=" + encodeURIComponent("Hola, consulto por mi pedido " + ref);
+  var msgs = {
+    approved: ["¡Gracias por tu compra!", "Tu pago fue aprobado. Te enviamos la confirmación por correo y te avisaremos cuando despachemos tu pedido."],
+    pending: ["Tu pago está en proceso", "Mercado Pago está confirmando tu pago. Apenas se apruebe te llegará un correo; no necesitas volver a pagar."],
+    in_process: ["Tu pago está en proceso", "Mercado Pago está revisando tu pago. Te avisaremos por correo apenas se confirme."],
+    rejected: ["El pago no se completó", "Mercado Pago rechazó el pago y no se hizo ningún cargo. Puedes intentarlo de nuevo con otro medio de pago."],
+    failure: ["El pago no se completó", "No se hizo ningún cargo. Puedes intentarlo de nuevo con otro medio de pago."]
+  };
+  var m = msgs[status] || ["Volviste de Mercado Pago", "Si completaste el pago te llegará la confirmación por correo."];
+  if (status === "approved") { try { localStorage.removeItem("pew1_carrito_v1"); } catch (e) {} }
+  var h1 = document.createElement("h1"); h1.textContent = m[0];
+  var p = document.createElement("p"); p.textContent = m[1];
+  el.appendChild(h1); el.appendChild(p);
+  if (ref) { var r = document.createElement("p"); r.innerHTML = "N° de pedido: <b></b>"; r.querySelector("b").textContent = ref; el.appendChild(r); }
+  var act = document.createElement("p"); act.className = "buy";
+  act.innerHTML = (status === "rejected" || status === "failure" ? '<a class="btn" href="./#/carrito">Volver al carrito</a>' : '<a class="btn" href="./">Seguir viendo la tienda</a>') +
+    '<a class="btn ghost" target="_blank" rel="noopener">Escribir por WhatsApp</a>';
+  act.querySelector(".ghost").href = wa;
+  el.appendChild(act);
+})();
+</script>
+</body>
+</html>
