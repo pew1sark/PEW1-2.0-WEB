@@ -448,7 +448,12 @@
     const x = hsCur * hsDist;
     hsTrack.style.transform = `translate3d(${-x}px,0,0)`;
     hsBar.style.transform = `scaleX(${hsCur})`;
-    const obras = $$(".obra:not(.end)", hsTrack), mid = innerWidth * (innerWidth < 700 ? 0.5 : 0.24 + 0.5 * hsCur);
+    lightUp(x, innerWidth * (innerWidth < 700 ? 0.5 : 0.24 + 0.5 * hsCur));
+    if (hsCur !== hsTarget) hsRaf = requestAnimationFrame(hsStep);
+  }
+  // la obra más cercana al punto de foco se ilumina
+  function lightUp(x, mid) {
+    const obras = $$(".obra:not(.end)", hsTrack);
     let best = 0, bestD = 1e9;
     obras.forEach((o, i) => {
       const c = o.offsetLeft + o.offsetWidth / 2 - x, d = Math.abs(c - mid);
@@ -457,11 +462,25 @@
       if (d < bestD) { bestD = d; best = i; }
     });
     hsIdx.textContent = String(best + 1).padStart(2, "0");
-    if (hsCur !== hsTarget) hsRaf = requestAnimationFrame(hsStep);
   }
+  // táctil: la sala se recorre con el dedo (scroll horizontal nativo), sin secuestrar el scroll de la página
+  const TOUCH = matchMedia("(hover: none), (pointer: coarse)").matches;
+  let nRaf = 0;
+  hsTrack.addEventListener("scroll", () => {
+    if (!hs.classList.contains("native") || nRaf) return;
+    nRaf = requestAnimationFrame(() => {
+      nRaf = 0;
+      const max = hsTrack.scrollWidth - hsTrack.clientWidth;
+      hsBar.style.transform = `scaleX(${max > 0 ? hsTrack.scrollLeft / max : 0})`;
+      lightUp(hsTrack.scrollLeft, hsTrack.clientWidth / 2);
+    });
+  }, { passive: true });
 
   function layout() {
-    if (REDUCED) { hs.classList.add("native"); hs.style.height = ""; hsDist = 0; return; }
+    if (REDUCED || TOUCH || innerWidth < 900) {
+      hs.classList.add("native"); hs.style.height = ""; hsDist = 0;
+      lightUp(hsTrack.scrollLeft, hsTrack.clientWidth / 2); return;
+    }
     hs.classList.remove("native");
     hsDist = Math.max(0, hsTrack.scrollWidth - innerWidth);
     hs.style.height = (innerHeight + hsDist) + "px";
