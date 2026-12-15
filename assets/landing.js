@@ -127,7 +127,7 @@
       return `<article class="obra" style="--s:${(alto / 130).toFixed(3)}">
         <span class="lamp" aria-hidden="true"></span>
         <a class="frame" href="/tienda/#/p/${esc(p.handle)}" aria-label="Ver ficha de ${esc(t)}">
-          <img src="/assets/obras/${esc(p.handle)}.jpg" data-alt-src="/tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy" decoding="async">
+          <img src="/assets/obras/${esc(p.handle)}.jpg?v=2" data-alt-src="/tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy" decoding="async">
         </a>
         <div class="cartela">
           <span class="n">N.º ${ROMAN[n] || n} · Animal Interior</span>
@@ -162,7 +162,7 @@
     const pNum = (p) => { const k = p.images.find((i) => NUM[i] != null); return k ? NUM[k] : 99; };
     const prints = cat.products.filter((p) => p.collection === "fine-art-print").sort((a, b) => pNum(a) - pNum(b));
     const vOf = (p, mode) => p.variants.find((v) => v.options[0] === (mode === "con" ? "Enmarcado" : "Sin marco")) || p.variants[0];
-    const artOf = (p) => { const src = p.images.find((i) => !/-(sin-marco|enmarcado)\.jpg$/.test(i)) || p.images[0]; return ORIG[src] ? `/assets/obras/${ORIG[src]}.jpg` : `/tienda/${src}`; };
+    const artOf = (p) => { const src = p.images.find((i) => !/-(sin-marco|enmarcado)\.jpg(\?|$)/.test(i)) || p.images[0]; return ORIG[src] ? `/assets/obras/${ORIG[src]}.jpg?v=2` : `/tienda/${src}`; };
     const pBox = $("[data-prints]");
     pBox.innerHTML = prints.map((p, i) => {
       const t = prettyTitle(p.title).replace(/^Fine Art Print\s*[-–·]?\s*/i, "");
@@ -364,7 +364,7 @@
     box.style.setProperty("--t", T + "ms");
     const items = obras.map((p) => { const n = numOf(p), t = prettyTitle(p.title); return { n, t, r: ROMAN[n] || n, f: ficha(p.description), h: p.handle, alt: p.images[0] }; });
     stage.innerHTML = items.map((it, i) => `<figure class="st" data-i="${i}" data-pos="${i === 0 ? 0 : "x"}"${i === 0 ? ' style="--ar:.849"' : ""}>
-      <img src="/assets/obras/${esc(it.h)}.jpg" data-alt-src="/tienda/${esc(it.alt)}" alt="${esc(it.t)}, obra ${it.r} de la serie Animal Interior" ${i < 3 || i === N - 1 ? "" : 'loading="lazy"'} decoding="async"></figure>`).join("");
+      <img src="/assets/obras/${esc(it.h)}.jpg?v=2" data-alt-src="/tienda/${esc(it.alt)}" alt="${esc(it.t)}, obra ${it.r} de la serie Animal Interior" ${i < 3 || i === N - 1 ? "" : 'loading="lazy"'} decoding="async"></figure>`).join("");
     dots.innerHTML = items.map(() => "<i></i>").join("");
     const figs = $$(".st", stage), ds = $$("i", dots);
     figs.forEach((f) => {

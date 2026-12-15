@@ -453,3 +453,6 @@ html.js .loader.out{opacity:0;visibility:hidden}
 @keyframes txtIn{from{opacity:0;letter-spacing:.6em}to{opacity:1;letter-spacing:.42em}}
 .loader-bar{width:96px;height:1px;background:rgba(255,255,255,.1);overflow:hidden}
 .loader-bar span{display:block;height:100%;background:var(--orange);transform-origin:0 50%;transform:scaleX(0);transition:transform .6s var(--soft)}
+
+/* el marco no recorta la obra: la proporción es la del lienzo */
+.obra .frame,.st{box-sizing:content-box}
