@@ -143,13 +143,6 @@ Deno.serve(async (req) => {
       return salir({ ok: true, disponible, pago_activo: !!Deno.env.get("TIENDA_MP_TOKEN") });
     }
 
-    if (b.accion === "cuenta") {                      // diagnóstico: ¿la cuenta conectada es de prueba?
-      const u = await mp("/users/me");
-      const tok = String(Deno.env.get("TIENDA_MP_TOKEN"));
-      return salir({ ok: true, id: u.id, nickname: u.nickname, sitio: u.site_id, prueba: (u.tags || []).includes("test_user"),
-                     token: tok.startsWith("TEST-") ? "TEST" : tok.startsWith("APP_USR-") ? "APP_USR" : "otro" });
-    }
-
     if (b.accion === "suscribir") {
       const { data, error } = await admin.rpc("tienda_suscribir", { p_email: String(b.email || "").slice(0, 160), p_origen: String(b.origen || "popup").slice(0, 30) });
       if (error) return salir({ ok: false, error: String(error.message || "").startsWith("EMAIL_INVALIDO") ? "Revisa tu correo." : "No se pudo registrar." }, 422);
