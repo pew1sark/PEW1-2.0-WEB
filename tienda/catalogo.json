@@ -318,6 +318,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-calma-sin-marco.jpg",
+    "img/fine-art-print-calma-enmarcado.jpg",
     "img/calma-bfbb8d.jpg"
    ],
    "shipping": "normal",
@@ -332,7 +334,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-calma-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -345,7 +347,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-calma-enmarcado.jpg",
      "grams": 0
     }
    ]
@@ -371,6 +373,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-selva-sin-marco.jpg",
+    "img/fine-art-print-selva-enmarcado.jpg",
     "img/selva-3caef1.jpg"
    ],
    "shipping": "normal",
@@ -385,7 +389,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-selva-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -398,7 +402,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-selva-enmarcado.jpg",
      "grams": 0
     }
    ]
@@ -424,6 +428,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-resguardo-sin-marco.jpg",
+    "img/fine-art-print-resguardo-enmarcado.jpg",
     "img/persistencia-original-paint-copia-da6651.jpg"
    ],
    "shipping": "normal",
@@ -438,7 +444,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-resguardo-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -451,7 +457,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-resguardo-enmarcado.jpg",
      "grams": 0
     }
    ]
@@ -477,6 +483,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-sagrado-prohibido-sin-marco.jpg",
+    "img/fine-art-print-sagrado-prohibido-enmarcado.jpg",
     "img/sagrado-prohibido-original-paint-3b08a8.jpg"
    ],
    "shipping": "normal",
@@ -491,7 +499,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-sagrado-prohibido-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -504,7 +512,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-sagrado-prohibido-enmarcado.jpg",
      "grams": 0
     }
    ]
@@ -530,6 +538,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-sombras-y-vuelo-sin-marco.jpg",
+    "img/fine-art-print-sombras-y-vuelo-enmarcado.jpg",
     "img/sombras-y-vuelo-original-paint-f491c5.jpg"
    ],
    "shipping": "normal",
@@ -544,7 +554,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-sombras-y-vuelo-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -557,7 +567,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-sombras-y-vuelo-enmarcado.jpg",
      "grams": 0
     }
    ]
@@ -583,6 +593,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-persistencia-sin-marco.jpg",
+    "img/fine-art-print-persistencia-enmarcado.jpg",
     "img/sombras-y-vuelo-original-paint-copia-268d0d.jpg"
    ],
    "shipping": "normal",
@@ -597,7 +609,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-persistencia-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -610,7 +622,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-persistencia-enmarcado.jpg",
      "grams": 0
     }
    ]
@@ -636,6 +648,8 @@
     }
    ],
    "images": [
+    "img/fine-art-print-rugido-sin-marco.jpg",
+    "img/fine-art-print-rugido-enmarcado.jpg",
     "img/rugido-original-paint-2003f3.jpg"
    ],
    "shipping": "normal",
@@ -650,7 +664,7 @@
      "price": 20000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-rugido-sin-marco.jpg",
      "grams": 0
     },
     {
@@ -663,7 +677,7 @@
      "price": 45000,
      "compareAt": null,
      "stock": 10,
-     "image": null,
+     "image": "img/fine-art-print-rugido-enmarcado.jpg",
      "grams": 0
     }
    ]

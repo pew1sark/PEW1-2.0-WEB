@@ -28,7 +28,7 @@
     const MIN = REDUCED ? 0 : seen ? 700 : 2300, t0 = performance.now();
     if (loader) root.style.overflow = "hidden";
     const waits = [document.fonts ? document.fonts.ready : Promise.resolve()].concat(
-      $$(".hero-art img").map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; })));
+      $$(".hero-stage img").map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; })));
     let done = 0;
     waits.forEach((w) => w.then(() => { done++; if (loaderBar) loaderBar.style.transform = `scaleX(${done / waits.length})`; }));
     const finish = () => {
@@ -109,15 +109,6 @@
     loop();
   }
 
-  /* ---------- obras del hero siguen al mouse ---------- */
-  if (FINE && !REDUCED) {
-    const floats = $$("[data-depth]");
-    addEventListener("mousemove", (e) => {
-      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-      floats.forEach((f) => { const d = +f.dataset.depth; f.style.transform = `translate(${-x * d}px,${-y * d}px)`; });
-    }, { passive: true });
-  }
-
   /* =================================================================
      Datos: obras y prints desde la tienda; portafolio desde data/
      ================================================================= */
@@ -162,15 +153,52 @@
     setupSheen($$(".obra .frame", track));
     layout();
 
-    // --- prints ---
-    const prints = cat.products.filter((p) => p.collection === "fine-art-print");
-    $("[data-prints]").innerHTML = prints.map((p, i) => {
-      const min = Math.min(...p.variants.map((v) => v.price));
-      const t = prettyTitle(p.title).replace(/^Fine Art Print\s*/i, "");
-      return `<a class="print" href="/tienda/#/p/${esc(p.handle)}" data-reveal style="--d:${(i % 4) * 0.07}s">
-        <div class="ph"><img src="/tienda/${esc(p.images[0])}" alt="Fine art print ${esc(t)}" loading="lazy"></div>
-        <h3>${esc(t)}</h3><span>Desde ${clp(min)}</span></a>`;
+    // --- escenario del hero ---
+    buildStage(obras);
+
+    // --- prints: papel con margen blanco, sin marco o enmarcado ---
+    const ORIG = {}, NUM = {};
+    obras.forEach((o) => { ORIG[o.images[0]] = o.handle; NUM[o.images[0]] = numOf(o); });
+    const pNum = (p) => { const k = p.images.find((i) => NUM[i] != null); return k ? NUM[k] : 99; };
+    const prints = cat.products.filter((p) => p.collection === "fine-art-print").sort((a, b) => pNum(a) - pNum(b));
+    const vOf = (p, mode) => p.variants.find((v) => v.options[0] === (mode === "con" ? "Enmarcado" : "Sin marco")) || p.variants[0];
+    const artOf = (p) => { const src = p.images.find((i) => !/-(sin-marco|enmarcado)\.jpg$/.test(i)) || p.images[0]; return ORIG[src] ? `/assets/obras/${ORIG[src]}.jpg` : `/tienda/${src}`; };
+    const pBox = $("[data-prints]");
+    pBox.innerHTML = prints.map((p, i) => {
+      const t = prettyTitle(p.title).replace(/^Fine Art Print\s*[-–·]?\s*/i, "");
+      return `<article class="print" data-reveal style="--d:${(i % 4) * 0.08}s" data-h="${esc(p.handle)}">
+        <a class="mount" href="/tienda/#/p/${esc(p.handle)}" aria-label="Fine art print ${esc(t)}">
+          <span class="paper"><img src="${esc(artOf(p))}" alt="Fine art print de ${esc(t)} con margen blanco" loading="lazy" decoding="async"><span class="ed">1/20</span><span class="sig">PEW1</span></span>
+          <span class="moldura" aria-hidden="true"></span>
+        </a>
+        <div class="pinfo"><h3>${esc(t)}</h3><span class="pp"></span></div>
+        <span class="pt"></span>
+        <a class="buy" href="/tienda/#/p/${esc(p.handle)}">Comprar</a>
+      </article>`;
     }).join("");
+    if (prints[0]) {
+      $("[data-price-sin]").textContent = clp(vOf(prints[0], "sin").price);
+      $("[data-price-con]").textContent = clp(vOf(prints[0], "con").price);
+    }
+    const sw = $("[data-frame-switch]");
+    const setMode = (mode) => {
+      pBox.dataset.mode = mode; sw.dataset.on = mode;
+      $$("button", sw).forEach((b) => b.setAttribute("aria-checked", b.dataset.mode === mode));
+      $("[data-spec-marco]").hidden = mode !== "con";
+      prints.forEach((p) => {
+        const card = pBox.querySelector(`[data-h="${p.handle}"]`), v = vOf(p, mode);
+        const href = `/tienda/#/p/${p.handle}/${v.id}`;
+        $(".pp", card).textContent = clp(v.price);
+        $(".pt", card).textContent = mode === "con" ? "Enmarcado · A3 · listo para colgar" : "Sin marco · A3 · listo para enmarcar";
+        $(".mount", card).href = href; $(".buy", card).href = href;
+        $(".buy", card).textContent = mode === "con" ? "Comprar enmarcado" : "Comprar sin marco";
+      });
+    };
+    sw.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.mode); });
+    sw.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const m = sw.dataset.on === "con" ? "sin" : "con"; setMode(m); $(`[data-mode=${m}]`, sw).focus(); }
+    });
+    setMode("sin");
     watch($("[data-prints]"));
   }).catch(() => { $("[data-hs-track]").innerHTML = `<p class="lead" style="padding:0 var(--pad)">Mira las obras en <a href="/animal-interior/">la serie Animal Interior</a>.</p>`; });
 
@@ -326,6 +354,54 @@
       $("[data-timeline]").innerHTML = list.map((r, i) => `<li style="animation-delay:${i * 0.04}s"><span class="y">${r.anio}</span> · <span class="c">${esc(r.pais)}</span><span class="e">${esc(r.evento)}</span><span class="c">${esc(r.ciudad)}</span></li>`).join("");
     }
     selectCountry("Todos");
+  }
+
+  /* ---------- escenario del hero: obras que rotan solas ---------- */
+  function buildStage(obras) {
+    const box = $("[data-hero-stage]"), stage = $("[data-stage]"), cap = $("[data-stage-cap]"), dots = $("[data-stage-dots]");
+    if (!box || !obras.length) return;
+    const T = 6000, N = obras.length;
+    box.style.setProperty("--t", T + "ms");
+    const items = obras.map((p) => { const n = numOf(p), t = prettyTitle(p.title); return { n, t, r: ROMAN[n] || n, f: ficha(p.description), h: p.handle, alt: p.images[0] }; });
+    stage.innerHTML = items.map((it, i) => `<figure class="st" data-i="${i}" data-pos="${i === 0 ? 0 : "x"}"${i === 0 ? ' style="--ar:.849"' : ""}>
+      <img src="/assets/obras/${esc(it.h)}.jpg" data-alt-src="/tienda/${esc(it.alt)}" alt="${esc(it.t)}, obra ${it.r} de la serie Animal Interior" ${i < 3 || i === N - 1 ? "" : 'loading="lazy"'} decoding="async"></figure>`).join("");
+    dots.innerHTML = items.map(() => "<i></i>").join("");
+    const figs = $$(".st", stage), ds = $$("i", dots);
+    figs.forEach((f) => {
+      const im = f.firstElementChild;
+      const fit = () => im.naturalWidth && f.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4));
+      im.addEventListener("load", fit); if (im.complete) fit();
+      im.addEventListener("error", () => { if (im.dataset.altSrc && im.src.indexOf(im.dataset.altSrc) < 0) im.src = im.dataset.altSrc; });
+    });
+    let cur = 0, timer = 0, paused = false, visible = true;
+    const schedule = () => { clearTimeout(timer); if (!paused && visible && !REDUCED && root.classList.contains("ready")) timer = setTimeout(() => show(cur + 1), T); };
+    function show(i, first) {
+      cur = (i + N) % N;
+      figs.forEach((f, k) => { let d = k - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; f.dataset.pos = Math.abs(d) <= 2 ? d : "x"; });
+      const it = items[cur];
+      const paint = () => { cap.innerHTML = `<span class="n">N.º ${it.r} · Animal Interior</span><h3>${esc(it.t)}</h3><p>${esc(it.f)}</p>`; cap.classList.remove("swap"); };
+      if (first) paint(); else { cap.classList.add("swap"); setTimeout(paint, 380); }
+      ds.forEach((d) => d.classList.remove("on")); void dots.offsetWidth; ds[cur].classList.add("on");
+      schedule();
+    }
+    stage.addEventListener("click", (e) => {
+      const f = e.target.closest(".st"); if (!f) return;
+      const pos = +f.dataset.pos;
+      if (pos === 0) location.href = `/tienda/#/p/${items[+f.dataset.i].h}`; else if (!isNaN(pos)) show(+f.dataset.i);
+    });
+    $("[data-stage-prev]").addEventListener("click", () => show(cur - 1));
+    $("[data-stage-next]").addEventListener("click", () => show(cur + 1));
+    if (FINE) {
+      box.addEventListener("mouseenter", () => { paused = true; box.classList.add("paused"); clearTimeout(timer); });
+      box.addEventListener("mouseleave", () => { paused = false; box.classList.remove("paused"); show(cur); });
+    }
+    let x0 = null;
+    stage.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+    new IntersectionObserver((en) => { visible = en[0].isIntersecting; visible ? schedule() : clearTimeout(timer); }, { threshold: 0.25 }).observe(box);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else schedule(); });
+    show(0, true);
+    onReady(schedule);
   }
 
   /* ---------- reflejo del vidrio que sigue al mouse ---------- */

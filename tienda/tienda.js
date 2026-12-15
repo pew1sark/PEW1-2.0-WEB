@@ -140,17 +140,17 @@
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
 
-  function viewProduct(handle) {
+  function viewProduct(handle, pedida) {
     const p = CAT.products.find((x) => x.handle === handle);
     if (!p) { app.innerHTML = `<div class="empty"><p>Este producto ya no está disponible.</p><a class="btn" href="#/">Volver a la tienda</a></div>`; return; }
     const col = CAT.collections.find((c) => c.handle === p.collection);
     const sel = {};
     // Preselecciona la primera variante con stock
-    const first = p.variants.find(inStock) || p.variants[0];
+    const first = (pedida && p.variants.find((v) => String(v.id) === pedida && inStock(v))) || p.variants.find(inStock) || p.variants[0];
     p.options.forEach((o, i) => (sel[i] = first.options[i]));
     let qty = 1;
-    let imgIdx = 0;
     const images = p.images.length ? p.images : [cover(p)];
+    let imgIdx = Math.max(0, first.image ? images.indexOf(first.image) : 0);
 
     const current = () => p.variants.find((v) => p.options.every((o, i) => v.options[i] === sel[i])) || null;
     const m = modo(p);
@@ -350,8 +350,8 @@
 
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
-    const [kind, arg] = h.split("/");
-    if (kind === "p" && arg) viewProduct(decodeURIComponent(arg));
+    const [kind, arg, extra] = h.split("/");
+    if (kind === "p" && arg) viewProduct(decodeURIComponent(arg), extra);
     else if (kind === "c" && arg) viewHome(decodeURIComponent(arg));
     else if (kind === "carrito") viewCart();
     else if (kind === "info") viewPage(arg);

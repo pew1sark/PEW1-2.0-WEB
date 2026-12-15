@@ -76,21 +76,29 @@
   <div class="hero-text">
     <p class="chip" data-reveal><span class="dot"></span>Obra original · Murales · Arte urbano</p>
     <h1 class="hero-title" data-split>El ser humano y <em>lo salvaje,</em> una sola imagen.</h1>
-    <p class="hero-sub" data-reveal style="--d:.5s">Pinturas únicas en acrílico, murales hiperrealistas y graffiti hechos a mano desde Chile, con paredes pintadas en cinco países.<br><b>— Nicolás Sark «PEW1»</b></p>
+    <p class="hero-sub" data-reveal style="--d:.5s">Pinturas únicas en acrílico, murales y graffiti hechos a mano desde Chile. <b>Nicolás Sark «PEW1»</b></p>
     <div class="hero-cta" data-reveal style="--d:.65s">
       <a class="btn" href="#obras">Ver obras originales</a>
-      <a class="btn ghost" href="#portafolio">Explorar portafolio</a>
+      <a class="btn ghost" href="#portafolio">Portafolio</a>
     </div>
     <ul class="stats" data-reveal style="--d:.8s">
-      <li><b data-count="8" data-prefix="+">+8</b><span>años de trayectoria</span></li>
-      <li><b data-count="5">5</b><span>países intervenidos</span></li>
-      <li><b data-count="16">16</b><span>encuentros y proyectos</span></li>
+      <li><b data-count="8" data-prefix="+">+8</b><span>años</span></li>
+      <li><b data-count="5">5</b><span>países</span></li>
+      <li><b data-count="16">16</b><span>proyectos</span></li>
     </ul>
   </div>
-  <div class="hero-art" aria-hidden="true" data-tilt-group>
-    <figure class="float f1" data-depth="18"><img src="/tienda/img/rugido-original-paint-2003f3.jpg" alt=""></figure>
-    <figure class="float f2" data-depth="34"><img src="/tienda/img/sagrado-prohibido-original-paint-3b08a8.jpg" alt=""></figure>
-    <figure class="float f3" data-depth="26"><img src="/tienda/img/selva-3caef1.jpg" alt=""></figure>
+  <div class="hero-stage" data-hero-stage>
+    <div class="stage" data-stage role="region" aria-roledescription="carrusel" aria-label="Obras de la serie Animal Interior">
+      <figure class="st" data-pos="0" style="--ar:.849"><img src="/assets/obras/rugido-original-paint.jpg" alt="Rugido, obra I de la serie Animal Interior"></figure>
+    </div>
+    <div class="stage-cap">
+      <div class="cap" data-stage-cap aria-live="polite"><span class="n">N.º I · Animal Interior</span><h3>Rugido</h3><p>Acrílico sobre tela · 130 × 100 cm</p></div>
+      <div class="stage-nav">
+        <button type="button" data-stage-prev aria-label="Obra anterior">‹</button>
+        <div class="stage-dots" data-stage-dots></div>
+        <button type="button" data-stage-next aria-label="Obra siguiente">›</button>
+      </div>
+    </div>
   </div>
   <a class="scroll-hint" href="#obras" aria-label="Bajar"><span></span></a>
 </section>
@@ -120,15 +128,25 @@
 </section>
 
 <!-- ================= PRINTS ================= -->
-<section class="section" id="prints">
+<section class="section prints-sec" id="prints">
   <div class="section-head" data-reveal>
-    <p class="eyebrow">// Fine Art Print</p>
-    <h2>La obra, a tu alcance</h2>
-    <p class="lead">Réplicas de las obras originales en edición limitada: papel de algodón, color fiel, firmadas y numeradas. Compra directa con Mercado Pago y envío a todo Chile.</p>
+    <p class="eyebrow">// Fine Art Print · Edición limitada</p>
+    <h2>La obra, en papel</h2>
+    <p class="lead">Impresión fine art en papel de algodón, con margen blanco, numerada y firmada. Elige cómo quieres recibirla: lista para enmarcar o enmarcada y lista para colgar.</p>
+  </div>
+  <div class="print-bar" data-reveal>
+    <div class="frame-switch" role="radiogroup" aria-label="Elige la terminación" data-frame-switch>
+      <span class="fs-thumb" aria-hidden="true"></span>
+      <button type="button" role="radio" aria-checked="true" data-mode="sin"><b>Sin marco</b><small data-price-sin>$20.000</small></button>
+      <button type="button" role="radio" aria-checked="false" data-mode="con"><b>Enmarcado</b><small data-price-con>$45.000</small></button>
+    </div>
+    <ul class="print-specs">
+      <li>A3 · 30 × 40 cm</li><li>Papel de algodón</li><li>Edición de 20</li><li>Numerada y firmada</li><li data-spec-marco hidden>Marco incluido, listo para colgar</li>
+    </ul>
   </div>
   <div class="prints" data-prints><!-- generado --></div>
   <div class="row-cta" data-reveal>
-    <a class="btn" href="/tienda/#/c/fine-art-print">Comprar prints</a>
+    <a class="btn" href="/tienda/#/c/fine-art-print">Ver todos los prints</a>
     <a class="pill-link" href="/tienda/#/c/poster">Posters</a>
     <a class="pill-link" href="/tienda/#/c/coleccionables">Stickers, postales y tazones</a>
   </div>
