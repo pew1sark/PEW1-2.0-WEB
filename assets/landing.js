@@ -18,8 +18,34 @@
     catch (e) { $("#aerosol").style.display = "none"; }
   }
 
-  /* ---------- título del hero palabra por palabra ---------- */
-  $$("[data-split]").forEach((h) => {
+  /* ---------- pantalla de carga (casita) ---------- */
+  const root = document.documentElement;
+  const loader = $("[data-loader]"), loaderBar = $("[data-loader-bar]");
+  const readyFns = [];
+  const onReady = (fn) => (root.classList.contains("ready") ? fn() : readyFns.push(fn));
+  (function () {
+    let seen = false; try { seen = !!sessionStorage.getItem("pew1-casita"); } catch (e) {}
+    const MIN = REDUCED ? 0 : seen ? 700 : 2300, t0 = performance.now();
+    if (loader) root.style.overflow = "hidden";
+    const waits = [document.fonts ? document.fonts.ready : Promise.resolve()].concat(
+      $$(".hero-art img").map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; })));
+    let done = 0;
+    waits.forEach((w) => w.then(() => { done++; if (loaderBar) loaderBar.style.transform = `scaleX(${done / waits.length})`; }));
+    const finish = () => {
+      if (root.classList.contains("ready")) return;
+      root.classList.add("ready"); root.style.overflow = "";
+      try { sessionStorage.setItem("pew1-casita", "1"); } catch (e) {}
+      if (loader) { loader.classList.add("out"); setTimeout(() => loader.remove(), 1200); }
+      readyFns.splice(0).forEach((fn) => fn());
+    };
+    Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 4500))])
+      .then(() => setTimeout(finish, Math.max(0, MIN - (performance.now() - t0))));
+    setTimeout(finish, 6500);
+  })();
+
+  /* ---------- títulos palabra por palabra (aparecen suaves, difuminados) ---------- */
+  $$("[data-split], main h2").forEach((h) => {
+    if (!h.hasAttribute("data-split")) h.classList.add("split");
     let i = 0;
     const walk = (node) => {
       Array.from(node.childNodes).forEach((n) => {
@@ -30,7 +56,7 @@
             if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(" ")); return; }
             const outer = document.createElement("span"); outer.className = "w";
             const inner = document.createElement("span"); inner.textContent = w;
-            inner.style.animationDelay = (0.08 + i++ * 0.07) + "s";
+            inner.style.animationDelay = (h.hasAttribute("data-split") ? 0.15 : 0.05) + i++ * 0.085 + "s";
             outer.appendChild(inner); frag.appendChild(outer);
           });
           n.replaceWith(frag);
@@ -44,7 +70,7 @@
   const io = new IntersectionObserver((ents) => ents.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-  const watch = (root = document) => $$("[data-reveal]:not(.in), .tile:not(.in)", root).forEach((el) => io.observe(el));
+  const watch = (el = document) => onReady(() => $$("[data-reveal]:not(.in), .tile:not(.in), h2.split:not(.in)", el).forEach((x) => io.observe(x)));
   watch();
 
   /* ---------- contadores ---------- */
@@ -61,7 +87,7 @@
     };
     requestAnimationFrame(tick);
   }), { threshold: 0.6 });
-  $$("[data-count]").forEach((el) => cio.observe(el));
+  onReady(() => $$("[data-count]").forEach((el) => cio.observe(el)));
 
   /* ---------- menú móvil ---------- */
   const burger = $("[data-burger]"), menu = $("[data-menu]");
@@ -103,22 +129,37 @@
     // --- obras originales (precio a consultar) ---
     const obras = cat.products.filter((p) => p.collection === "originals").sort((a, b) => numOf(a) - numOf(b));
     const track = $("[data-hs-track]");
+    const cm = (txt) => { const m = /([\d,.]+)\s*[×x]\s*([\d,.]+)\s*cm/i.exec(txt); return m ? parseFloat(m[1]) : 130; };
     track.innerHTML = obras.map((p) => {
-      const n = numOf(p), t = prettyTitle(p.title);
-      return `<article class="obra">
-        <a class="ph" href="/tienda/#/p/${esc(p.handle)}" aria-label="Ver ficha de ${esc(t)}"><img src="/tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy"><span class="num">${ROMAN[n] || n} / VIII</span></a>
-        <h3>${esc(t)}</h3>
-        <p class="ficha">${esc(ficha(p.description))}</p>
-        <div class="acts">
-          <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Cotizar</a>
-          <a href="/tienda/#/p/${esc(p.handle)}">Ver ficha</a>
+      const n = numOf(p), t = prettyTitle(p.title), f = ficha(p.description), alto = cm(f);
+      const tec = f.replace(/\s*·\s*/, " · ");
+      return `<article class="obra" style="--s:${(alto / 130).toFixed(3)}">
+        <span class="lamp" aria-hidden="true"></span>
+        <a class="frame" href="/tienda/#/p/${esc(p.handle)}" aria-label="Ver ficha de ${esc(t)}">
+          <img src="/assets/obras/${esc(p.handle)}.jpg" data-alt-src="/tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy" decoding="async">
+        </a>
+        <div class="cartela">
+          <span class="n">N.º ${ROMAN[n] || n} · Animal Interior</span>
+          <h3>${esc(t)}</h3>
+          <p>Nicolás Sark «PEW1», 2026</p>
+          <p>${esc(tec)}</p>
+          <div class="acts">
+            <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Consultar valor</a>
+            <a href="/tienda/#/p/${esc(p.handle)}">Ver ficha</a>
+          </div>
         </div>
       </article>`;
-    }).join("") + `<div class="obra end"><span class="pill">Serie completa</span><h3>Animal Interior</h3>
-        <p class="ficha">Ocho obras, ocho almas. Conoce la serie completa, su historia y las piezas por revelar.</p>
+    }).join("") + `<div class="obra end"><span class="pill">Texto de sala</span><h3>Animal Interior</h3>
+        <p>Ocho obras, ocho almas. Conoce la serie completa, su historia y las piezas por revelar.</p>
         <a class="btn" href="/animal-interior/">Ver la serie</a></div>`;
+    $$(".frame img", track).forEach((im) => {
+      const fit = () => { if (im.naturalWidth) im.parentNode.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); layout(); };
+      im.addEventListener("load", fit, { once: true });
+      im.addEventListener("error", () => { if (im.dataset.altSrc && im.src.indexOf(im.dataset.altSrc) < 0) im.src = im.dataset.altSrc; });
+      if (im.complete) fit();
+    });
     $("[data-hs-total]").textContent = String(obras.length).padStart(2, "0");
-    setupTilt($$(".obra .ph", track));
+    setupSheen($$(".obra .frame", track));
     layout();
 
     // --- prints ---
@@ -287,16 +328,14 @@
     selectCountry("Todos");
   }
 
-  /* ---------- inclinación 3D de las obras ---------- */
-  function setupTilt(els) {
+  /* ---------- reflejo del vidrio que sigue al mouse ---------- */
+  function setupSheen(els) {
     if (!FINE || REDUCED) return;
-    els.forEach((el) => {
-      el.addEventListener("mousemove", (e) => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
-      });
-      el.addEventListener("mouseleave", () => (el.style.transform = ""));
-    });
+    els.forEach((el) => el.addEventListener("mousemove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+      el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    }));
   }
 
   /* ---------- cotizador ---------- */
@@ -324,14 +363,33 @@
   const hs = $("[data-hscroll]"), hsTrack = $("[data-hs-track]"), hsBar = $("[data-hs-bar]"), hsIdx = $("[data-hs-index]");
   const spyLinks = $$("[data-spy]");
   const spyTargets = spyLinks.map((a) => $(a.getAttribute("href")));
-  let hsDist = 0, lastY = scrollY, ticking = false;
+  let hsDist = 0, lastY = scrollY, ticking = false, hsTarget = 0, hsCur = -1, hsRaf = 0;
+  function hsStep() {
+    hsRaf = 0;
+    if (hsCur < 0 || Math.abs(hsTarget - hsCur) > 0.3) hsCur = hsTarget;          // saltos grandes (menú, recarga): sin arrastre
+    else hsCur += (hsTarget - hsCur) * 0.085;
+    if (Math.abs(hsTarget - hsCur) < 0.0004) hsCur = hsTarget;
+    const x = hsCur * hsDist;
+    hsTrack.style.transform = `translate3d(${-x}px,0,0)`;
+    hsBar.style.transform = `scaleX(${hsCur})`;
+    const obras = $$(".obra:not(.end)", hsTrack), mid = innerWidth * (innerWidth < 700 ? 0.5 : 0.24 + 0.5 * hsCur);
+    let best = 0, bestD = 1e9;
+    obras.forEach((o, i) => {
+      const c = o.offsetLeft + o.offsetWidth / 2 - x, d = Math.abs(c - mid);
+      const lit = clamp(1 - d / (innerWidth * 0.42), 0, 1);
+      o.style.setProperty("--lit", (lit * lit * (3 - 2 * lit)).toFixed(3));
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    hsIdx.textContent = String(best + 1).padStart(2, "0");
+    if (hsCur !== hsTarget) hsRaf = requestAnimationFrame(hsStep);
+  }
 
   function layout() {
     if (REDUCED) { hs.classList.add("native"); hs.style.height = ""; hsDist = 0; return; }
     hs.classList.remove("native");
     hsDist = Math.max(0, hsTrack.scrollWidth - innerWidth);
     hs.style.height = (innerHeight + hsDist) + "px";
-    onScroll();
+    onScroll(); hsCur = -1; if (!hsRaf) hsRaf = requestAnimationFrame(hsStep);
   }
   addEventListener("resize", () => { clearTimeout(layout._t); layout._t = setTimeout(layout, 120); });
   addEventListener("load", layout);
@@ -344,14 +402,8 @@
     if (y < lastY - 4) nav.classList.remove("hide");
     lastY = y;
 
-    // obras: scroll vertical -> desplazamiento horizontal
-    if (hsDist > 0) {
-      const top = hs.offsetTop, p = clamp((y - top) / hsDist, 0, 1);
-      hsTrack.style.transform = `translate3d(${-p * hsDist}px,0,0)`;
-      hsBar.style.transform = `scaleX(${p})`;
-      const cards = hsTrack.children.length - 1;
-      hsIdx.textContent = String(clamp(Math.round(p * (cards - 1)) + 1, 1, Math.max(cards, 1))).padStart(2, "0");
-    }
+    // obras: scroll vertical -> recorrido por la sala (con inercia suave)
+    if (hsDist > 0) { hsTarget = clamp((y - hs.offsetTop) / hsDist, 0, 1); if (!hsRaf) hsRaf = requestAnimationFrame(hsStep); }
 
     // tarjetas apiladas: la de abajo empuja y achica a la anterior
     const cards = $$(".stack-card");

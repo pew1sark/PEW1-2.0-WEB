@@ -17,11 +17,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/landing.css">
+<link rel="preload" as="image" href="/assets/loader/house.png">
+<script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Nicolás Sark","alternateName":"PEW1","url":"https://sarkpew1.com/","jobTitle":"Artista visual y muralista","nationality":"Chile","sameAs":["https://instagram.com/sarkpew1","https://www.youtube.com/@Sarkpew1"]}
 </script>
 </head>
 <body>
+
+<!-- Pantalla de carga: la casita PEW1 se dibuja y se enciende -->
+<div class="loader" data-loader aria-hidden="true">
+  <div class="loader-mark">
+    <img class="lh" src="/assets/loader/house.png" alt="">
+    <img class="lr l" src="/assets/loader/ray-l.png" alt="">
+    <img class="lr c" src="/assets/loader/ray-c.png" alt="">
+    <img class="lr r" src="/assets/loader/ray-r.png" alt="">
+  </div>
+  <p class="loader-txt">PEW1 <i>·</i> Animal Interior</p>
+  <div class="loader-bar"><span data-loader-bar></span></div>
+</div>
 
 <!-- Fondo aerosol interactivo (se pinta al mover el mouse o el dedo) -->
 <div class="bg-base" aria-hidden="true"></div>
@@ -89,16 +103,17 @@
 </div>
 
 <!-- ================= OBRAS ORIGINALES (slide horizontal al hacer scroll) ================= -->
-<section class="hscroll" id="obras" data-hscroll>
+<section class="hscroll gallery" id="obras" data-hscroll>
   <div class="hscroll-sticky">
+    <div class="gallery-wall" aria-hidden="true"></div>
     <div class="hscroll-head">
-      <p class="eyebrow">// Animal Interior · Serie 2026</p>
+      <p class="eyebrow">// Sala I · Animal Interior · Serie 2026</p>
       <h2>Obras originales</h2>
       <p class="lead">Acrílico sobre tela. Cada pieza une un rostro humano con un animal: una sola imagen, una sola alma. Únicas, firmadas y con certificado de autenticidad.</p>
       <div class="hscroll-meta"><span class="pill solid">Precio a consultar</span><span class="hscroll-count"><b data-hs-index>01</b> / <span data-hs-total>07</span></span></div>
     </div>
     <div class="hscroll-track" data-hs-track>
-      <!-- tarjetas generadas desde /tienda/catalogo.json -->
+      <!-- obras colgadas desde /tienda/catalogo.json -->
     </div>
     <div class="hscroll-bar" aria-hidden="true"><span data-hs-bar></span></div>
   </div>
