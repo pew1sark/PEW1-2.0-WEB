@@ -116,7 +116,7 @@
   const ficha = (d) => { const m = /(Acr[ií]lico[^\n·]*·\s*[\d,.]+\s*[×x]\s*[\d,.]+\s*cm)/i.exec(d || ""); return m ? m[1] : "Acrílico sobre tela · 2026"; };
   const numOf = (p) => { const t = (p.tags || []).find((x) => x.startsWith("n:")); return t ? +t.slice(2) : 99; };
 
-  fetch("/tienda/catalogo.json").then((r) => r.json()).then((cat) => {
+  fetch("/tienda/catalogo.json", { cache: "no-cache" }).then((r) => r.json()).then((cat) => {
     // --- obras originales (precio a consultar) ---
     const obras = cat.products.filter((p) => p.collection === "originals").sort((a, b) => numOf(a) - numOf(b));
     const track = $("[data-hs-track]");
