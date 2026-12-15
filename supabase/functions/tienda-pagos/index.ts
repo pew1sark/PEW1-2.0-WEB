@@ -11,6 +11,8 @@
 //   { accion: "stock" }                                → { ok, disponible: { <variante>: n | null } }
 //   { accion: "pagar", items:[{variantId,cantidad}], comprador:{…} } → { ok, init_point, numero }
 //   { accion: "verificar", numero: "PEW-XXXXXX" }      → { ok, estado }
+//   { accion: "suscribir", email }                     → { ok, codigo }  (pop-up de bienvenida)
+//   pagar acepta cupon: "BIENVENIDA30" (30% solo en la primera compra de cada correo)
 //   Mercado Pago: POST ?aviso=mp  (type=payment, data.id). No se confía en el cuerpo:
 //                 el pago se vuelve a pedir a la API de Mercado Pago.
 //
@@ -44,7 +46,7 @@ const cabeceras = (o: string | null) => ({
 });
 
 const NUMERO = /^PEW-[A-F0-9]{6}$/;
-const NEGOCIO = ["CARRITO_INVALIDO", "DATOS_INVALIDOS", "PRODUCTO_NO_DISPONIBLE", "SIN_STOCK"];
+const NEGOCIO = ["CARRITO_INVALIDO", "DATOS_INVALIDOS", "PRODUCTO_NO_DISPONIBLE", "SIN_STOCK", "CUPON_INVALIDO", "CUPON_USADO"];
 const clp = (n: number) => "$" + Math.round(n).toLocaleString("es-CL");
 
 async function mp(path: string, init: { method?: string; body?: unknown; clave?: string } = {}) {
@@ -64,7 +66,7 @@ async function mp(path: string, init: { method?: string; body?: unknown; clave?:
 // ---------------------------------------------------------------- aviso de venta a SARK
 async function avisarVenta(numero: string) {
   const { data: p } = await admin.from("tienda_pedidos")
-    .select("id, numero, estado, comprador, subtotal, envio, total, envio_cotizar, sin_stock, aviso_enviado, tienda_pedido_items(titulo, variante_titulo, precio, cantidad)")
+    .select("id, numero, estado, comprador, subtotal, descuento, cupon, envio, total, envio_cotizar, sin_stock, aviso_enviado, tienda_pedido_items(titulo, variante_titulo, precio, cantidad)")
     .eq("numero", numero).maybeSingle();
   if (!p || (p as any).aviso_enviado) return;
   const x = p as any, c = x.comprador || {};
@@ -73,7 +75,7 @@ async function avisarVenta(numero: string) {
   const mensaje = [
     x.estado === "revisar" ? "⚠️ REVISAR: el monto pagado no calza con el total." : "",
     x.sin_stock ? "⚠️ SIN STOCK: se vendió algo que ya no había. Reponer o devolver." : "",
-    lineas, `Subtotal ${clp(x.subtotal)} · Envío ${x.envio_cotizar && x.envio === 0 ? "por cotizar" : clp(x.envio)} · Total ${clp(x.total)}`,
+    lineas, x.descuento ? `Descuento ${x.cupon || ""}: -${clp(x.descuento)}` : "", `Subtotal ${clp(x.subtotal)} · Envío ${x.envio_cotizar && x.envio === 0 ? "por cotizar" : clp(x.envio)} · Total ${clp(x.total)}`,
     x.envio_cotizar ? "Incluye obra original: cotizar y coordinar el despacho." : "",
     "", `Cliente: ${c.nombre}`, `Correo: ${c.email}`, `Teléfono: ${c.telefono}`,
     `Dirección: ${c.direccion}, ${c.comuna}, ${c.region || ""}`, c.notas ? `Notas: ${c.notas}` : "",
@@ -141,19 +143,34 @@ Deno.serve(async (req) => {
       return salir({ ok: true, disponible, pago_activo: !!Deno.env.get("TIENDA_MP_TOKEN") });
     }
 
+    if (b.accion === "cuenta") {                      // diagnóstico: ¿la cuenta conectada es de prueba?
+      const u = await mp("/users/me");
+      const tok = String(Deno.env.get("TIENDA_MP_TOKEN"));
+      return salir({ ok: true, id: u.id, nickname: u.nickname, sitio: u.site_id, prueba: (u.tags || []).includes("test_user"),
+                     token: tok.startsWith("TEST-") ? "TEST" : tok.startsWith("APP_USR-") ? "APP_USR" : "otro" });
+    }
+
+    if (b.accion === "suscribir") {
+      const { data, error } = await admin.rpc("tienda_suscribir", { p_email: String(b.email || "").slice(0, 160), p_origen: String(b.origen || "popup").slice(0, 30) });
+      if (error) return salir({ ok: false, error: String(error.message || "").startsWith("EMAIL_INVALIDO") ? "Revisa tu correo." : "No se pudo registrar." }, 422);
+      return salir(data);
+    }
+
     if (b.accion === "pagar") {
       if (!Deno.env.get("TIENDA_MP_TOKEN")) return salir({ ok: false, error: "PAGO_NO_CONFIGURADO" }, 503);
       const items = Array.isArray(b.items) ? b.items.slice(0, 30).map((i: any) => ({
         variantId: String(i?.variantId || "").slice(0, 30), cantidad: Number(i?.cantidad) | 0 })) : [];
       const comprador = b.comprador && typeof b.comprador === "object" ? b.comprador : {};
-      const { data: x, error } = await admin.rpc("tienda_crear_pedido", { p_items: items, p_comprador: comprador });
+      const cupon = b.cupon ? String(b.cupon).slice(0, 30) : null;
+      const { data: x, error } = await admin.rpc("tienda_crear_pedido", { p_items: items, p_comprador: comprador, p_cupon: cupon });
       if (error) {
         const m = String(error.message || "");
         const cod = NEGOCIO.find((n) => m.startsWith(n));
         const txt: Record<string, string> = {
           CARRITO_INVALIDO: "El carrito no es válido.", DATOS_INVALIDOS: "Revisa tus datos de contacto y despacho.",
           PRODUCTO_NO_DISPONIBLE: "Uno de los productos ya no está disponible.",
-          SIN_STOCK: `No queda stock suficiente de ${m.split(":").slice(1).join(":") || "un producto"}.` };
+          SIN_STOCK: `No queda stock suficiente de ${m.split(":").slice(1).join(":") || "un producto"}.`,
+          CUPON_INVALIDO: "Ese código de descuento no existe.", CUPON_USADO: "El código de bienvenida es solo para la primera compra." };
         return salir({ ok: false, codigo: cod || "ERROR", error: cod ? txt[cod] : "No se pudo crear el pedido." }, cod ? 422 : 500);
       }
       const it = x as any;
@@ -163,7 +180,7 @@ Deno.serve(async (req) => {
       const tel = String(c.telefono || "").replace(/\D/g, "").replace(/^56/, "");
       const lineas = (it.items as any[]).map((l) => ({
         id: l.variante_id, title: `${l.titulo}${l.variante_titulo ? " · " + l.variante_titulo : ""}`.slice(0, 250),
-        quantity: l.cantidad, currency_id: "CLP", unit_price: l.precio, category_id: "art" }));
+        quantity: l.cantidad, currency_id: "CLP", unit_price: l.precio_final ?? l.precio, category_id: "art" }));
       if (it.envio > 0) lineas.push({ id: "envio", title: "Envío a Chile", quantity: 1, currency_id: "CLP", unit_price: it.envio, category_id: "services" });
       const pref = await mp("/checkout/preferences", { method: "POST", clave: it.pedido_id, body: {
         items: lineas,
@@ -181,7 +198,7 @@ Deno.serve(async (req) => {
       } });
       await admin.from("tienda_pedidos").update({ mp_preference_id: pref.id }).eq("id", it.pedido_id);
       const pruebas = String(Deno.env.get("TIENDA_MP_TOKEN")).startsWith("TEST-");
-      return salir({ ok: true, numero: it.numero, total: it.total,
+      return salir({ ok: true, numero: it.numero, total: it.total, descuento: it.descuento || 0,
                      init_point: pruebas && pref.sandbox_init_point ? pref.sandbox_init_point : pref.init_point });
     }
 

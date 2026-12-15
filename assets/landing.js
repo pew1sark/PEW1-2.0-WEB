@@ -203,7 +203,7 @@
   }).catch(() => { $("[data-hs-track]").innerHTML = `<p class="lead" style="padding:0 var(--pad)">Mira las obras en <a href="/animal-interior/">la serie Animal Interior</a>.</p>`; });
 
   let GALLERY = [];
-  fetch("/data/portafolio.json").then((r) => r.json()).then((pf) => {
+  fetch("/data/portafolio.json", { cache: "no-cache" }).then((r) => r.json()).then((pf) => {
     // --- murales destacados (tarjetas apiladas) ---
     $("[data-stack]").innerHTML = pf.destacados.map((m, i) => `
       <article class="stack-card" style="--i:${i}">
@@ -222,7 +222,7 @@
     GALLERY = pf.galeria;
     const g = $("[data-gallery]");
     g.innerHTML = GALLERY.map((it, i) => `
-      <figure class="tile" data-cat="${esc(it.cat)}" data-i="${i}" tabindex="0" role="button" aria-label="Ampliar ${esc(it.titulo)}">
+      <figure class="tile" data-cat="${esc(it.cat)}" data-i="${i}" data-ar="${it.w && it.h ? (it.w / it.h).toFixed(4) : 1.33}" tabindex="0" role="button" aria-label="Ampliar ${esc(it.titulo)}">
         <img src="/assets/portafolio/sm/${esc(it.img)}.jpg" alt="${esc(it.titulo)}" loading="lazy">
         <figcaption><span>${esc(it.titulo)}</span>${it.lugar ? `<span>${esc(it.lugar)}</span>` : ""}</figcaption>
       </figure>`).join("");
@@ -256,7 +256,27 @@
     const mb = $("[data-more]");
     mb.hidden = hiddenMore === 0;
     mb.textContent = `Ver ${hiddenMore} fotos más`;
+    justify();
   }
+  /* filas justificadas: misma altura por fila, ancho completo, cada foto con su proporción */
+  function justify() {
+    const g = $("[data-gallery]"); if (!g || !g.clientWidth) return;
+    const W = g.clientWidth - 1, mob = innerWidth < 600, gap = mob ? 8 : 12;
+    const H = mob ? 140 : innerWidth < 1000 ? 210 : 270;
+    const tiles = $$(".tile", g).filter((t) => !t.classList.contains("out") && !t.classList.contains("more"));
+    let row = [], sum = 0;
+    const flush = (last) => {
+      const free = W - gap * (row.length - 1);
+      const h = last ? Math.min(H * 1.15, free / sum) : free / sum;
+      row.forEach((t) => { t.style.width = Math.floor(+t.dataset.ar * h * 100) / 100 + "px"; t.style.height = Math.floor(h * 100) / 100 + "px"; });
+      row = []; sum = 0;
+    };
+    tiles.forEach((t) => { row.push(t); sum += +t.dataset.ar; if (sum * H + gap * (row.length - 1) >= W) flush(false); });
+    if (row.length) flush(true);
+  }
+  let jw = 0;
+  const reJustify = () => { const g = $("[data-gallery]"); if (!g || g.clientWidth === jw) return; jw = g.clientWidth; clearTimeout(justify._t); justify._t = setTimeout(justify, 60); };
+  if ("ResizeObserver" in window) { const g = $("[data-gallery]"); if (g) new ResizeObserver(reJustify).observe(g); } else addEventListener("resize", reJustify);
   $("[data-more]").addEventListener("click", () => { expanded = true; setFilter(curFilter, true); });
   $("[data-filters]").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setFilter(b.dataset.f); });
   $$("[data-goto-filter]").forEach((a) => a.addEventListener("click", () => setTimeout(() => setFilter(a.dataset.gotoFilter), 350)));
@@ -272,8 +292,13 @@
   }
   function showLb() {
     const it = GALLERY[lbList[lbPos]];
-    lbImg.src = `/assets/portafolio/${it.img}.jpg`; lbImg.alt = it.titulo;
-    lbCap.innerHTML = `<b>${esc(it.titulo)}</b>${it.lugar ? " · " + esc(it.lugar) : ""} <span style="opacity:.6">· ${lbPos + 1} / ${lbList.length}</span>`;
+    lb.style.setProperty("--lb-bg", `url("/assets/portafolio/sm/${it.img}.jpg")`);
+    lbImg.classList.remove("on");
+    const src = `/assets/portafolio/${it.img}.jpg`;
+    const pre = new Image(); pre.onload = pre.onerror = () => { lbImg.src = src; lbImg.alt = it.titulo; requestAnimationFrame(() => lbImg.classList.add("on")); }; pre.src = src;
+    const CAT = { murales: "Mural", graffiti: "Graffiti", viajes: "Viaje", proceso: "Proceso", "3d": "Lab 3D" };
+    lbCap.innerHTML = `<span class="lb-n">${String(lbPos + 1).padStart(2, "0")} / ${String(lbList.length).padStart(2, "0")}</span><b>${esc(it.titulo)}</b><span>${[CAT[it.cat], it.lugar].filter(Boolean).map(esc).join(" · ")}</span>`;
+    [1, -1].forEach((d) => { const n = GALLERY[lbList[(lbPos + d + lbList.length) % lbList.length]]; if (n) new Image().src = `/assets/portafolio/${n.img}.jpg`; });
   }
   const step = (d) => { lbPos = (lbPos + d + lbList.length) % lbList.length; showLb(); };
   const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); };

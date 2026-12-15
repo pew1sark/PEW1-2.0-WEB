@@ -87,13 +87,19 @@
   const minPrice = (p) => Math.min(...p.variants.map((v) => v.price));
   const cover = (p) => p.images[0] || (p.variants.find((v) => v.image) || {}).image || "";
 
+  // Cupón de bienvenida (30% en la primera compra). La base lo valida y calcula el valor final.
+  const CUPONES = { BIENVENIDA30: 30 };
+  const cuponActual = () => { try { const c = (localStorage.getItem("pew1_cupon") || "").toUpperCase(); return CUPONES[c] ? c : ""; } catch (e) { return ""; } };
   function totals(lines) {
+    const cup = cuponActual(), pct = cup ? CUPONES[cup] : 0;
+    const fin = (l) => l.v.price - Math.round(l.v.price * pct / 100);
     const subtotal = lines.reduce((a, l) => a + l.v.price * l.q, 0);
+    const descuento = lines.reduce((a, l) => a + (l.v.price - fin(l)) * l.q, 0);
     const normal = lines.filter((l) => l.p.shipping !== "cotizar");
-    const normalSub = normal.reduce((a, l) => a + l.v.price * l.q, 0);
+    const normalSub = normal.reduce((a, l) => a + fin(l) * l.q, 0);
     const envio = normal.length === 0 ? 0 : (normalSub >= ENVIO.gratisDesde ? 0 : ENVIO.chile);
     const cotizar = lines.some((l) => l.p.shipping === "cotizar");
-    return { subtotal, envio, total: subtotal + envio, cotizar };
+    return { subtotal, descuento, cupon: cup, envio, total: subtotal - descuento + envio, cotizar };
   }
 
   // ---------- vistas ----------
@@ -247,6 +253,9 @@
       <aside class="summary">
         <h2>Resumen</h2>
         <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
+        ${t.cupon ? `<div class="row desc"><span>Descuento ${esc(t.cupon)} <button type="button" class="rm" data-cupon-off>Quitar</button></span><span>−${clp(t.descuento)}</span></div>` : ""}
+        <form class="cupon" data-cupon ${t.cupon ? "hidden" : ""}><input name="c" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento"><button type="submit">Aplicar</button></form>
+        <p class="err" data-cupon-err></p>
         <div class="row"><span>Envío a Chile</span><span>${lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
         ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
         <div class="row total"><span>Total</span><span>${clp(t.total)}</span></div>
@@ -278,6 +287,15 @@
     });
     $$("[data-rm]").forEach((b) => b.onclick = () => { cart.set(b.dataset.rm, 0); viewCart(); });
     $("[data-checkout]").onsubmit = checkout;
+    const cf = $("[data-cupon]");
+    if (cf) cf.onsubmit = (e) => {
+      e.preventDefault();
+      const c = cf.c.value.trim().toUpperCase();
+      if (!CUPONES[c]) { $("[data-cupon-err]").textContent = "Ese código no es válido."; return; }
+      localStorage.setItem("pew1_cupon", c); viewCart();
+    };
+    const off = $("[data-cupon-off]");
+    if (off) off.onclick = () => { localStorage.removeItem("pew1_cupon"); viewCart(); };
   }
 
   async function checkout(ev) {
@@ -314,13 +332,14 @@
       const res = await fetch(CFG.apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion: "pagar", items, comprador: data }),
+        body: JSON.stringify({ accion: "pagar", items, comprador: data, cupon: cuponActual() || undefined }),
       });
       const out = await res.json().catch(() => ({}));
       if (out.error === "PAGO_NO_CONFIGURADO") {
         PAGO_ACTIVO = false; btn.disabled = false; btn.textContent = "Pagar con Mercado Pago"; return checkout(ev);
       }
       if (out.codigo === "SIN_STOCK" || out.codigo === "PRODUCTO_NO_DISPONIBLE") await cargarStock();
+      if (out.codigo === "CUPON_USADO" || out.codigo === "CUPON_INVALIDO") { localStorage.removeItem("pew1_cupon"); viewCart(); $("[data-err]").textContent = out.error; return; }
       if (!res.ok || !out.init_point) throw new Error(out.error || "No pudimos iniciar el pago.");
       localStorage.setItem("pew1_ultimo_pedido", out.numero);
       location.href = out.init_point;
