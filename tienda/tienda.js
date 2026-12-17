@@ -35,6 +35,10 @@
     toast._t = setTimeout(() => (t.hidden = true), 3200);
   }
 
+  // ---------- medición (assets/tracking.js; no hace nada si no hay IDs) ----------
+  const track = (ev, d) => { try { if (window.pew1Track) window.pew1Track(ev, d); } catch (e) {} };
+  const itemDe = (p, v, q) => ({ id: v.id, name: prettyTitle(p.title), category: p.collection, variant: v.title || undefined, price: v.price, quantity: q || 1 });
+
   // ---------- carrito ----------
   const cart = {
     read() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } },
@@ -222,13 +226,14 @@
       });
       $$("[data-q]").forEach((b) => b.onclick = () => { qty = Math.max(1, Math.min(qty + +b.dataset.q, maxQty(v.id))); render(); });
       const add = $("[data-add]");
-      if (add) add.onclick = () => { cart.add(v.id, qty); toast(`Agregado al carrito <a href="#/carrito">Ver carrito</a>`); };
+      if (add) add.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); toast(`Agregado al carrito <a href="#/carrito">Ver carrito</a>`); };
       const now = $("[data-buynow]");
-      if (now) now.onclick = () => { cart.add(v.id, qty); location.hash = "#/carrito"; };
+      if (now) now.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); location.hash = "#/carrito"; };
       void vImg;
     }
     render();
     document.title = prettyTitle(p.title) + " | Tienda SARK · PEW1";
+    track("view_item", { items: [itemDe(p, first, 1)], value: first.price });
   }
 
   function viewCart() {
@@ -344,7 +349,12 @@
       if (out.codigo === "CUPON_USADO" || out.codigo === "CUPON_INVALIDO") { localStorage.removeItem("pew1_cupon"); viewCart(); $("[data-err]").textContent = out.error; return; }
       if (!res.ok || !out.init_point) throw new Error(out.error || "No pudimos iniciar el pago.");
       localStorage.setItem("pew1_ultimo_pedido", out.numero);
-      location.href = out.init_point;
+      // Para medir la compra en gracias.html (solo se envía si la base confirma el pago)
+      const lines = cart.lines(), t = totals(lines);
+      const its = lines.map((l) => itemDe(l.p, l.v, l.q));
+      try { localStorage.setItem("pew1_medir_pedido", JSON.stringify({ numero: out.numero, value: t.total, shipping: t.envio, items: its })); } catch (e) {}
+      track("begin_checkout", { items: its, value: t.total });
+      setTimeout(() => { location.href = out.init_point; }, window.fbq || window.gtag ? 400 : 0);
     } catch (e) {
       err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
       btn.disabled = false;

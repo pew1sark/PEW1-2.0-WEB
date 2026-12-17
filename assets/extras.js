@@ -77,6 +77,7 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || "No se pudo registrar.");
       store.set("pew1_cupon", j.codigo || CODIGO);
+      try { if (window.pew1Track) window.pew1Track("generate_lead"); } catch (e) {}
       pop.querySelector('[data-paso="1"]').hidden = true;
       pop.querySelector('[data-paso="2"]').hidden = false;
       if (/^\/tienda\//.test(location.pathname)) { const go = pop.querySelector(".pw-go"); go.textContent = "Seguir comprando"; go.onclick = (ev) => { ev.preventDefault(); close(); }; }

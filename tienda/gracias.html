@@ -14,6 +14,7 @@
   <a class="brand" href="../" aria-label="Volver a SARK · PEW1"><img src="../assets/pewi-wordmark-white.png" alt="PEW1"></a>
 </header>
 <main><article class="page" data-msg></article></main>
+<script src="/assets/tracking.js?v=20261217a"></script>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -40,6 +41,15 @@
     h1.textContent = mm[0]; p.textContent = mm[1];
     if (s === "approved") { try { localStorage.removeItem("pew1_carrito_v1"); localStorage.removeItem("pew1_ultimo_pedido"); } catch (e) {} }
   }
+  // Medición de la compra: solo con el pago confirmado por la base, y una sola vez por pedido.
+  function medirCompra() {
+    try {
+      var d = JSON.parse(localStorage.getItem("pew1_medir_pedido") || "null");
+      if (!d || d.numero !== ref || !window.pew1Track) return;
+      localStorage.removeItem("pew1_medir_pedido");
+      window.pew1Track("purchase", { transaction_id: d.numero, value: d.value, shipping: d.shipping, items: d.items });
+    } catch (e) {}
+  }
   pintar(status);
   // El estado que vale es el de nuestra base (confirmado con Mercado Pago), no el de la URL.
   var cfg = window.TIENDA_CONFIG || {};
@@ -50,6 +60,7 @@
         if (!j || !j.ok) return;
         pintar({ pagado: "approved", despachado: "approved", entregado: "approved", pendiente: "pending",
                  rechazado: "rejected", expirado: "failure", cancelado: "failure" }[j.estado]);
+        if (j.estado === "pagado" || j.estado === "despachado" || j.estado === "entregado") medirCompra();
       }).catch(function () {});
   }
   if (ref) { var r = document.createElement("p"); r.innerHTML = "N° de pedido: <b></b>"; r.querySelector("b").textContent = ref; el.appendChild(r); }
