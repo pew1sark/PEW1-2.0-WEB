@@ -15,8 +15,8 @@
 (function () {
   "use strict";
   var CFG = {
-    metaPixelId: "",          // ej. "123456789012345" (Administrador de eventos de Meta)
-    ga4Id: "",                // ej. "G-XXXXXXXXXX" (Google Analytics → Flujos de datos)
+    metaPixelId: "2334208310736281",       // ej. "123456789012345" (Administrador de eventos de Meta)
+    ga4Id: "G-FNG2KHDS4B",          // ej. "G-XXXXXXXXXX" (Google Analytics → Flujos de datos)
     pedirConsentimiento: true // muestra un aviso y solo mide si la persona acepta
   };
   var CURRENCY = "CLP";
