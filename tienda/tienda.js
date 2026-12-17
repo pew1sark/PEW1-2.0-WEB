@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const CFG = window.TIENDA_CONFIG || {};
-  const ENVIO = CFG.envio || { chile: 4990, gratisDesde: 80000 };
+  const ENVIO = CFG.envio || { chile: 4990, gratisDesde: 50000 };
   const app = document.getElementById("app");
   const CART_KEY = "pew1_carrito_v1";
   let CAT = null;
@@ -115,13 +115,15 @@
     }
     const sold = !productAvailable(p);
     const multi = new Set(p.variants.map((v) => v.price)).size > 1;
-    const cmp = p.variants[0].compareAt;
+    // Precio anterior del más barato, para mostrar «Desde $X <s>$Y</s>» también con varias variantes.
+    const vMin = p.variants.find((v) => v.price === minPrice(p)) || p.variants[0];
+    const cmp = vMin.compareAt;
     return `<a class="card" href="#/p/${esc(p.handle)}">
       <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
         ${sold ? `<span class="badge sold">${p.collection === "originals" ? "Vendida" : "Agotado"}</span>` : ""}
         ${!sold && p.collection === "originals" ? `<span class="badge">Pieza única</span>` : ""}</div>
       <h3>${esc(prettyTitle(p.title))}</h3>
-      <span class="price">${multi ? "Desde " : ""}${clp(minPrice(p))}${cmp && !multi ? `<s>${clp(cmp)}</s>` : ""}</span>
+      <span class="price">${multi ? "Desde " : ""}${clp(minPrice(p))}${cmp && cmp > minPrice(p) ? `<s>${clp(cmp)}</s>` : ""}</span>
     </a>`;
   }
 
