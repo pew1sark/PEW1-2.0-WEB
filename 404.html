@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Página no encontrada | SARK · PEW1</title>
+<link rel="icon" href="/assets/pewi-icon-white.png">
+<script>
+/* Links antiguos de la tienda Shopify (sarkpew1.com/products/..., /collections/..., /cart, /pages/...)
+   se llevan a la tienda nueva. Los nombres de producto son los mismos que en Shopify. */
+(function () {
+  var path = decodeURIComponent(location.pathname).replace(/\/+$/, "").toLowerCase();
+  var cols = ["originals", "fine-art-print", "poster", "coleccionables", "pew1-street-wear", "siz-street-wear", "personalizadas"];
+  var limpio = function (h) { return (h || "").replace(/[^a-z0-9-]/g, ""); };
+  var destino = null, m;
+  if ((m = path.match(/^(?:\/collections\/[^\/]+)?\/products\/([^\/]+)/))) destino = "/tienda/#/p/" + limpio(m[1]);
+  else if ((m = path.match(/^\/collections\/([^\/]+)/))) destino = cols.indexOf(limpio(m[1])) >= 0 ? "/tienda/#/c/" + limpio(m[1]) : "/tienda/";
+  else if (/^\/(collections|products|shop|search|account)(\/|$)/.test(path)) destino = "/tienda/";
+  else if (/^\/cart(\/|$)/.test(path) || /^\/checkouts?(\/|$)/.test(path)) destino = "/tienda/#/carrito";
+  else if (/^\/pages\/(contact|contacto)/.test(path)) destino = "/#contacto";
+  else if (/^\/pages\/(shipping|envios|despacho)/.test(path)) destino = "/tienda/#/info/despacho";
+  else if (/^\/pages\/|^\/policies\//.test(path)) destino = "/";
+  if (destino) location.replace(destino);
+})();
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05060A;color:#e8e8ea;font-family:Montserrat,system-ui,sans-serif;text-align:center;padding:24px}
+  h1{font-size:28px;margin:0 0 10px}p{color:#a5a7ad;margin:0 0 22px}
+  a{display:inline-block;margin:4px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:#e8e8ea;text-decoration:none}
+  a.main{background:#ff7a00;border-color:#ff7a00;color:#05060A;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Esta página no existe</h1>
+  <p>Puede que el link sea antiguo. Las obras, prints y coleccionables están en la tienda.</p>
+  <a class="main" href="/tienda/">Ir a la tienda</a>
+  <a href="/">Inicio</a>
+  <a href="https://wa.me/56935733021" target="_blank" rel="noopener">WhatsApp</a>
+</main>
+</body>
+</html>
