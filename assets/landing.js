@@ -6,6 +6,8 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const clp = (n) => "$" + Math.round(n).toLocaleString("es-CL");
+  // Precio con el anterior tachado cuando hay descuento (compareAt en tienda/catalogo.json).
+  const precioHTML = (v) => clp(v.price) + (v.compareAt && v.compareAt > v.price ? ` <s class="antes">${clp(v.compareAt)}</s>` : "");
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const WSP = "56935733021";
@@ -177,8 +179,8 @@
       </article>`;
     }).join("");
     if (prints[0]) {
-      $("[data-price-sin]").textContent = clp(vOf(prints[0], "sin").price);
-      $("[data-price-con]").textContent = clp(vOf(prints[0], "con").price);
+      $("[data-price-sin]").innerHTML = precioHTML(vOf(prints[0], "sin"));
+      $("[data-price-con]").innerHTML = precioHTML(vOf(prints[0], "con"));
     }
     const sw = $("[data-frame-switch]");
     const setMode = (mode) => {
@@ -188,7 +190,7 @@
       prints.forEach((p) => {
         const card = pBox.querySelector(`[data-h="${p.handle}"]`), v = vOf(p, mode);
         const href = `/tienda/#/p/${p.handle}/${v.id}`;
-        $(".pp", card).textContent = clp(v.price);
+        $(".pp", card).innerHTML = precioHTML(v);
         $(".pt", card).textContent = mode === "con" ? "Enmarcado · A3 · listo para colgar" : "Sin marco · A3 · listo para enmarcar";
         $(".mount", card).href = href; $(".buy", card).href = href;
         $(".buy", card).textContent = mode === "con" ? "Comprar enmarcado" : "Comprar sin marco";

@@ -5,5 +5,5 @@ window.TIENDA_CONFIG = {
   // Si Mercado Pago aún no está conectado, el checkout deriva el pedido a WhatsApp.
   apiUrl: "https://sraphjbllkxhuuzydfkb.supabase.co/functions/v1/tienda-pagos",
   whatsapp: "56935733021",
-  envio: { chile: 4990, gratisDesde: 80000 }
+  envio: { chile: 4990, gratisDesde: 50000 }
 };
