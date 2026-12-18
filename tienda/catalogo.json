@@ -247,7 +247,18 @@
    "description": "El tigre irrumpe sobre el rostro bajo la gorra; el tucán, de colores imposibles, sostiene la mirada en el verde. La selva también se lleva por dentro.\nObra VI de VIII · Serie Animal Interior · 2026\nAcrílico sobre tela · 130 × 100 cm\nObra original única, firmada. Certificado de autenticidad incluido. Marco no incluido.\nEntrega en 10 días hábiles.",
    "options": [],
    "images": [
-    "img/selva-3caef1.jpg"
+    "img/selva-7a2cb4.jpg",
+    "img/selva-detalle-felino.jpg",
+    "img/selva-detalle-tucan.jpg",
+    "img/selva-detalle-rostro.jpg",
+    "img/selva-detalle-pelaje.jpg"
+   ],
+   "imageAlts": [
+    "Selva, obra VI de la serie Animal Interior: retrato con gorra negra, un tucán con las alas abiertas y un felino que ruge sobre la mejilla, con trazos rosados de spray sobre fondo verde",
+    "Detalle de Selva: el ojo y las fauces del felino sobre el rostro",
+    "Detalle de Selva: el pico multicolor del tucán y los trazos de spray rosado",
+    "Detalle de Selva: el rostro bajo la visera de la gorra",
+    "Detalle de Selva: pelaje del felino con manchas, salpicaduras y chorreos de pintura"
    ],
    "shipping": "cotizar",
    "variants": [
@@ -373,9 +384,9 @@
     }
    ],
    "images": [
-    "img/fine-art-print-selva-sin-marco.jpg?v=2",
-    "img/fine-art-print-selva-enmarcado.jpg?v=2",
-    "img/selva-3caef1.jpg"
+    "img/fine-art-print-selva-sin-marco.jpg?v=3",
+    "img/fine-art-print-selva-enmarcado.jpg?v=3",
+    "img/selva-7a2cb4.jpg"
    ],
    "shipping": "normal",
    "variants": [
@@ -389,7 +400,7 @@
      "price": 15000,
      "compareAt": 20000,
      "stock": 10,
-     "image": "img/fine-art-print-selva-sin-marco.jpg?v=2",
+     "image": "img/fine-art-print-selva-sin-marco.jpg?v=3",
      "grams": 0
     },
     {
@@ -402,7 +413,7 @@
      "price": 30000,
      "compareAt": 45000,
      "stock": 10,
-     "image": "img/fine-art-print-selva-enmarcado.jpg?v=2",
+     "image": "img/fine-art-print-selva-enmarcado.jpg?v=3",
      "grams": 0
     }
    ]
