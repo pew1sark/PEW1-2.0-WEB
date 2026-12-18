@@ -77,6 +77,8 @@
   var META = { view_item: "ViewContent", add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout",
                purchase: "Purchase", generate_lead: "Lead", contact: "Contact" };
   window.pew1Track = function (evento, datos) {
+    // Registro propio de visitas (assets/visitas.js): anónimo y sin cookies, por eso va antes del consentimiento.
+    try { if (window.pew1Visita) window.pew1Visita(evento, datos); } catch (e) {}
     if (!puedeMedir()) return;
     if (!cargado) cargar();
     datos = datos || {};
