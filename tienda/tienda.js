@@ -177,9 +177,9 @@
       app.innerHTML = `<a class="back" href="#/c/${esc(p.collection)}">← ${esc(col ? col.title : "Tienda")}</a>
       <div class="pdp">
         <div class="gallery">
-          <div class="main"><img src="${esc(mainImg)}" alt="${esc(p.title)}"></div>
+          <div class="main"><img src="${esc(mainImg)}" alt="${esc((p.imageAlts && p.imageAlts[images.indexOf(mainImg)]) || p.title)}"></div>
           ${images.length > 1 ? `<div class="thumbs">${images.map((src, i) =>
-            `<button type="button" data-img="${i}" aria-current="${i === imgIdx}" aria-label="Foto ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
+            `<button type="button" data-img="${i}" aria-current="${i === imgIdx}" aria-label="${esc((p.imageAlts && p.imageAlts[i]) || `Foto ${i + 1}`)}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
         </div>
         <div class="info">
           <p class="eyebrow">${esc(col ? col.title : "")}</p>
