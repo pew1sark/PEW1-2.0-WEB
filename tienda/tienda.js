@@ -496,27 +496,38 @@
     track("view_item", { items: [itemDe(p, first, 1)], value: first.price });
   }
 
-  let metodoCompra = "local", enfocarResumen = false;
+  let metodoCompra = "local", paisCompra = "", enfocarResumen = false;
   function aplicarMetodoCompra() {
     if (!app.querySelector("[data-metodos]")) return;
-    if (metodoCompra === "paypal" && $("[data-metodo-paypal]", app).hidden) metodoCompra = "coordinar";
     const activo = $(`[name="medio_pago"][value="${metodoCompra}"]`, app);
     activo.checked = true;
     $$("[data-panel-pago]", app).forEach(panel => { panel.hidden = panel.dataset.panelPago !== metodoCompra; });
     $$("[data-resumen-pago]", app).forEach(panel => { panel.hidden = panel.dataset.resumenPago !== metodoCompra; });
   }
   function montarInternacional() {
-    const lines = cart.lines();
-    const opcion = $("[data-metodo-paypal]", app);
-    if (!opcion) return;
-    const disponible = !!INT?.aplica(lines);
-    opcion.hidden = !disponible;
-    opcion.querySelector("input").disabled = !disponible;
-    if (disponible) INT.mount(app, { lines, totals:totals(lines), items:itemsPago(), coupon:cuponActual(),
+    const lines = cart.lines(), destino = $("[data-destino]", app);
+    if (!destino || !INT) return;
+    const valido = INT.paisRegistrado(paisCompra);
+    const paypal = valido && INT.admitePayPal(lines, paisCompra);
+    const wa = $("[data-int-coordinar]", app), pago = $("[data-int-mount]", app);
+    $("[data-marca-paypal]", app).hidden = !INT.aplica(lines);
+    $("[data-int-gratis]", app).hidden = !paypal;
+    wa.hidden = !valido || paypal;
+    pago.hidden = !paypal;
+    const texto = $("[data-int-total]", app);
+    if (!valido) texto.textContent = "Selecciona el país para ver las opciones.";
+    else if (!paypal) texto.textContent = "Entrega y pago por coordinar. No se realiza ningún cobro aquí.";
+    if (!paypal) {
+      pago.replaceChildren();
+      if (valido) $("[data-int-wa]", app).href = WA(
+        "Hola PEW1, quiero coordinar una compra con envío a " + INT.nombrePais(paisCompra) +
+        ". Mi ciudad es: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "));
+      return;
+    }
+    INT.mount(app, { lines, totals:totals(lines), items:itemsPago(), coupon:cuponActual(), pais:paisCompra,
       blocked: lines.some(({p,v,q}) => p.requiresLiveStock && (maxQty(v.id) !== 1 || q !== 1)),
       quitarCodigo: () => { quitarCupon(); viewCart(); },
-      bloquearCambio: (bloquear) => { const control = $("[data-metodos]", app); if (control) control.disabled = bloquear; } });
-    aplicarMetodoCompra();
+      bloquearCambio: (bloquear) => { const control = $("[data-metodos]", app); if (control) control.disabled = bloquear; if (destino.isConnected) destino.disabled = bloquear; } });
   }
   function viewCart() {
     const lines = cart.lines();
@@ -561,11 +572,15 @@
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
         </form>
         </div>
-        <div data-panel-pago="paypal" data-int-mount hidden></div>
-        <div class="checkout-coordinar" data-panel-pago="coordinar" hidden>
-          <h2 class="checkout-step">Entrega internacional</h2>
-          <p class="note">${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "Tus obras originales tienen envío internacional gratis." : "El envío de prints y otros productos se cotiza según el destino."} Coordinemos pago y entrega según tu país y ciudad.</p>
-          <a class="btn" target="_blank" rel="noopener" href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "))}">Coordinar por WhatsApp</a>
+        <div data-panel-pago="internacional" hidden>
+          <div class="form checkout-destino"><h2 class="checkout-step">Entrega internacional</h2>
+            <label>País o territorio de entrega<select data-destino autocomplete="country"><option value="">Selecciona el destino</option>${INT?.opcionesPaises() || ""}</select></label>
+          </div>
+          <div data-int-mount hidden></div>
+          <div class="checkout-coordinar" data-int-coordinar hidden>
+            <p class="note">${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "El envío de obras originales es gratis cuando podemos cubrir el destino. Confirmemos la entrega y el pago contigo." : "El envío de prints y otros productos se cotiza según el destino."}</p>
+            <a class="btn" data-int-wa target="_blank" rel="noopener">Coordinar por WhatsApp</a>
+          </div>
         </div>
       </section>
       <aside class="summary checkout-summary" aria-labelledby="resumen-titulo">
@@ -582,8 +597,7 @@
         <fieldset class="checkout-methods" data-metodos>
           <legend>Método de pago</legend>
           <label class="checkout-choice"><input type="radio" name="medio_pago" value="local" checked><span><b>Mercado Pago</b><small>Entrega en Chile · CLP</small></span></label>
-          <label class="checkout-choice" data-metodo-paypal hidden><input type="radio" name="medio_pago" value="paypal" disabled><span><b>PayPal</b><small>Obras originales · destinos habilitados</small></span><img src="./paypal-marca.jpg" alt="" width="57" height="36"></label>
-          <label class="checkout-choice"><input type="radio" name="medio_pago" value="coordinar"><span><b>Coordinar por WhatsApp</b><small>Otros destinos o productos internacionales</small></span></label>
+          <label class="checkout-choice"><input type="radio" name="medio_pago" value="internacional"><span><b>Envío internacional</b><small>PayPal o coordinación, según destino y obra</small></span><img data-marca-paypal hidden src="./paypal-marca.jpg" alt="PayPal" width="57" height="36"></label>
         </fieldset>
         <div data-resumen-pago="local">        <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
         ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
@@ -595,8 +609,7 @@
         ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
         <div class="row total"><span>Total</span><span>${esperando ? "Por confirmar" : clp(t.total)}</span></div>
 </div>
-        <div data-resumen-pago="paypal" hidden><div class="row"><span>Envío de originales</span><strong>Gratis</strong></div><p class="checkout-fx" data-int-total aria-live="polite"></p></div>
-        <div data-resumen-pago="coordinar" hidden><p class="note">Te confirmamos el detalle antes de pagar.</p></div>
+        <div data-resumen-pago="internacional" hidden><div class="row" data-int-gratis hidden><span>Envío de originales</span><strong>Gratis</strong></div><p class="checkout-fx" data-int-total aria-live="polite"></p></div>
         <a class="back" href="#/">← Seguir comprando</a>
       </aside></div>`;
     const metodos = $("[data-metodos]", app);
@@ -606,7 +619,11 @@
       aplicarMetodoCompra();
     });
 
+    const destino = $("[data-destino]", app);
+    destino.value = INT?.paisRegistrado(paisCompra) ? paisCompra : "";
+    destino.addEventListener("change", () => { paisCompra = destino.value; montarInternacional(); });
     montarInternacional();
+    aplicarMetodoCompra();
     $$("[data-set]").forEach((b) => b.onclick = () => {
       const it = cart.read().find((i) => i.v === b.dataset.set);
       cart.set(b.dataset.set, (it ? it.q : 0) + +b.dataset.d); viewCart();
@@ -713,8 +730,8 @@
       <!--NAVIDAD_DESPACHO-->
       <h2>Envíos internacionales</h2>
       <p><b>Envío internacional gratis en obras originales</b>, incluidas las acuarelas y la serie Animal Interior. No hay mínimo de compra. Coordinamos la entrega según el destino.</p>
-      <p>Para <b>fine art prints, ropa y otros productos</b>, el envío internacional se coordina aparte. Los gastos de importación o aduana que aplique el país de destino no forman parte del envío.</p>
-      <p>En obras elegibles y destinos habilitados podrás usar PayPal en el carrito cuando esté disponible. Para otro destino o producto, <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. Mercado Pago es para entregas en Chile.</p>`],
+      <p>Para <b>fine art prints y otros productos</b>, el envío internacional se coordina aparte. Los gastos de importación o aduana que aplique el país de destino no forman parte del envío.</p>
+      <p>Elige tu país o territorio en el carrito. En obras elegibles con entrega en destinos habilitados podrás usar PayPal. La lista no garantiza cobertura: para otros destinos o productos, <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. Mercado Pago es para entregas en Chile.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
       <p>Si tu producto llega dañado, escríbenos dentro de 48 horas con fotos y lo resolvemos.</p>

@@ -6,6 +6,15 @@
   const CART_KEY = "pew1_carrito_v1";
   const CARRITO_AL_PAGAR = "pew1_paypal_carrito_v1";
   const names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["es"], { type: "region" }) : null;
+  // ISO 3166-1. Seleccionar un destino no confirma cobertura, tarifa ni forma de pago.
+  const destinos = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+  const nombrePais = code => names?.of(code) || code;
+  const paisRegistrado = code => destinos.includes(code) || !!settings?.paises.includes(code);
+  function opcionesPaises() {
+    return Array.from(new Set([...destinos, ...(settings?.paises || [])]))
+      .map(code => [code, nombrePais(code)]).sort((a,b) => a[1].localeCompare(b[1], "es"))
+      .map(([code,nombre]) => `<option value="${code}">${esc(nombre)}</option>`).join("");
+  }
   const usd = new Intl.NumberFormat("es-CL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function saved(store, key) { try { return window[store].getItem(key); } catch (_) { return null; } }
@@ -15,6 +24,7 @@
   const isSandbox = () => settings?.modo === "sandbox";
   const eligible = id => !!settings && ids.has(String(id));
   const aplica = lines => lines.length > 0 && lines.every(({v,q}) => q === 1 && eligible(v.id));
+  const admitePayPal = (lines, pais) => aplica(lines) && settings.paises.includes(pais);
   const formatUSD = n => "USD " + usd.format(n);
   function timeout(ms) {
     if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
@@ -47,12 +57,9 @@
     } catch (_) { /* La caída de PayPal no altera Mercado Pago ni WhatsApp. */ }
   }
 
-  function mount(root, {lines, totals, items, coupon, blocked, quitarCodigo, bloquearCambio}) {
+  function mount(root, {lines, totals, items, coupon, blocked, pais, quitarCodigo, bloquearCambio}) {
     const anchor = root.querySelector("[data-int-mount]");
-    if (!anchor || !aplica(lines)) return;
-    const countryOptions = settings.paises.map(code => [code, names ? names.of(code) : code])
-      .sort((a,b) => a[1].localeCompare(b[1], "es"))
-      .map(([code,nombre]) => `<option value="${code}">${esc(nombre)}</option>`).join("");
+    if (!anchor || !admitePayPal(lines, pais)) return;
     const FX = window.PEW1_MONEDA;
     const divisas = (FX?.opciones || ["USD"]).map(m => `<option value="${m}">${m}</option>`).join("");
     anchor.innerHTML = `<section class="paypal-int">
@@ -64,8 +71,7 @@
         <div class="two"><label>Correo<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder=" "></label>
           <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel" maxlength="50" placeholder=" "></label></div>
         <h2 class="checkout-step">Entrega internacional</h2>
-        <p class="note">Envío gratis para estas obras en destinos habilitados. Pueden aplicar gastos de importación. Para otros destinos, selecciona «Coordinar por WhatsApp».</p>
-        <label>País de entrega<select name="pais" required autocomplete="country"><option value="">Elige el país</option>${countryOptions}</select></label>
+        <p class="note">Envío gratis para estas obras. Pueden aplicar gastos de importación.</p>
         <label>Nombre y apellido<input name="nombre" required autocomplete="name" maxlength="120" placeholder=" "></label>
         <label>Dirección<input name="direccion" required autocomplete="street-address" maxlength="240" placeholder=" "></label>
         <div class="two"><label>Ciudad<input name="comuna" required autocomplete="address-level2" maxlength="100" placeholder=" "></label>
@@ -85,7 +91,7 @@
     const divisa = anchor.querySelector("[data-int-divisa]");
     const previa = root.querySelector("[data-int-total]");
     const revision = anchor.querySelector("[data-int-review]");
-    let pendienteResumen = 0, eleccionManual = false;
+    let pendienteResumen = 0;
     const estimado = Math.round((totals.subtotal - totals.descuento) * 100 / settings.clp_por_usd) / 100;
     function display(div, usdFinal, exacto, secondary) {
       const render = texto => { div.textContent = texto; if (secondary) secondary.textContent = texto; };
@@ -94,24 +100,20 @@
       render(`${exacto ? "Total que cobra PayPal" : "Total estimado en PayPal"}: ${formatUSD(usdFinal)}.`);
       if (codigo === "USD") return;
       void FX?.mostrarUSD(usdFinal, codigo).then(texto => {
-        if (request !== pendienteResumen || !div.isConnected) return;
+        if (request !== pendienteResumen || !div.isConnected || !form.isConnected) return;
         if (texto) render(`≈ ${texto} (referencia). ${exacto ? "PayPal cobra" : "Total estimado en PayPal:"} ${formatUSD(usdFinal)}. El importe final en tu moneda puede variar.`);
         else render(div.textContent + ` Sin una tasa confiable para ${codigo}; se muestra en USD.`);
       });
     }
-    divisa.value = FX?.monedaParaDestino("") || "USD";
-    form.elements.pais.addEventListener("change", () => {
-      if (!eleccionManual) divisa.value = FX?.monedaParaDestino(form.elements.pais.value) || "USD";
-      display(previa, estimado, false);
-    });
-    divisa.addEventListener("change", () => { eleccionManual = true; display(previa, estimado, false); });
+    divisa.value = FX?.monedaParaDestino(pais) || "USD";
+    divisa.addEventListener("change", () => display(previa, estimado, false));
     display(previa, estimado, false);
 
     let pending = false, lastData, solicitud;
     form.addEventListener("submit", async e => {
       e.preventDefault();
       if (pending || !form.reportValidity()) return;
-      const comprador = Object.fromEntries(new FormData(form)); delete comprador.acepto;
+      const comprador = { ...Object.fromEntries(new FormData(form)), pais }; delete comprador.acepto;
       if (!settings.paises.includes(comprador.pais)) return;
       if (cartSnapshot !== saved("localStorage", CART_KEY)) { err.textContent = "El carrito cambió. Revisa tus productos antes de pagar."; return; }
       const next = JSON.stringify({comprador,items,cupon:coupon || null});
@@ -142,7 +144,7 @@
         revision.querySelector("button").addEventListener("click", () => {
           revision.hidden = true; form.hidden = false;
           display(previa, estimado, false);
-          form.elements.pais.focus();
+          form.elements.email.focus();
         });
         revision.querySelector("h3").focus();
       } catch (e) { err.textContent = e.message + " Puedes reintentar o coordinar por WhatsApp."; }
@@ -224,5 +226,5 @@
     confirmar();
   }
 
-  window.TIENDA_INTERNACIONAL = { init, eligible, aplica, mount, renderReturn };
+  window.TIENDA_INTERNACIONAL = { init, eligible, aplica, admitePayPal, opcionesPaises, paisRegistrado, nombrePais, mount, renderReturn };
 })();
