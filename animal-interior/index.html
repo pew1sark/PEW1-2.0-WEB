@@ -250,8 +250,8 @@
   "use strict";
 
   var STORE = "";
-  var PRODUCTS_JSON = "/tienda/originales.json?v=animal1200-v2";
-  // Disponibilidad en vivo: la base de la tienda manda (una obra vendida en línea pasa a «Vendida»).
+  var PRODUCTS_JSON = "/tienda/originales.json?v=animal-direct-v1";
+  // El stock disponible no diferencia una reserva de una venta: no inferir «vendida» sin un estado explícito.
   var STOCK_API = "https://sraphjbllkxhuuzydfkb.supabase.co/functions/v1/tienda-pagos";
   function pew1Originales(url) {
     return fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
@@ -259,8 +259,15 @@
         return fetch(STOCK_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"accion":"stock"}' })
           .then(function (r) { return r.json(); })
           .then(function (s) {
-            (d.products || []).forEach(function (p) { (p.variants || []).forEach(function (v) {
-              if (s && s.disponible && s.disponible[String(v.id)] === 0) v.available = false; }); });
+            (d.products || []).forEach(function (p) {
+              (p.variants || []).forEach(function (v) {
+                if (s && s.ok && s.disponible && Object.prototype.hasOwnProperty.call(s.disponible, String(v.id))) {
+                  var live = s.disponible[String(v.id)];
+                  v.stockLive = live === 1 ? 1 : live === 0 ? 0 : null;
+                  v.pagoActivo = s.pago_activo === true;
+                }
+              });
+            });
             return d;
           }).catch(function () { return d; });
       })
@@ -273,13 +280,13 @@
 
   // Respaldo estático (snapshot 2026-07-11): se reemplaza con datos en vivo.
   var FALLBACK = [
-    { n: 1, title: "Rugido", handle: "rugido-original-paint", img: "/tienda/img/rugido-original-paint-2003f3.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
-    { n: 2, title: "Persistencia", handle: "sombras-y-vuelo-original-paint-copia", img: "/tienda/img/sombras-y-vuelo-original-paint-copia-268d0d.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
-    { n: 3, title: "Sombras y Vuelo", handle: "sombras-y-vuelo-original-paint", img: "/tienda/img/sombras-y-vuelo-original-paint-f491c5.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
-    { n: 4, title: "Sagrado Prohibido", handle: "sagrado-prohibido-original-paint", img: "/tienda/img/sagrado-prohibido-original-paint-3b08a8.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 150 × 125 cm · 2026" },
-    { n: 5, title: "Resguardo", handle: "persistencia-original-paint-copia", img: "/tienda/img/persistencia-original-paint-copia-da6651.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
-    { n: 6, title: "Selva", handle: "selva", img: "/tienda/img/selva-7a2cb4.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
-    { n: 7, title: "Calma", handle: "calma", img: "/tienda/img/calma-bfbb8d.jpg", price: 1200000, estado: "disponible", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" }
+    { n: 1, title: "Rugido", handle: "rugido-original-paint", img: "/tienda/img/rugido-original-paint-2003f3.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
+    { n: 2, title: "Persistencia", handle: "sombras-y-vuelo-original-paint-copia", img: "/tienda/img/sombras-y-vuelo-original-paint-copia-268d0d.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
+    { n: 3, title: "Sombras y Vuelo", handle: "sombras-y-vuelo-original-paint", img: "/tienda/img/sombras-y-vuelo-original-paint-f491c5.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
+    { n: 4, title: "Sagrado Prohibido", handle: "sagrado-prohibido-original-paint", img: "/tienda/img/sagrado-prohibido-original-paint-3b08a8.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 150 × 125 cm · 2026" },
+    { n: 5, title: "Resguardo", handle: "persistencia-original-paint-copia", img: "/tienda/img/persistencia-original-paint-copia-da6651.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
+    { n: 6, title: "Selva", handle: "selva", img: "/tienda/img/selva-7a2cb4.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" },
+    { n: 7, title: "Calma", handle: "calma", img: "/tienda/img/calma-bfbb8d.jpg", price: 1200000, estado: "por-confirmar", ficha: "Acrílico sobre tela · 130 × 100 cm · 2026" }
   ];
 
   function fmtCLP(n) {
@@ -309,9 +316,13 @@
       if (!p.handle || !p.images || !p.images.length) return;
       var tags = p.tags || [];
       if (tagValue(tags, "serie:") !== null && tagValue(tags, "serie:") !== "animal-interior") return;
-      var soldOut = !(p.variants || []).some(function (v) { return v.available; });
-      var estado = tagValue(tags, "estado:") || (soldOut ? "vendida" : "disponible");
-      if (estado === "disponible" && soldOut) estado = "vendida";
+      var explicit = tagValue(tags, "estado:");
+      var variants = p.variants || [];
+      var disponible = variants.some(function (v) { return v.stockLive === 1; });
+      var stockCero = variants.some(function (v) { return v.stockLive === 0; });
+      var estado = explicit === "vendida" || explicit === "reservada" ? explicit
+        : disponible ? "disponible" : stockCero ? "no-disponible" : "por-confirmar";
+      var compraChile = disponible && variants.some(function (v) { return v.stockLive === 1 && v.pagoActivo; });
       var num = parseInt(tagValue(tags, "n:") || "", 10);
       out.push({
         n: isFinite(num) ? num : 100 + idx,
@@ -320,6 +331,7 @@
         img: (p.images[0].src || "") + (p.images[0].src.indexOf("?") === -1 ? "?" : "&") + "width=1200",
         price: Math.round(parseFloat((p.variants && p.variants[0] && p.variants[0].price) || 0)),
         estado: estado,
+        compraChile: compraChile,
         ficha: fichaFrom(p.body_html)
       });
     });
@@ -329,7 +341,7 @@
 
   function wspLink(o) {
     var msg = "Hola Nicolás, me interesa la obra \"" + o.title + "\" (" + (ROMAN[o.n] || o.n) +
-      " de la serie Animal Interior). Quiero confirmar disponibilidad y coordinar la compra y el envío. https://sarkpew1.com/tienda/#/p/" + o.handle;
+      " de la serie Animal Interior). Quiero consultar por la compra internacional, confirmar disponibilidad y coordinar el envío. Mi país y ciudad son: https://sarkpew1.com/tienda/#/p/" + o.handle;
     return "https://wa.me/" + WSP + "?text=" + encodeURIComponent(msg);
   }
 
@@ -353,7 +365,7 @@
     var flag = el("span", "flag");
     if (o.estado === "vendida") { flag.classList.add("privada"); flag.textContent = "Colección privada"; }
     else if (o.estado === "reservada") { flag.classList.add("reservada"); flag.textContent = "Reservada"; }
-    else flag.textContent = "Disponible";
+    else flag.textContent = o.estado === "disponible" ? "Disponible" : o.estado === "no-disponible" ? "No disponible ahora" : "Stock por confirmar";
     media.appendChild(flag);
     art.appendChild(media);
 
@@ -367,13 +379,17 @@
     if (o.estado === "disponible") {
       meta.appendChild(el("span", "obra-price", "$" + new Intl.NumberFormat("es-CL").format(o.price || 1200000) + " CLP"));
       info.appendChild(el("p", "obra-ficha", "Envío gratis · Chile e internacional · Por coordinar"));
-      var buy = el("a", null, "Coordinar compra"); buy.href = wspLink(o); buy.target = "_blank"; buy.rel = "noopener";
-      var ask = el("a", "ghost", "Ver ficha"); ask.href = url;
+      var buy = el("a", null, o.compraChile ? "Compra en Chile" : "Ver ficha"); buy.href = url;
+      var ask = el("a", "ghost", "Compra internacional por WhatsApp"); ask.href = wspLink(o); ask.target = "_blank"; ask.rel = "noopener";
       actions.appendChild(buy); actions.appendChild(ask);
     } else if (o.estado === "reservada") {
       meta.appendChild(el("span", "obra-price privada", "Reservada"));
-      var st = el("a", null, "Consultar estado"); st.href = wspLink(o); st.target = "_blank"; st.rel = "noopener";
+      var st = el("a", null, "Ver ficha"); st.href = url;
       actions.appendChild(st);
+    } else if (o.estado === "por-confirmar" || o.estado === "no-disponible") {
+      meta.appendChild(el("span", "obra-price", fmtCLP(o.price || 1200000) + " CLP"));
+      var fichaLink = el("a", null, "Ver ficha"); fichaLink.href = url;
+      actions.appendChild(fichaLink);
     } else {
       meta.appendChild(el("span", "obra-price privada", "Colección privada"));
     }
