@@ -124,13 +124,14 @@
       ".pw-consent button{flex:1;border-radius:999px;padding:8px 12px;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;" +
       "border:1px solid rgba(255,255,255,.25);background:transparent;color:#e8e8ea}" +
       ".pw-consent button.si{background:#ff7a00;border-color:#ff7a00;color:#0d0f15}" +
-      "@media (max-width:560px){.pw-consent{left:10px;right:84px;bottom:10px;max-width:none}}";
+      "@media (max-width:560px){.pw-consent{left:10px;right:76px;bottom:10px;max-width:none;padding:9px 11px;font-size:12px;line-height:1.35}" +
+      ".pw-consent p{margin:0 0 7px}.pw-consent button{padding:6px 10px;font-size:12px}}";
     document.head.appendChild(st);
     var box = document.createElement("div");
     box.className = "pw-consent";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Aviso de medición");
-    box.innerHTML = "<p>Uso cookies para saber cómo se usa el sitio y mostrar mis obras a quien le pueden interesar.</p>" +
+    box.innerHTML = "<p>Uso cookies para medir visitas y mostrar mis obras a quien le pueden interesar.</p>" +
       '<div><button type="button" class="no">No, gracias</button><button type="button" class="si">Aceptar</button></div>';
     box.querySelector(".si").onclick = function () { set(KEY, "si"); box.remove(); cargar(); };
     box.querySelector(".no").onclick = function () { set(KEY, "no"); box.remove(); };
