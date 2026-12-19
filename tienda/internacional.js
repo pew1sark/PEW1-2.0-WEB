@@ -11,10 +11,10 @@
   function saved(store, key) { try { return window[store].getItem(key); } catch (_) { return null; } }
   function write(store,key,v) { try { window[store][v == null ? "removeItem" : "setItem"](key, v); } catch (_) {} }
   const ids = new Set(["42729430351969","45817346719841","42729430483041","42729383788641","46191644049505","49462214164577","49462214262881","acuarela-entre-verdes-30x40","acuarela-rio-dorado-30x40","acuarela-orilla-rio-30x40"]);
-  let settings = null, preferInternational = false;
+  let settings = null;
   const isSandbox = () => settings?.modo === "sandbox";
   const eligible = id => !!settings && ids.has(String(id));
-  const useInternational = () => { preferInternational = true; };
+  const aplica = lines => lines.length > 0 && lines.every(({v,q}) => q === 1 && eligible(v.id));
   const formatUSD = n => "USD " + usd.format(n);
   function timeout(ms) {
     if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
@@ -47,52 +47,56 @@
     } catch (_) { /* La caída de PayPal no altera Mercado Pago ni WhatsApp. */ }
   }
 
-  function mount(root, {lines, totals, items, coupon, blocked}) {
+  function mount(root, {lines, totals, items, coupon, blocked, quitarCodigo, bloquearCambio}) {
     const anchor = root.querySelector("[data-int-mount]");
-    if (!anchor || !lines.length || !lines.every(({v,q}) => q === 1 && eligible(v.id))) return;
+    if (!anchor || !aplica(lines)) return;
     const countryOptions = settings.paises.map(code => [code, names ? names.of(code) : code])
       .sort((a,b) => a[1].localeCompare(b[1], "es"))
       .map(([code,nombre]) => `<option value="${code}">${esc(nombre)}</option>`).join("");
     const FX = window.PEW1_MONEDA;
     const divisas = (FX?.opciones || ["USD"]).map(m => `<option value="${m}">${m}</option>`).join("");
-    const open = preferInternational; preferInternational = false;
-    anchor.innerHTML = `<details ${open ? "open" : ""} class="paypal-int"><summary><b>Comprar desde el extranjero con PayPal</b></summary>
-      <p class="note">Envío internacional gratis en estas obras para destinos habilitados, sin mínimo. Pago en USD. Si tu destino no aparece, coordina por WhatsApp arriba. Pueden aplicar impuestos de importación.</p>
+    anchor.innerHTML = `<section class="paypal-int">
       ${isSandbox() ? '<p class="note">Prueba de PayPal: no ingreses datos de clientes ni medios de pago reales.</p>' : ""}
-      ${blocked ? '<p class="note" role="status">Confirma la disponibilidad y cualquier descuento en el carrito antes de continuar.</p>' : `
-      <p data-int-previa aria-live="polite"></p>
+      ${blocked ? '<p class="note" role="status">Confirma la disponibilidad en el carrito antes de continuar.</p>' : coupon ?
+        '<p class="note" role="status">Este código solo aplica al pago en Chile. Quita el código para continuar con PayPal.</p><button class="intl-link" type="button" data-int-quitar>Quitar código</button>' : `
       <form class="form" data-international>
+        <h2 class="checkout-step">Contacto</h2>
+        <div class="two"><label>Correo<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder=" "></label>
+          <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel" maxlength="50" placeholder=" "></label></div>
+        <h2 class="checkout-step">Entrega internacional</h2>
+        <p class="note">Envío gratis para estas obras en destinos habilitados. Pueden aplicar gastos de importación. Para otros destinos, selecciona «Coordinar por WhatsApp».</p>
         <label>País de entrega<select name="pais" required autocomplete="country"><option value="">Elige el país</option>${countryOptions}</select></label>
-        <label>Moneda del resumen (referencia)<select data-int-divisa>${divisas}</select></label>
-        <label>Nombre y apellido<input name="nombre" required autocomplete="name" maxlength="120"></label>
-        <div class="two"><label>Correo<input name="email" type="email" required autocomplete="email" maxlength="160"></label>
-          <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel" maxlength="50"></label></div>
-        <label>Dirección<input name="direccion" required autocomplete="street-address" maxlength="240"></label>
-        <div class="two"><label>Ciudad<input name="comuna" required autocomplete="address-level2" maxlength="100"></label>
+        <label>Nombre y apellido<input name="nombre" required autocomplete="name" maxlength="120" placeholder=" "></label>
+        <label>Dirección<input name="direccion" required autocomplete="street-address" maxlength="240" placeholder=" "></label>
+        <div class="two"><label>Ciudad<input name="comuna" required autocomplete="address-level2" maxlength="100" placeholder=" "></label>
           <label>Región o estado<input name="region" autocomplete="address-level1" maxlength="100"></label></div>
         <label>Código postal (si aplica)<input name="codigo_postal" autocomplete="postal-code" maxlength="24"></label>
+        <label>Moneda de referencia para el resumen<select data-int-divisa>${divisas}</select></label>
         <label class="check"><input type="checkbox" name="acepto" required> Acepto las condiciones de <a href="./#/info/despacho" target="_blank" rel="noopener">despacho</a> y <a href="./#/info/cambios" target="_blank" rel="noopener">cambios y devoluciones</a>.</label>
         <p class="note">Al preparar el pago, reservamos temporalmente la obra. No se realiza ningún cobro hasta que lo autorices en PayPal.</p>
         <p class="err" data-int-error role="alert"></p><button class="btn" type="submit">Preparar pago y revisar total</button>
-      </form><div data-int-review hidden></div>`}</details>`;
+      </form><div data-int-review hidden></div>`}</section>`;
+    const quitar = anchor.querySelector("[data-int-quitar]");
+    if (quitar) quitar.onclick = quitarCodigo;
     const cartSnapshot = saved("localStorage", CART_KEY);
     const form = anchor.querySelector("form");
-    if (!form) return;
+    if (!form) { root.querySelector("[data-int-total]").textContent = "Total por confirmar"; return; }
     const submit = form.querySelector('button[type="submit"]'), err = form.querySelector("[data-int-error]");
     const divisa = anchor.querySelector("[data-int-divisa]");
-    const previa = anchor.querySelector("[data-int-previa]");
+    const previa = root.querySelector("[data-int-total]");
     const revision = anchor.querySelector("[data-int-review]");
     let pendienteResumen = 0, eleccionManual = false;
     const estimado = Math.round((totals.subtotal - totals.descuento) * 100 / settings.clp_por_usd) / 100;
-    function display(div, usdFinal, exacto) {
+    function display(div, usdFinal, exacto, secondary) {
+      const render = texto => { div.textContent = texto; if (secondary) secondary.textContent = texto; };
       const request = ++pendienteResumen;
       const codigo = divisa.value;
-      div.textContent = `${exacto ? "Total que cobra PayPal" : "Total estimado en PayPal"}: ${formatUSD(usdFinal)}.`;
+      render(`${exacto ? "Total que cobra PayPal" : "Total estimado en PayPal"}: ${formatUSD(usdFinal)}.`);
       if (codigo === "USD") return;
       void FX?.mostrarUSD(usdFinal, codigo).then(texto => {
         if (request !== pendienteResumen || !div.isConnected) return;
-        if (texto) div.textContent = `≈ ${texto} (referencia). ${exacto ? "PayPal cobra" : "Total estimado en PayPal:"} ${formatUSD(usdFinal)}. El importe final en tu moneda puede variar.`;
-        else div.textContent += ` Sin una tasa confiable para ${codigo}; se muestra en USD.`;
+        if (texto) render(`≈ ${texto} (referencia). ${exacto ? "PayPal cobra" : "Total estimado en PayPal:"} ${formatUSD(usdFinal)}. El importe final en tu moneda puede variar.`);
+        else render(div.textContent + ` Sin una tasa confiable para ${codigo}; se muestra en USD.`);
       });
     }
     divisa.value = FX?.monedaParaDestino("") || "USD";
@@ -112,7 +116,7 @@
       if (cartSnapshot !== saved("localStorage", CART_KEY)) { err.textContent = "El carrito cambió. Revisa tus productos antes de pagar."; return; }
       const next = JSON.stringify({comprador,items,cupon:coupon || null});
       if (next !== lastData) { solicitud = crypto.randomUUID(); lastData = next; }
-      pending = true; submit.disabled = true; err.textContent = "";
+      pending = true; submit.disabled = true; bloquearCambio?.(true); err.textContent = "";
       try {
         const j = await api("internacional_crear", {...JSON.parse(next),solicitud},timeout(18000));
         // This can happen if eligibility changes on the server between selection and submission.
@@ -121,10 +125,10 @@
         if (!anchor.isConnected || cartSnapshot !== saved("localStorage", CART_KEY)) { err.textContent = "El carrito cambió. No se inició ningún cobro."; return; }
         if (!Number.isFinite(j.total_usd) || j.total_usd <= 0) throw Error("No se pudo verificar el total en USD.");
         const href = approvalUrl(j.init_point);
-        form.hidden = true; previa.hidden = true;
+        form.hidden = true;
         revision.hidden = false;
         revision.innerHTML = '<h3 tabindex="-1">Resumen final</h3><p aria-live="polite"></p><p class="note">El envío de estas obras es gratis. El cobro se autoriza en PayPal; no se ha realizado ningún cargo.</p><a class="btn" rel="noreferrer">Continuar a PayPal</a> <button class="intl-link" type="button">Editar los datos</button>';
-        display(revision.querySelector("[aria-live]"), j.total_usd, true);
+        display(previa, j.total_usd, true, revision.querySelector("[aria-live]"));
         const pagar = revision.querySelector("a");
         pagar.href = href;
         pagar.addEventListener("click", ev => {
@@ -136,13 +140,13 @@
           write("sessionStorage", CARRITO_AL_PAGAR, JSON.stringify({numero:j.numero,snapshot:cartSnapshot}));
         });
         revision.querySelector("button").addEventListener("click", () => {
-          revision.hidden = true; form.hidden = false; previa.hidden = false;
+          revision.hidden = true; form.hidden = false;
           display(previa, estimado, false);
           form.elements.pais.focus();
         });
         revision.querySelector("h3").focus();
       } catch (e) { err.textContent = e.message + " Puedes reintentar o coordinar por WhatsApp."; }
-      finally { pending = false; submit.disabled = false; }
+      finally { pending = false; submit.disabled = false; if (anchor.isConnected) bloquearCambio?.(false); }
     });
   }
 
@@ -220,5 +224,5 @@
     confirmar();
   }
 
-  window.TIENDA_INTERNACIONAL = { init, eligible, useInternational, mount, renderReturn };
+  window.TIENDA_INTERNACIONAL = { init, eligible, aplica, mount, renderReturn };
 })();

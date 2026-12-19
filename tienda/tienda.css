@@ -281,15 +281,49 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 .fx-comparado .fx-convertido [data-fx-base]{display:none}
 @media(max-width:460px){.top:has(.fx-control:not([hidden])){gap:9px}.top:has(.fx-control:not([hidden])) .cartbtn{padding-inline:9px}.fx-control select{font-size:16px;padding-inline:6px 2px}.fx-nota{font-size:11px}}
 
-/* La compra local va primero; acceso internacional secundario al final. */
-.intl-foot { margin-top: 1.1rem; padding-top: .75rem; border-top: 1px solid #4c4233; }
 .intl-link { border: 0; padding: .35rem 0; background: transparent; color: #f3d99d; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 .intl-link:focus-visible { outline: 2px solid #f3d99d; outline-offset: 3px; }
-/* Checkout internacional separado del resumen en CLP. */
 .paypal-int { border: 1px solid #6c5b3b; border-radius: 10px; padding: .75rem; margin: .8rem 0 1.25rem; }
-.paypal-int summary { cursor: pointer; color: #f3d99d; }
-.paypal-int[open] summary { margin-bottom: .5rem; }
 .paypal-int .form { min-width: 0; }
 .paypal-int .form .two > *, .paypal-int .form input, .paypal-int .form select { min-width: 0; }
 @media (max-width: 420px) { .paypal-int .form .two { grid-template-columns: minmax(0,1fr); } }
 .paypal-int [hidden]{ display: none !important; }
+
+/* Checkout de una página: formulario y resumen separados, un medio a la vez. */
+.cart:has(.checkout-main){grid-template-columns:minmax(0,1.22fr) minmax(310px,.95fr);align-items:start}
+.checkout-main{min-width:0}
+.checkout-main .eyebrow{margin:0 0 .45rem}
+.checkout-main h1{margin:0 0 1.15rem}
+.checkout-step{font-size:clamp(16px,2vw,20px);margin:.65rem 0 .2rem}
+.checkout-main .form{margin:0;padding:clamp(14px,3vw,26px);border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.checkout-main .form>button[type=submit]{justify-self:stretch;min-height:48px;margin-top:.25rem}
+.checkout-main .form .mp{margin:.2rem 0 0}
+.checkout-summary{border-radius:12px;scroll-margin-top:80px;padding:clamp(14px,3vw,24px)}
+.checkout-summary h2{margin:0 0 .6rem;scroll-margin-top:82px}
+.checkout-summary .back{display:inline-block;margin-top:.75rem}
+.checkout-items .line{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 0}
+.checkout-items .line img{width:48px;height:54px;object-fit:contain;border-radius:4px}
+.checkout-items .line .price{font-size:.86rem;white-space:nowrap}
+.checkout-methods{padding:0;margin:16px 0;border:0;min-inline-size:0;display:grid;gap:7px}
+.checkout-methods legend{padding:0;margin-bottom:7px;font-size:.95rem;font-weight:700}
+.checkout-choice{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);padding:9px 11px;border-radius:8px;min-height:52px;cursor:pointer;background:var(--panel2)}
+.checkout-choice:has(input:checked){border-color:var(--accent)}
+.checkout-choice:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.checkout-choice input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+.checkout-choice b,.checkout-choice small{display:block}
+.checkout-choice b{font-size:.88rem}
+.checkout-choice small{color:var(--muted);font-size:.74rem;margin-top:3px;line-height:1.3}
+.checkout-choice img{display:block;width:57px;height:36px;border-radius:3px}
+.checkout-coordinar{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel)}
+.checkout-main .paypal-int{padding:0;border:0;margin:0}
+.checkout-main .paypal-int>.note{margin:0 0 .6rem}
+.checkout-fx{font-size:.94rem;font-weight:600;line-height:1.55;margin:.65rem 0}
+[data-int-review]{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:clamp(14px,3vw,26px)}
+[data-int-review] .btn{margin:.6rem .6rem .6rem 0}
+.checkout-main [hidden],.checkout-summary [hidden]{display:none!important}
+@media(max-width:760px){
+  .cart:has(.checkout-main){grid-template-columns:minmax(0,1fr);gap:18px;padding-top:13px}
+  .checkout-summary{order:-1;position:static}
+  .checkout-main .form input:not([type=checkbox]),.checkout-main .form select,.checkout-main .form textarea,.checkout-summary .cupon input{font-size:16px}
+  .checkout-main h1{font-size:clamp(24px,7vw,32px)}
+}

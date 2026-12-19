@@ -9,9 +9,9 @@
   const app = document.getElementById("app");
   const CART_KEY = "pew1_carrito_v1";
   const PRINTS = "fine-art-print";
+  const STREET = new Set(["pew1-street-wear","siz-street-wear","personalizadas"]);
   const tieneEnvioIntlGratis = (p) => p.collection === "originals" || p.collection === "acuarelas";
   const textoEnvioIntl = (p) => tieneEnvioIntlGratis(p) ? "Envío internacional gratis. Coordinamos la entrega según tu destino." : "Envío internacional por coordinar.";
-  const compraIntlLink = (p) => WA(`Hola PEW1, me interesa «${prettyTitle(p.title)}». ${textoEnvioIntl(p)} Quiero coordinar el pago y la entrega. Mi país y ciudad son:`);
   let CAT = null, stockFase = "verificando";
   let focoPrints = false, refrescarFicha = null;
 
@@ -126,7 +126,7 @@
   // o "proximamente" (se muestra, pero aún no se vende).
   const modo = (p) => { const c = CAT.collections.find((x) => x.handle === p.collection); return (c && c.modo) || "venta"; };
   const soloConsulta = (p) => p.requiresLiveStock === true && CAT.collections.find(c => c.handle === p.collection)?.checkoutVerified !== true;
-  const vendible = (p) => modo(p) === "venta" && !soloConsulta(p);
+  const vendible = (p) => !STREET.has(p.collection) && modo(p) === "venta" && !soloConsulta(p);
   const animalOriginal = (p) => p.collection === "originals";
   const estadoOriginal = (p) => p.tags?.includes("estado:vendida") ? "Vendida" : p.tags?.includes("estado:reservada") ? "Reservada" : "";
   const piezaUnica = (p) => p.unique === true || p.collection === "originals";
@@ -339,8 +339,25 @@
     if (foco) app.after(...avisos); else app.before(...avisos);
   }
 
+  function streetwearTeaser(direct = false) {
+    const nivel = direct ? "h1" : "h2";
+    return `<section class="streetwear-teaser${direct ? " streetwear-teaser--direct" : ""}" aria-labelledby="streetwear-title">
+      <div class="streetwear-teaser__copy"><p class="streetwear-teaser__label">Próximamente 2027</p>
+        <${nivel} id="streetwear-title">PEW1 Streetwear</${nivel}>
+        <p class="streetwear-teaser__note">Gráfica original llevada a la calle. La nueva colección está en desarrollo.</p>
+      </div>
+      <figure class="streetwear-teaser__art"><img src="./pew1-streetwear-2027.webp" width="1600" height="775" ${direct ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="Diseños PEW1 estampados en poleras, polerones y shorts de distintos colores"></figure>
+    </section>`;
+  }
+  function viewStreetwear() {
+    app.innerHTML = `<a class="back" href="#/">← Volver a la tienda</a>${streetwearTeaser(true)}`;
+    document.title = "PEW1 Streetwear · Próximamente 2027";
+    window.scrollTo({ top:0, left:0, behavior:"instant" });
+  }
+
   function viewHome(colHandle) {
-    const cols = CAT.collections.filter((c) => CAT.products.some((p) => p.collection === c.handle));
+    if (STREET.has(colHandle)) return viewStreetwear();
+    const cols = CAT.collections.filter((c) => !STREET.has(c.handle) && CAT.products.some((p) => p.collection === c.handle));
     const actual = cols.find((c) => c.handle === colHandle);
     const shown = colHandle ? cols.filter((c) => c.handle === colHandle || c.parent === colHandle) : cols;
     const hijos = actual && cols.filter((c) => c.parent === actual.handle);
@@ -361,13 +378,14 @@
     }).join("");
     app.innerHTML = `<div class="hero"><p class="eyebrow">Tienda oficial</p><h1>${colHandle ? esc(shown[0] ? shown[0].title : "Tienda") : "Arte para llevar"}</h1>
       <p>Obras originales, acuarelas, fine art prints y coleccionables de Nicolás Sark «PEW1». Compra online en Chile. <a href="#/info/despacho">Envío internacional gratis en obras originales; otros productos por coordinar.</a></p></div>
-      ${tabs}${subnav}${sections || `<p class="empty">No encontramos esa colección.</p>`}`;
+      ${tabs}${subnav}${sections || `<p class="empty">No encontramos esa colección.</p>`}${colHandle ? "" : streetwearTeaser()}`;
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
 
   function viewProduct(handle, pedida) {
     const p = CAT.products.find((x) => x.handle === handle);
     if (!p) { app.innerHTML = `<div class="empty"><p>Este producto ya no está disponible.</p><a class="btn" href="#/">Volver a la tienda</a></div>`; return; }
+    if (STREET.has(p.collection)) return viewStreetwear();
     const col = CAT.collections.find((c) => c.handle === p.collection);
     const sel = {};
     // Preselecciona la primera variante con stock
@@ -429,18 +447,12 @@
             }).join("")}</div></fieldset></div>`).join("")}
           ${ok && maxQty(v.id) > 1 ? `<div class="qty" role="group" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="Más">+</button></div>` : ""}
           <div class="buy">
-            ${animal ? "" : `<button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>`}
-            ${animal ? (ok ? '<button class="btn" type="button" data-buynow>Comprar en Chile</button>' : "")
-              : `<button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>`}
+            <button class="btn" type="button" data-buynow ${ok ? "" : "disabled"}>${ok ? "Comprar" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>
           </div>
           ${animal ? `<p class="note"><b>Envío gratis</b> en Chile y al extranjero. Coordinamos la entrega contigo. ${paypal ? "PayPal disponible para destinos internacionales habilitados." : "Para una compra internacional, coordina con nosotros."}</p>`
             : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>. <b>${textoEnvioIntl(p)}</b></p>`}`}
           ${p.collection === PRINTS ? `<p class="note print-plazo">${navidadActiva() ? "Despacho exprés para compras hasta el lunes 21 · " : ""}<a href="#/info/despacho">Ver plazos</a></p>` : ""}
           ${p.description ? `<div class="desc">${esc(p.collection === PRINTS ? p.description.replace(/^[\t ]*Entrega:[\t ]*10[\t ]+días hábiles\.?[\t ]*$/gmi, "").trim() : p.description)}</div>` : ""}
-          ${m === "venta" && !consultar && !estado && (animal ? v?.stock === 1 : ok) ? `<div class="intl-foot">
-            ${paypal ? '<button class="intl-link" type="button" data-paypal-now>Comprar desde el extranjero con PayPal</button>'
-              : `<a class="intl-link" href="${compraIntlLink(p)}" target="_blank" rel="noopener">${tieneEnvioIntlGratis(p) ? "Coordinar compra internacional" : "Cotizar envío internacional"}</a>`}
-          </div>` : ""}
         </div>
       </div>`;
       $$("[data-img]").forEach((b) => b.onclick = () => { imgIdx = +b.dataset.img; render(); });
@@ -457,17 +469,14 @@
         render();
       });
       $$("[data-q]").forEach((b) => b.onclick = () => { qty = Math.max(1, Math.min(qty + +b.dataset.q, maxQty(v.id))); render(); });
-      const add = $("[data-add]");
-      if (add) add.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); toast(`Agregado al carrito <a href="#/carrito">Ver carrito</a>`); };
       const now = $("[data-buynow]");
-      if (now) now.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); location.hash = "#/carrito"; };
-      const paypalBtn = $("[data-paypal-now]");
-      if (paypalBtn) paypalBtn.onclick = () => {
+      if (now && ok) now.onclick = () => {
+        const anterior = cart.read().find(i => i.v === v.id)?.q || 0;
         cart.add(v.id, qty);
-        track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty });
-        INT.useInternational();
-        if (location.hash === "#/carrito") viewCart();
-        else location.hash = "#/carrito";
+        const agregado = (cart.read().find(i => i.v === v.id)?.q || 0) - anterior;
+        if (agregado > 0) track("add_to_cart", { items: [itemDe(p, v, agregado)], value: v.price * agregado });
+        enfocarResumen = true;
+        location.hash = "#/carrito";
       };
       void vImg;
     }
@@ -487,10 +496,27 @@
     track("view_item", { items: [itemDe(p, first, 1)], value: first.price });
   }
 
+  let metodoCompra = "local", enfocarResumen = false;
+  function aplicarMetodoCompra() {
+    if (!app.querySelector("[data-metodos]")) return;
+    if (metodoCompra === "paypal" && $("[data-metodo-paypal]", app).hidden) metodoCompra = "coordinar";
+    const activo = $(`[name="medio_pago"][value="${metodoCompra}"]`, app);
+    activo.checked = true;
+    $$("[data-panel-pago]", app).forEach(panel => { panel.hidden = panel.dataset.panelPago !== metodoCompra; });
+    $$("[data-resumen-pago]", app).forEach(panel => { panel.hidden = panel.dataset.resumenPago !== metodoCompra; });
+  }
   function montarInternacional() {
-    const lines = cart.lines(), t = totals(lines);
-    INT?.mount(app, { lines, totals:t, items:itemsPago(), coupon:cuponActual(),
-      blocked: (promo.codigo && !cotizacionActual()) || lines.some(({p,v,q}) => p.requiresLiveStock && (maxQty(v.id) !== 1 || q !== 1)) });
+    const lines = cart.lines();
+    const opcion = $("[data-metodo-paypal]", app);
+    if (!opcion) return;
+    const disponible = !!INT?.aplica(lines);
+    opcion.hidden = !disponible;
+    opcion.querySelector("input").disabled = !disponible;
+    if (disponible) INT.mount(app, { lines, totals:totals(lines), items:itemsPago(), coupon:cuponActual(),
+      blocked: lines.some(({p,v,q}) => p.requiresLiveStock && (maxQty(v.id) !== 1 || q !== 1)),
+      quitarCodigo: () => { quitarCupon(); viewCart(); },
+      bloquearCambio: (bloquear) => { const control = $("[data-metodos]", app); if (control) control.disabled = bloquear; } });
+    aplicarMetodoCompra();
   }
   function viewCart() {
     const lines = cart.lines();
@@ -509,34 +535,17 @@
     const esperando = privado && !quote;
     const mensajeCodigo = promo.revision?.pendiente ? "Comprobando el código…" : promo.mensaje;
     app.innerHTML = `<div class="cart">
-      <div><h1>Carrito</h1>
-        ${lines.map((l) => `<div class="line">
-          <img src="${esc(l.v.image || cover(l.p))}" alt="">
-          <div><div class="t">${esc(prettyTitle(l.p.title))}</div>
-            ${l.v.title ? `<div class="v">${esc(l.v.title)}</div>` : ""}
-            <div class="qty" role="group" aria-label="Cantidad"><button type="button" data-set="${esc(l.v.id)}" data-d="-1" aria-label="Menos">−</button><span>${l.q}</span><button type="button" data-set="${esc(l.v.id)}" data-d="1" aria-label="Más">+</button></div>
-            <button class="rm" type="button" data-rm="${esc(l.v.id)}">Quitar</button>
-          </div>
-          <div class="price">${clp(l.v.price * l.q)}</div></div>`).join("")}
-        <a class="back" href="#/">← Seguir comprando</a>
-      </div>
-      <aside class="summary">
-        <h2>Resumen · Chile</h2>
-        <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
-        ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
-          <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
-          <span>${esperando ? "—" : "−" + clp(t.descuento)}</span></div>` : ""}
-        <form class="cupon" data-cupon ${t.cupon ? "hidden" : ""}><input name="c" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento" maxlength="30" autocapitalize="characters" spellcheck="false"><button type="submit">Aplicar</button></form>
-        <p class="err" data-cupon-err aria-live="polite">${esc(mensajeCodigo)}</p>
-        <div class="row"><span>Envío a Chile</span><span>${esperando ? "—" : lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
-        ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
-        <div class="row total"><span>Total</span><span>${esperando ? "Por confirmar" : clp(t.total)}</span></div>
+      <section class="checkout-main" aria-labelledby="checkout-titulo"><p class="eyebrow">PEW1 · Tienda</p><h1 id="checkout-titulo">Finalizar compra</h1>
+        <div data-panel-pago="local">
+
         <form class="form" data-checkout novalidate>
-          <label>Nombre y apellido<input name="nombre" required autocomplete="name" value="${esc(saved.nombre)}" placeholder=" "></label>
+          <h2 class="checkout-step">Contacto</h2>
           <div class="two">
             <label>Correo<input name="email" type="email" required autocomplete="email" value="${esc(saved.email)}" placeholder=" "></label>
             <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel" value="${esc(saved.telefono)}" placeholder="+56 9 …"></label>
           </div>
+          <h2 class="checkout-step">Entrega en Chile</h2>
+          <label>Nombre y apellido<input name="nombre" required autocomplete="name" value="${esc(saved.nombre)}" placeholder=" "></label>
           <label>Dirección<input name="direccion" required autocomplete="street-address" value="${esc(saved.direccion)}" placeholder="Calle, número, depto."></label>
           <div class="two">
             <label>Comuna<input name="comuna" required autocomplete="address-level2" value="${esc(saved.comuna)}" placeholder=" "></label>
@@ -551,12 +560,51 @@
           <button class="btn" type="submit" ${esperando || hayUnicaNoVerificada ? "disabled" : ""}>${hayUnicaNoVerificada ? "Disponibilidad por confirmar" : esperando ? "Confirma el código para continuar" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
         </form>
-        <div class="intl-foot">
-        <p class="note"><b>¿Compras desde otro país?</b> ${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "Tus obras originales tienen envío internacional gratis." : "Envío internacional gratis en originales. El envío de los demás productos se coordina aparte."}
-          <a target="_blank" rel="noopener" href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "))}">Coordinar pago y envío internacional por WhatsApp</a></p>
-        <div data-int-mount></div>
         </div>
+        <div data-panel-pago="paypal" data-int-mount hidden></div>
+        <div class="checkout-coordinar" data-panel-pago="coordinar" hidden>
+          <h2 class="checkout-step">Entrega internacional</h2>
+          <p class="note">${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "Tus obras originales tienen envío internacional gratis." : "El envío de prints y otros productos se cotiza según el destino."} Coordinemos pago y entrega según tu país y ciudad.</p>
+          <a class="btn" target="_blank" rel="noopener" href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "))}">Coordinar por WhatsApp</a>
+        </div>
+      </section>
+      <aside class="summary checkout-summary" aria-labelledby="resumen-titulo">
+        <h2 id="resumen-titulo" tabindex="-1">Resumen de tu pedido</h2>
+        <div class="checkout-items">        ${lines.map((l) => `<div class="line">
+          <img src="${esc(l.v.image || cover(l.p))}" alt="">
+          <div><div class="t">${esc(prettyTitle(l.p.title))}</div>
+            ${l.v.title ? `<div class="v">${esc(l.v.title)}</div>` : ""}
+            <div class="qty" role="group" aria-label="Cantidad"><button type="button" data-set="${esc(l.v.id)}" data-d="-1" aria-label="Menos">−</button><span>${l.q}</span><button type="button" data-set="${esc(l.v.id)}" data-d="1" aria-label="Más">+</button></div>
+            <button class="rm" type="button" data-rm="${esc(l.v.id)}">Quitar</button>
+          </div>
+          <div class="price">${clp(l.v.price * l.q)}</div></div>`).join("")}
+</div>
+        <fieldset class="checkout-methods" data-metodos>
+          <legend>Método de pago</legend>
+          <label class="checkout-choice"><input type="radio" name="medio_pago" value="local" checked><span><b>Mercado Pago</b><small>Entrega en Chile · CLP</small></span></label>
+          <label class="checkout-choice" data-metodo-paypal hidden><input type="radio" name="medio_pago" value="paypal" disabled><span><b>PayPal</b><small>Obras originales · destinos habilitados</small></span><img src="./paypal-marca.jpg" alt="" width="57" height="36"></label>
+          <label class="checkout-choice"><input type="radio" name="medio_pago" value="coordinar"><span><b>Coordinar por WhatsApp</b><small>Otros destinos o productos internacionales</small></span></label>
+        </fieldset>
+        <div data-resumen-pago="local">        <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
+        ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
+          <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
+          <span>${esperando ? "—" : "−" + clp(t.descuento)}</span></div>` : ""}
+        <form class="cupon" data-cupon ${t.cupon ? "hidden" : ""}><input name="c" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento" maxlength="30" autocapitalize="characters" spellcheck="false"><button type="submit">Aplicar</button></form>
+        <p class="err" data-cupon-err aria-live="polite">${esc(mensajeCodigo)}</p>
+        <div class="row"><span>Envío a Chile</span><span>${esperando ? "—" : lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
+        ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
+        <div class="row total"><span>Total</span><span>${esperando ? "Por confirmar" : clp(t.total)}</span></div>
+</div>
+        <div data-resumen-pago="paypal" hidden><div class="row"><span>Envío de originales</span><strong>Gratis</strong></div><p class="checkout-fx" data-int-total aria-live="polite"></p></div>
+        <div data-resumen-pago="coordinar" hidden><p class="note">Te confirmamos el detalle antes de pagar.</p></div>
+        <a class="back" href="#/">← Seguir comprando</a>
       </aside></div>`;
+    const metodos = $("[data-metodos]", app);
+    metodos.addEventListener("change", e => {
+      if (e.target.name !== "medio_pago") return;
+      metodoCompra = e.target.value;
+      aplicarMetodoCompra();
+    });
 
     montarInternacional();
     $$("[data-set]").forEach((b) => b.onclick = () => {
@@ -622,6 +670,8 @@
     }
 
     btn.disabled = true;
+    const metodos = $("[data-metodos]", app);
+    if (metodos) metodos.disabled = true;
     btn.textContent = "Conectando con Mercado Pago…";
     try {
       const res = await fetch(CFG.apiUrl, {
@@ -631,7 +681,7 @@
       });
       const out = await res.json().catch(() => ({}));
       if (out.error === "PAGO_NO_CONFIGURADO") {
-        PAGO_ACTIVO = false; btn.disabled = false; btn.textContent = "Pagar con Mercado Pago"; return checkout(ev);
+        PAGO_ACTIVO = false; if (metodos) metodos.disabled = false; btn.disabled = false; btn.textContent = "Pagar con Mercado Pago"; return checkout(ev);
       }
       if (out.codigo === "SIN_STOCK" || out.codigo === "PRODUCTO_NO_DISPONIBLE") await cargarStock();
       if (erroresCupon.has(out.codigo)) {
@@ -652,6 +702,7 @@
       setTimeout(() => { location.href = out.init_point; }, window.fbq || window.gtag ? 400 : 0);
     } catch (e) {
       err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
+      if (metodos) metodos.disabled = false;
       btn.disabled = false;
       btn.textContent = "Pagar con Mercado Pago";
     }
@@ -698,6 +749,14 @@
     else if (kind === "carrito") viewCart();
     else if (kind === "info") viewPage(arg);
     else viewHome();
+    if (kind === "carrito" && enfocarResumen) {
+      enfocarResumen = false;
+      const titulo = $("#resumen-titulo", app);
+      window.scrollTo({top: 0, left: 0, behavior: "instant"});
+      titulo?.focus({preventScroll: true});
+      if (window.matchMedia("(max-width: 760px)").matches) titulo?.scrollIntoView({block: "start", behavior: "instant"});
+      return;
+    }
     if (kind !== "c" || !arg || esPrints) window.scrollTo({ top: 0, left: 0, behavior: focoPrints ? "instant" : "auto" });
   }
 

@@ -1,0 +1,23 @@
+.streetwear-teaser {
+  --street-gold: #f1b84d;
+  display: grid;
+  grid-template-columns: minmax(13rem, .67fr) minmax(0, 1.6fr);
+  align-items: center;
+  background: #101522;
+  border: 1px solid #333b4b;
+  border-radius: .9rem;
+  overflow: hidden;
+  margin-block: 3rem 1rem;
+}
+.streetwear-teaser__copy { padding: clamp(1.15rem, 3vw, 2.25rem); }
+.streetwear-teaser__label { display: inline-block; font-size: .75rem; text-transform: uppercase; letter-spacing: .18em; font-weight: 700; border-bottom: 1px solid; color: var(--street-gold); margin: 0 0 .9rem; padding-bottom: .3rem; }
+.streetwear-teaser__copy :is(h1,h2) { font-size: clamp(1.85rem, 3vw, 2.85rem); line-height: .98; letter-spacing: -.045em; margin: 0 0 .8rem; color: #fbf8ee; max-width: 11ch; }
+.streetwear-teaser__note { color: #dadce4; font-size: .9rem; line-height: 1.48; margin: 0; max-width: 28ch; }
+.streetwear-teaser__art { margin: 0; background: #0b1121; }
+.streetwear-teaser__art img { display: block; width: 100%; height: auto; }
+.streetwear-teaser--direct { margin-top: 1.25rem; }
+@media (max-width: 720px) {
+  .streetwear-teaser { grid-template-columns: minmax(0,1fr); margin-top: 2rem; }
+  .streetwear-teaser__art { border-top: 1px solid #333b4b; }
+}
+@media (max-width: 350px) { .streetwear-teaser__copy { padding: .95rem; } }
