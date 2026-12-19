@@ -553,22 +553,32 @@
     const cot = cotizacionActual(), soloCoordinar = !!cot?.soloCoordinar;
     const pendienteCupon = !!promo.codigo && !cot;
     const paypal = valido && !soloCoordinar && INT.admitePayPal(lines, paisCompra);
+    const consultaPayPal = valido && !paypal && INT.puedeConsultarPayPal(paisCompra);
     const wa = $("[data-int-coordinar]", app), pago = $("[data-int-mount]", app);
-    $("[data-marca-paypal]", app).hidden = soloCoordinar || !INT.aplica(lines);
+    $("[data-marca-paypal]", app).hidden = valido && !paypal && !consultaPayPal;
     $("[data-int-gratis]", app).hidden = !paypal;
     wa.hidden = !valido || paypal || pendienteCupon;
     pago.hidden = !paypal;
     const texto = $("[data-int-total]", app);
     if (pendienteCupon) texto.textContent = "Verifica o quita el código para continuar.";
-    else if (soloCoordinar) texto.textContent = `Obras: ${clp(cot.subtotal - cot.descuento)} con descuento. ${valido ? "Confirma la entrega y el pago por WhatsApp." : "Selecciona el país de entrega."}`;
+    else if (soloCoordinar) texto.textContent = `Productos: ${clp(cot.subtotal - cot.descuento)} con descuento. ${!valido ? "Selecciona el país de entrega." : consultaPayPal ? "Puedes pedir un enlace de PayPal al coordinar el despacho." : "Confirma la entrega y el medio de pago por WhatsApp."}`;
     else if (!valido) texto.textContent = "Selecciona el país para ver las opciones.";
-    else if (!paypal) texto.textContent = "Entrega y pago por coordinar. No se realiza ningún cobro aquí.";
+    else if (!paypal) texto.textContent = consultaPayPal ? "Confirma la entrega y solicita un enlace de PayPal. No se realiza ningún cobro aquí." : "Confirma la entrega y las opciones de pago. No se realiza ningún cobro aquí.";
     if (!paypal) {
       pago.replaceChildren();
-      if (valido) $("[data-int-wa]", app).href = WA(
-        "Hola PEW1, quiero coordinar una compra con envío a " + INT.nombrePais(paisCompra) +
-        ". Mi ciudad es: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; ") +
-        (soloCoordinar ? "\nCódigo privado: " + promo.codigo + " · Mercadería con descuento: " + clp(cot.subtotal - cot.descuento) + " (entrega por confirmar)." : ""));
+      if (valido) {
+        const enlace = $("[data-int-wa]", app);
+        const nota = $("[data-int-pago-nota]", app);
+        enlace.textContent = consultaPayPal ? "Pedir enlace de PayPal por WhatsApp" : "Consultar envío y pago por WhatsApp";
+        nota.textContent = consultaPayPal
+          ? "Una vez confirmado el despacho y el total, te podemos compartir un enlace de pago de PayPal. Sujeto a disponibilidad en tu país y cuenta."
+          : "La disponibilidad de PayPal no está confirmada para este destino. Coordinemos la entrega y la forma de pago.";
+        enlace.href = WA(
+          "Hola PEW1, quiero coordinar una compra con envío a " + INT.nombrePais(paisCompra) +
+          ". Mi ciudad es: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; ") +
+          (soloCoordinar ? "\nCódigo privado: " + promo.codigo + " · Productos con descuento: " + clp(cot.subtotal - cot.descuento) + " (entrega por confirmar)." : "") +
+          (consultaPayPal ? "\nSi el despacho está disponible, ¿me compartes un enlace de pago por PayPal con el total?" : "\n¿Me confirmas el despacho y los medios de pago disponibles?"));
+      }
       return;
     }
     INT.mount(app, { lines, totals:totals(lines), items:itemsPago(), coupon:cuponActual(), pais:paisCompra,
@@ -626,6 +636,7 @@
           <div data-int-mount hidden></div>
           <div class="checkout-coordinar" data-int-coordinar hidden>
             <p class="note">${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "El envío de obras originales es gratis cuando podemos cubrir el destino. Confirmemos la entrega y el pago contigo." : "El envío de prints y otros productos se cotiza según el destino."}</p>
+            <p class="note" data-int-pago-nota></p>
             <a class="btn" data-int-wa target="_blank" rel="noopener">Coordinar por WhatsApp</a>
           </div>
         </div>
@@ -644,7 +655,7 @@
         <fieldset class="checkout-methods" data-metodos>
           <legend>Método de pago</legend>
           <label class="checkout-choice"><input type="radio" name="medio_pago" value="local" checked><span><b>Mercado Pago</b><small>Entrega en Chile · CLP</small></span></label>
-          <label class="checkout-choice"><input type="radio" name="medio_pago" value="internacional"><span><b>Envío internacional</b><small>PayPal o coordinación, según destino y obra</small></span><img data-marca-paypal hidden src="./paypal-marca.jpg" alt="PayPal" width="57" height="36"></label>
+          <label class="checkout-choice"><input type="radio" name="medio_pago" value="internacional"><span><b>Envío internacional</b><small>PayPal directo o al coordinar, según destino</small></span><img data-marca-paypal hidden src="./paypal-marca.jpg" alt="PayPal" width="57" height="36"></label>
         </fieldset>
         ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
           <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
@@ -780,7 +791,7 @@
       <h2>Envíos internacionales</h2>
       <p><b>Envío internacional gratis en obras originales</b>, incluidas las acuarelas y la serie Animal Interior. No hay mínimo de compra. Coordinamos la entrega según el destino.</p>
       <p>Para <b>fine art prints y otros productos</b>, el envío internacional se coordina aparte. Los gastos de importación o aduana que aplique el país de destino no forman parte del envío.</p>
-      <p>Elige tu país o territorio en el carrito. En obras elegibles con entrega en destinos habilitados podrás usar PayPal. La lista no garantiza cobertura: para otros destinos o productos, <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. Mercado Pago es para entregas en Chile.</p>`],
+      <p>Elige tu país o territorio en el carrito. En obras elegibles con entrega en destinos habilitados podrás usar PayPal. Para los demás destinos y productos puedes pedir un enlace de PayPal cuando confirmemos el despacho, si el servicio está disponible en tu país. La lista no garantiza cobertura: <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. Mercado Pago es para entregas en Chile.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
       <p>Si tu producto llega dañado, escríbenos dentro de 48 horas con fotos y lo resolvemos.</p>
