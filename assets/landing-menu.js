@@ -196,8 +196,8 @@
           <p>${esc(tec)}</p>
           <p>Envío gratis · Chile e internacional · Por coordinar</p>
           <div class="acts">
-            <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). Quiero confirmar disponibilidad y coordinar la compra y el envío.`)}" target="_blank" rel="noopener">Coordinar compra</a>
-            <a href="/tienda/#/p/${esc(p.handle)}">Ver ficha</a>
+            <a class="main" href="/tienda/#/p/${esc(p.handle)}">Ver compra en Chile</a>
+            <a href="${wa(`Hola PEW1, quiero consultar por la compra internacional de «${t}» de Animal Interior. Mi país y ciudad son:`)}" target="_blank" rel="noopener">Compra internacional por WhatsApp</a>
           </div>
         </div>
       </article>`;
