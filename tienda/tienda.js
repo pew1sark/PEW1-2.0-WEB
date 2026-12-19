@@ -109,7 +109,7 @@
   function maxQty(vid) {
     const f = findVariant(vid);
     if (!f) return 0;
-    if (f.p.requiresLiveStock) return !soloConsulta(f.p) && stockFase === "listo" && f.v.stock === 1 ? 1 : 0;
+    if (f.p.requiresLiveStock) return !soloConsulta(f.p) && stockFase === "listo" && PAGO_ACTIVO === true && f.v.stock === 1 ? 1 : 0;
     return f.v.stock == null ? 20 : f.v.stock;
   }
   // modo de cada colección: "venta" (carrito + Mercado Pago), "cotizar" (obra única, precio a consultar)
@@ -138,7 +138,8 @@
   const promo = { codigo: recobrarPrivado(), revision: null, cotizacion: null, mensaje: "" };
   const erroresCupon = new Set(["CUPON_INVALIDO", "CUPON_USADO", "CUPON_VENCIDO", "CUPON_EXPIRADO", "CUPON_INACTIVO"]);
   const cuponPublico = () => { try { const c = (localStorage.getItem("pew1_cupon") || "").toUpperCase(); return CUPONES[c] ? c : ""; } catch (_) { return ""; } };
-  const cuponActual = () => promo.codigo || cuponPublico();
+  const aceptaBienvenida = (lines=cart.lines()) => lines.some(l => !l.p.requiresLiveStock);
+  const cuponActual = () => promo.codigo || (aceptaBienvenida() ? cuponPublico() : "");
   const itemsPago = () => cart.read().map(i => ({ variantId: i.v, cantidad: i.q }));
   const claveItems = src => JSON.stringify(src.map(i => [String(i.variantId), i.cantidad]).sort((a,b) => a[0].localeCompare(b[0])));
   const cotizacionActual = () => promo.codigo && promo.cotizacion?.key === claveItems(itemsPago()) ? promo.cotizacion.resumen : null;
@@ -371,10 +372,12 @@
       const requiereStock = p.requiresLiveStock === true;
       const pendiente = (focoPrints || requiereStock) && stockFase === "verificando";
       const sinVerificar = (focoPrints || requiereStock) && stockFase === "sin-verificar";
-      const ok = v && inStock(v) && !pendiente && (!requiereStock || stockFase === "listo");
+      const pagoNoDisponible = requiereStock && stockFase === "listo" && PAGO_ACTIVO !== true;
+      const ok = v && inStock(v) && !pendiente && (!requiereStock || maxQty(v.id) === 1);
       const vImg = v && v.image ? images.indexOf(v.image) : -1;
       const mainImg = images[imgIdx] || (v && v.image) || images[0];
       const stockTxt = pendiente ? "Comprobando disponibilidad…" : sinVerificar ? (requiereStock ? "Stock sin confirmar. Recarga la página para intentar de nuevo." : "Disponibilidad sujeta a confirmación en el carrito")
+        : pagoNoDisponible ? "Pago en línea temporalmente no disponible"
         : !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
         : v.stock === 0 ? (requiereStock ? "No disponible" : "Agotado") : v.stock <= 3 ? (piezaUnica(p) ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
       app.innerHTML = `<a class="back" href="${col ? rutaColeccion(col) : "#/"}">← ${esc(col ? col.title : "Tienda")}</a>
@@ -468,7 +471,7 @@
     if (previo) saved = { ...saved, ...Object.fromEntries(new FormData(previo)), acepto: previo.elements.acepto.checked };
     if (promo.codigo && promo.revision?.key !== claveItems(itemsPago())) void validarPrivado(promo.codigo, false);
     const t = totals(lines), privado = !!promo.codigo, quote = cotizacionActual();
-    const hayUnicaNoVerificada = lines.some(({p,v}) => p.requiresLiveStock && maxQty(v.id) === 0);
+    const hayUnicaNoVerificada = lines.some(({p,v,q}) => p.requiresLiveStock && (maxQty(v.id) !== 1 || q !== 1));
     const esperando = privado && !quote;
     const mensajeCodigo = promo.revision?.pendiente ? "Comprobando el código…" : promo.mensaje;
     app.innerHTML = `<div class="cart">
@@ -528,6 +531,10 @@
       const c = cf.elements.c.value.trim().toUpperCase();
       if (!codigoSeguro(c)) { $("[data-cupon-err]").textContent = "Revisa el código que ingresaste."; return; }
       if (!CUPONES[c]) { void validarPrivado(c); return; }
+      if (!aceptaBienvenida(lines)) {
+        $("[data-cupon-err]").textContent = "El descuento de bienvenida no aplica a las acuarelas originales.";
+        return;
+      }
       quitarCupon();
       localStorage.setItem("pew1_cupon", c); viewCart();
     };
@@ -543,7 +550,7 @@
     const err = $("[data-err]");
     const btn = $("button[type=submit]", form);
     err.textContent = "";
-    if (cart.lines().some(({p,v})=>p.requiresLiveStock && maxQty(v.id)===0)) { err.textContent = "No hay disponibilidad confirmada para esa pieza única."; return; }
+    if (cart.lines().some(({p,v,q})=>p.requiresLiveStock && (maxQty(v.id)!==1 || q!==1))) { err.textContent = "No hay disponibilidad confirmada para esa pieza única."; return; }
     if (promo.codigo && !cotizacionActual()) {
       if (promo.revision?.key !== claveItems(itemsPago())) viewCart();
       const actual = $("[data-err]", app);
@@ -660,7 +667,7 @@
       const r = await fetch(CFG.apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "stock" }) });
       const j = await r.json();
       if (!j.ok || !j.disponible || typeof j.disponible !== "object") return;
-      PAGO_ACTIVO = !!j.pago_activo;
+      PAGO_ACTIVO = j.pago_activo === true;
       for (const p of CAT.products) if (vendible(p)) for (const v of p.variants) {
         if (p.requiresLiveStock) v.stock = j.disponible[v.id] === 1 ? 1 : 0;
         else if (v.id in j.disponible) v.stock = j.disponible[v.id];
@@ -672,7 +679,7 @@
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
-  fetch("catalogo.json?v=acuarelas-fit-v2", { cache: "no-cache" })
+  fetch("catalogo.json?v=acuarelas-direct-v2", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;

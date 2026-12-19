@@ -16,7 +16,7 @@
    "handle": "acuarelas",
    "title": "Acuarelas",
    "parent": "originals",
-   "checkoutVerified": false,
+   "checkoutVerified": true,
    "description": "Paisajes y ríos pintados a mano. Acuarelas originales de 30 × 40 cm sobre papel de 300 g/m²; cada pieza es única.",
    "modo": "venta"
   },
@@ -85,7 +85,7 @@
    "requiresLiveStock": true,
    "variants": [
     {
-     "id": "pew1-acuarela-rio-entre-verdes-30x40",
+     "id": "acuarela-entre-verdes-30x40",
      "title": "30 × 40 cm",
      "options": [],
      "sku": null,
@@ -121,7 +121,7 @@
    "requiresLiveStock": true,
    "variants": [
     {
-     "id": "pew1-acuarela-rio-dorado-30x40",
+     "id": "acuarela-rio-dorado-30x40",
      "title": "30 × 40 cm",
      "options": [],
      "sku": null,
@@ -157,7 +157,7 @@
    "requiresLiveStock": true,
    "variants": [
     {
-     "id": "pew1-acuarela-orilla-del-rio-30x40",
+     "id": "acuarela-orilla-rio-30x40",
      "title": "30 × 40 cm",
      "options": [],
      "sku": null,
