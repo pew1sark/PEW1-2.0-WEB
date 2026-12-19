@@ -28,6 +28,34 @@
 <link rel="stylesheet" href="/assets/extras.css?v=20261216c">
 <script src="/assets/visitas.js?v=20261218a"></script>
 <script src="/assets/tracking.js?v=20261217c"></script>
+<style>
+.navidad-marca{display:flex;align-items:center;gap:clamp(10px,2vw,20px);min-width:0}
+.navidad-casita{position:relative;display:block;flex:0 0 45px;width:45px;aspect-ratio:350/694}
+.navidad-casita img,.navidad-casita svg{position:absolute;inset:0;width:100%;height:100%}
+.navidad-casita svg{overflow:visible}
+.navidad-casita circle{filter:drop-shadow(0 0 9px currentColor);animation:pew1-luz 2.8s ease-in-out 4 alternate}
+.navidad-casita circle:nth-of-type(3n+2){animation-delay:.55s}
+.navidad-casita circle:nth-of-type(3n){animation-delay:1.1s}
+@keyframes pew1-luz{0%,14%{opacity:.53}65%,100%{opacity:1}}
+@media(max-width:550px){.navidad-casita{flex-basis:32px;width:32px}}
+@media(prefers-reduced-motion:reduce){.navidad-casita circle{animation:none}}
+/* La decoración desaparece cuando el reloj del especial se oculta. */
+body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"]){
+  position:relative;
+  padding:34px clamp(12px,2vw,24px) 24px;
+  border:1px solid #63492b;border-radius:12px;
+  background:radial-gradient(ellipse at 50% 0,#3a2519 0,transparent 48%),#101411;
+}
+body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"])::before{
+  content:"";position:absolute;inset:7px 16px auto;height:24px;pointer-events:none;opacity:.9;
+  background:radial-gradient(circle at 10px 8px,#ffe6a3 0 2px,#d3944066 3px,transparent 11px) 0 0/84px 24px,
+    radial-gradient(circle at 44px 16px,#ffb27b 0 2px,#ce714855 3px,transparent 10px) 0 0/84px 24px,
+    radial-gradient(circle at 68px 9px,#a6d9a9 0 2px,#72a47e55 3px,transparent 10px) 0 0/84px 24px;
+}
+body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"]) .colhead{margin-top:0;border-color:#674c30}
+body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"]) .colhead h2{color:#ffcf92}
+@media(max-width:550px){body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"]) .grid{gap:14px}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -43,11 +71,29 @@
 <div class="envio-aviso"><a href="#/info/despacho">Envíos gratis desde $50.000</a></div>
 
 <aside class="navidad-express" id="navidad-express" aria-label="Especial de Navidad" hidden>
-  <div>
+  <div class="navidad-marca">
+    <span class="navidad-casita" aria-hidden="true">
+      <img src="../assets/pewi-icon-white.png" width="350" height="694" alt="">
+      <svg viewBox="0 0 350 694" focusable="false" aria-hidden="true">
+        <path d="M49 371 115 221 231 189 311 329 186 379 115 221" fill="none" stroke="#38493c" stroke-width="7" stroke-linejoin="round"/>
+        <circle cx="63" cy="345" r="14" fill="#ffcc79" style="color:#ffbe69"/>
+        <circle cx="88" cy="287" r="13" fill="#e78472" style="color:#e78472"/>
+        <circle cx="118" cy="224" r="15" fill="#ffda8d" style="color:#ffda8d"/>
+        <circle cx="170" cy="206" r="14" fill="#8bcc9e" style="color:#8bcc9e"/>
+        <circle cx="229" cy="190" r="15" fill="#ffcc79" style="color:#ffbe69"/>
+        <circle cx="257" cy="243" r="13" fill="#e78472" style="color:#e78472"/>
+        <circle cx="289" cy="299" r="14" fill="#ffda8d" style="color:#ffda8d"/>
+        <circle cx="269" cy="345" r="14" fill="#8bcc9e" style="color:#8bcc9e"/>
+        <circle cx="216" cy="366" r="13" fill="#ffcc79" style="color:#ffbe69"/>
+        <circle cx="161" cy="321" r="13" fill="#e78472" style="color:#e78472"/>
+      </svg>
+    </span>
+    <div>
     <p class="navidad-kicker">Especial de Navidad · Despacho exprés</p>
     <p class="navidad-promo"><strong>30% en tu primera compra</strong> con <code>BIENVENIDA30</code></p>
     <p class="navidad-delivery">Entrega inmediata en Concepción · En otras regiones: 1–2 días hábiles.</p>
     <p class="navidad-cutoff">Para compras online hasta el lunes 21 de diciembre a las 23:59 (hora de Chile). <a href="#/info/despacho">Ver despacho</a></p>
+    </div>
   </div>
   <div class="navidad-clock" aria-hidden="true"><span>Cierra en</span><strong id="navidad-reloj"></strong></div>
 </aside>
