@@ -187,9 +187,11 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 .print-head .eyebrow{font-weight:600;letter-spacing:.17em;margin-bottom:6px}
 .print-head h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.025em}
 .print-intro{color:#cbc7be;font-size:clamp(13px,1.2vw,16px);line-height:1.45;margin:8px 0 0;max-width:54ch}
-.print-promo{color:#ffbd87;font-size:13px;line-height:1.4;margin-top:3px}
-.print-promo summary{cursor:pointer;width:fit-content;min-height:42px;padding:11px 0}
-.print-promo p{color:#e6dace;font-size:13px;margin:0 0 10px}
+.print-promo{color:#e6dace;font-size:13px;line-height:1.45;margin:12px 0 0;max-width:62ch;
+  padding:10px 12px;border:1px solid #63492b;border-radius:10px;background:#1a130d}
+.print-promo b{color:#ffbd87}
+.print-promo code{color:#ffc799;white-space:nowrap}
+.print-promo[hidden]{display:none}
 .print-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,22px)}
 .print-card{display:flex;flex-direction:column;min-width:0;border:1px solid #403126;border-radius:12px;overflow:hidden;
   background:#0e100f;text-decoration:none;outline-offset:3px}

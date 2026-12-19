@@ -268,8 +268,8 @@
     app.innerHTML = `<div class="print-landing">
       <header class="print-head"><p class="eyebrow">Animal Interior · PEW1</p><h1>Fine Art Prints</h1>
         <p class="print-intro">Edición limitada, firmada por Nicolás Sark. Elige tu obra con o sin marco.</p>
-        ${navidadActiva() ? `<details class="print-promo" data-print-promo><summary>30% en tu primera compra</summary>
-          <p>Ingresa <b>BIENVENIDA30</b> en el carrito. El descuento se valida con tu correo al pagar.</p></details>` : ""}
+        ${navidadActiva() ? `<p class="print-promo" data-print-promo><b>Regalo de Navidad:</b> 30% en tu primera compra con <code>BIENVENIDA30</code>.
+          Despacho exprés para compras hasta el lunes 21: entrega inmediata en Concepción y 1–2 días hábiles en otras regiones.</p>` : ""}
       </header>
       ${items ? `<div class="grid print-grid" aria-label="Obras Fine Art Print">${items}</div>` : '<p class="empty">No hay prints en el catálogo por ahora.</p>'}
       <p class="print-mas"><a href="#/">Ver todas las colecciones</a></p>
