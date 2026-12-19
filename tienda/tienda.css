@@ -329,3 +329,22 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 }
 
 .checkout-main .checkout-destino{margin-bottom:12px}
+
+/* Ficha de obra: seguir navegando sin apartar el flujo de compra. */
+.related-products { margin: clamp(2rem, 5vw, 4rem) auto 1rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
+.related-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .45rem 1rem; margin-bottom: 1rem; }
+.related-heading h2 { margin: 0; font-size: clamp(1.15rem, 2.5vw, 1.75rem); letter-spacing: -.025em; }
+.related-more { padding: .25rem 0; font-size: .85rem; text-underline-offset: 3px; }
+.related-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(.65rem,2vw,1rem); margin: 0; padding: 0; list-style: none; }
+.related-grid li { min-width: 0; }
+.related-card { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-decoration: none; }
+.related-card:hover { border-color: #b58f52; }
+.related-card:focus-visible,.related-more:focus-visible { outline: 2px solid #efbe73; outline-offset: 3px; }
+.related-cover { aspect-ratio: 5 / 4; background: var(--panel2); }
+.related-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.related-card-text { display: flex; flex-direction: column; padding: clamp(.55rem,1.9vw,.95rem); min-width: 0; }
+.related-category { color: var(--muted); font-size: .67rem; letter-spacing: .075em; text-transform: uppercase; }
+.related-card h3 { margin: .25rem 0 .4rem; font-size: clamp(.9rem,1.3vw,1.05rem); line-height: 1.22; overflow-wrap: anywhere; }
+.related-price { margin-top: auto; font-size: .9rem; }
+.related-cta { color: #efbe73; font-size: .78rem; margin-top: .55rem; }
+@media (max-width: 730px){.related-grid{grid-template-columns: repeat(2,minmax(0,1fr));}}

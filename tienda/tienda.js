@@ -382,6 +382,43 @@
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
 
+  function relacionados(p) {
+    // No recomendar stock estático o no verificado; la ficha actual mantiene sus propias reglas.
+    if (stockFase !== "listo") return "";
+    const grupoOriginal = (c) => c === "originals" || c === "acuarelas";
+    const prioridad = (c) => c === p.collection ? 0
+      : grupoOriginal(p.collection) && grupoOriginal(c) ? 1
+      : (c === PRINTS || (p.collection === PRINTS && c === "poster")) ? 2 : 3;
+    const candidatas = [];
+    for (const otra of CAT.products) {
+      if (otra.handle === p.handle || !vendible(otra) || estadoOriginal(otra)) continue;
+      const disponibles = otra.variants.filter(v => inStock(v) && (!otra.requiresLiveStock || maxQty(v.id) === 1));
+      if (!disponibles.length) continue;
+      const v = disponibles.reduce((a,b) => b.price < a.price ? b : a);
+      candidatas.push({ otra, v, precioVariable: new Set(disponibles.map(x => x.price)).size > 1, orden: prioridad(otra.collection) });
+    }
+    const lista = candidatas.sort((a,b) => a.orden - b.orden).slice(0,4);
+    if (!lista.length) return "";
+    const col = CAT.collections.find(c => c.handle === p.collection);
+    const enlace = col && !STREET.has(col.handle) && col.modo === "venta"
+      ? `<a class="related-more" href="${rutaColeccion(col)}">Ver colección <span aria-hidden="true">→</span></a>`
+      : '<a class="related-more" href="#/">Explorar tienda <span aria-hidden="true">→</span></a>';
+    return `<section class="related-products" aria-labelledby="related-title">
+      <div class="related-heading"><h2 id="related-title">Productos relacionados</h2>${enlace}</div>
+      <ul class="related-grid">${lista.map(({otra,v,precioVariable}) => {
+        const grupo = CAT.collections.find(c => c.handle === otra.collection);
+        const nombre = otra.collection === PRINTS ? nombrePrint(otra) : prettyTitle(otra.title);
+        const miniatura = cover(otra);
+        const href = `#/p/${encodeURIComponent(otra.handle)}/${encodeURIComponent(v.id)}`;
+        return `<li><a class="related-card" href="${href}">
+          ${miniatura ? `<div class="related-cover"><img src="${esc(miniatura)}" alt="" loading="lazy" decoding="async" width="400" height="320"></div>` : ""}
+          <div class="related-card-text"><span class="related-category">${esc(grupo?.title || "")}</span><h3>${esc(nombre)}</h3>
+          <div class="related-price">${precioVitrina(v.price, precioVariable)}</div><span class="related-cta" aria-hidden="true">Ver producto <span>↗</span></span></div>
+        </a></li>`;
+      }).join("")}</ul>
+    </section>`;
+  }
+
   function viewProduct(handle, pedida) {
     const p = CAT.products.find((x) => x.handle === handle);
     if (!p) { app.innerHTML = `<div class="empty"><p>Este producto ya no está disponible.</p><a class="btn" href="#/">Volver a la tienda</a></div>`; return; }
@@ -454,7 +491,7 @@
           ${p.collection === PRINTS ? `<p class="note print-plazo">${navidadActiva() ? "Despacho exprés para compras hasta el lunes 21 · " : ""}<a href="#/info/despacho">Ver plazos</a></p>` : ""}
           ${p.description ? `<div class="desc">${esc(p.collection === PRINTS ? p.description.replace(/^[\t ]*Entrega:[\t ]*10[\t ]+días hábiles\.?[\t ]*$/gmi, "").trim() : p.description)}</div>` : ""}
         </div>
-      </div>`;
+      </div><div data-related-host>${relacionados(p)}</div>`;
       $$("[data-img]").forEach((b) => b.onclick = () => { imgIdx = +b.dataset.img; render(); });
       $$("[data-opt]").forEach((b) => b.onclick = () => {
         sel[b.dataset.opt] = b.dataset.val;
@@ -490,6 +527,10 @@
       }
       if (current()) qty = Math.min(qty, Math.max(1, maxQty(current().id)));
       render();
+    };
+    else refrescarFicha = () => {
+      const bloque = $("[data-related-host]", app);
+      if (bloque) bloque.innerHTML = relacionados(p);
     };
     render();
     document.title = prettyTitle(p.title) + " | Tienda SARK · PEW1";
