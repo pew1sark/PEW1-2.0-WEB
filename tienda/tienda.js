@@ -8,6 +8,9 @@
   const app = document.getElementById("app");
   const CART_KEY = "pew1_carrito_v1";
   const PRINTS = "fine-art-print";
+  const tieneEnvioIntlGratis = (p) => p.collection === "originals" || p.collection === "acuarelas";
+  const textoEnvioIntl = (p) => tieneEnvioIntlGratis(p) ? "Envío internacional gratis. Coordinamos la entrega según tu destino." : "Envío internacional por coordinar.";
+  const compraIntlLink = (p) => WA(`Hola PEW1, me interesa «${prettyTitle(p.title)}». ${textoEnvioIntl(p)} Quiero coordinar el pago y la entrega. Mi país y ciudad son:`);
   let CAT = null, stockFase = "verificando";
   let focoPrints = false, refrescarFicha = null;
 
@@ -356,7 +359,7 @@
         <div class="grid">${ps.map(card).join("")}</div></section>`;
     }).join("");
     app.innerHTML = `<div class="hero"><p class="eyebrow">Tienda oficial</p><h1>${colHandle ? esc(shown[0] ? shown[0].title : "Tienda") : "Arte para llevar"}</h1>
-      <p>Obras originales, acuarelas, fine art prints y coleccionables de Nicolás Sark «PEW1». Pago seguro con Mercado Pago y despacho a todo Chile. La ropa PEW1 llega muy pronto.</p></div>
+      <p>Obras originales, acuarelas, fine art prints y coleccionables de Nicolás Sark «PEW1». Compra online en Chile. <a href="#/info/despacho">Envío internacional gratis en obras originales; otros productos por coordinar.</a></p></div>
       ${tabs}${subnav}${sections || `<p class="empty">No encontramos esa colección.</p>`}`;
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
@@ -413,7 +416,7 @@
           <div class="buy"><a class="btn" href="${WA(`Hola PEW1, avísame cuando esté disponible «${prettyTitle(p.title)}».`)}" target="_blank" rel="noopener">Avísame cuando llegue</a></div>`
           : consultar ? `<span class="price">${precioVitrina(minPrice(p))}</span>
           <span class="stock">Pieza única · Confirma disponibilidad</span>
-          <div class="buy"><a class="btn" href="${WA(`Hola PEW1, me interesa la acuarela original «${prettyTitle(p.title)}». ¿Está disponible? Me gustaría coordinar la compra.`)}" target="_blank" rel="noopener">Consultar compra por WhatsApp</a></div>`
+          <div class="buy"><a class="btn" href="${WA(`Hola PEW1, me interesa la acuarela original «${prettyTitle(p.title)}». ¿Está disponible? Si es fuera de Chile, coordinemos pago y entrega con envío internacional gratis. Mi país y ciudad son:`)}" target="_blank" rel="noopener">Consultar compra por WhatsApp</a></div><p class="note"><b>Envío internacional gratis.</b> Coordinamos la entrega según destino.</p>`
           : `<span class="price">${precioVitrina(v ? v.price : minPrice(p))}${v && v.compareAt ? `<s class="fx-comparado">${precioVitrina(v.compareAt)}</s>` : ""}</span>
           <span class="stock ${v && v.stock != null && v.stock > 0 && v.stock <= 3 ? "low" : ""}">${esc(stockTxt)}</span>
           ${p.options.map((o, i) => `<div class="opt"><fieldset><legend>${esc(o.name)}</legend><div class="chips">
@@ -427,10 +430,10 @@
             ${animal ? "" : `<button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>`}
             ${animal ? (ok ? '<button class="btn" type="button" data-buynow>Comprar en Chile</button>' : "")
               : `<button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>`}
-            ${animal && !estado && v?.stock === 1 ? `<a class="btn ghost" href="${WA(`Hola PEW1, quiero consultar por la compra internacional de «${prettyTitle(p.title)}». ¿Podemos coordinar la disponibilidad, la compra y la entrega? Mi país y ciudad son:`)}" target="_blank" rel="noopener">Compra internacional por WhatsApp</a>` : ""}
+            ${(!estado && (animal ? v?.stock === 1 : ok)) ? `<a class="btn ghost" href="${compraIntlLink(p)}" target="_blank" rel="noopener">${tieneEnvioIntlGratis(p) ? "Compra internacional por WhatsApp" : "Cotizar envío internacional"}</a>` : ""}
           </div>
           ${animal ? `<p class="note"><b>Envío gratis</b> en Chile y al extranjero. Coordinamos la entrega contigo. La compra en línea es solo para direcciones en Chile.</p>`
-            : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>.</p>`}`}
+            : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>. <b>${textoEnvioIntl(p)}</b></p>`}`}
           ${p.collection === PRINTS ? `<p class="note print-plazo">${navidadActiva() ? "Despacho exprés para compras hasta el lunes 21 · " : ""}<a href="#/info/despacho">Ver plazos</a></p>` : ""}
           ${p.description ? `<div class="desc">${esc(p.collection === PRINTS ? p.description.replace(/^[\t ]*Entrega:[\t ]*10[\t ]+días hábiles\.?[\t ]*$/gmi, "").trim() : p.description)}</div>` : ""}
         </div>
@@ -500,7 +503,9 @@
         <a class="back" href="#/">← Seguir comprando</a>
       </div>
       <aside class="summary">
-        <h2>Resumen</h2>
+        <h2>Resumen · Chile</h2>
+        <p class="note"><b>¿Compras desde otro país?</b> ${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "Tus obras originales tienen envío internacional gratis." : "Envío internacional gratis en originales. El envío de los demás productos se coordina aparte."}
+          <a target="_blank" rel="noopener" href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "))}">Coordinar pago y envío internacional por WhatsApp</a></p>
         <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
         ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
           <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
@@ -633,8 +638,10 @@
   const PAGES = {
     despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras desde ${clp(ENVIO.gratisDesde)}</b>.</p>
       <!--NAVIDAD_DESPACHO-->
-      <p>Para las <b>obras originales de Animal Interior</b>, el despacho es gratis en Chile y al extranjero; coordínalo con el artista. También se puede coordinar el retiro en el taller. La compra en línea de estas obras es solo para direcciones en Chile. Para otros países, haz la compra por WhatsApp.</p>
-      <p>Para envíos fuera de Chile, escríbenos por WhatsApp antes de comprar.</p>`],
+      <h2>Envíos internacionales</h2>
+      <p><b>Envío internacional gratis en obras originales</b>, incluidas las acuarelas y la serie Animal Interior. No hay mínimo de compra. Coordinamos la entrega según el destino.</p>
+      <p>Para <b>fine art prints, ropa y otros productos</b>, el envío internacional se coordina aparte. Los gastos de importación o aduana que aplique el país de destino no forman parte del envío.</p>
+      <p>Para compras desde fuera de Chile, <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. El pago en línea de la tienda es para compras con entrega en Chile.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
       <p>Si tu producto llega dañado, escríbenos dentro de 48 horas con fotos y lo resolvemos.</p>
@@ -711,3 +718,4 @@
     })
     .catch(() => { app.innerHTML = `<p class="empty">No pudimos cargar la tienda. Recarga la página.</p>`; });
 })();
+
