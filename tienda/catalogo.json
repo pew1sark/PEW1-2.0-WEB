@@ -3,7 +3,7 @@
  "shipping": {
   "chile": 4990,
   "freeOver": 50000,
-  "note": "Obras originales: envío por cotizar."
+  "note": "Serie Animal Interior: envío por cotizar."
  },
  "collections": [
   {
@@ -11,6 +11,14 @@
    "title": "Obras originales",
    "description": "Serie Animal Interior 2026. Acrílico sobre tela, piezas únicas firmadas con certificado de autenticidad. Precio a consultar.",
    "modo": "cotizar"
+  },
+  {
+   "handle": "acuarelas",
+   "title": "Acuarelas",
+   "parent": "originals",
+   "checkoutVerified": false,
+   "description": "Paisajes y ríos pintados a mano. Acuarelas originales de 30 × 40 cm sobre papel de 300 g/m²; cada pieza es única.",
+   "modo": "venta"
   },
   {
    "handle": "fine-art-print",
@@ -50,6 +58,117 @@
   }
  ],
  "products": [
+  {
+   "id": "pew1-acuarela-rio-entre-verdes",
+   "handle": "acuarela-rio-entre-verdes",
+   "title": "Río entre verdes",
+   "collection": "acuarelas",
+   "type": "Acuarela original",
+   "tags": [
+    "obra:unica",
+    "tema:paisaje",
+    "tema:rios"
+   ],
+   "description": "Obra original única, pintada a mano.\nAcuarela sobre papel de 300 g/m² · 30 × 40 cm.\nPaisaje fluvial en verdes, con el agua como punto de luz entre las orillas. Si una foto muestra un marco, corresponde a una propuesta de enmarcado.",
+   "options": [],
+   "images": [
+    "/assets/acuarela-rio-entre-verdes.webp"
+   ],
+   "imageAlts": [
+    "Acuarela original «Río entre verdes» presentada en un montaje de enmarcado"
+   ],
+   "imageCaptions": [
+    "Montaje de enmarcado"
+   ],
+   "shipping": "normal",
+   "unique": true,
+   "requiresLiveStock": true,
+   "variants": [
+    {
+     "id": "pew1-acuarela-rio-entre-verdes-30x40",
+     "title": "30 × 40 cm",
+     "options": [],
+     "sku": null,
+     "price": 75000,
+     "compareAt": null,
+     "stock": 0,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "pew1-acuarela-rio-dorado",
+   "handle": "acuarela-rio-dorado",
+   "title": "Río dorado",
+   "collection": "acuarelas",
+   "type": "Acuarela original",
+   "tags": [
+    "obra:unica",
+    "tema:paisaje",
+    "tema:rios"
+   ],
+   "description": "Obra original única, pintada a mano.\nAcuarela sobre papel de 300 g/m² · 30 × 40 cm.\nUn paisaje de río con tonos cálidos y luz sobre el agua.",
+   "options": [],
+   "images": [
+    "/assets/acuarela-rio-dorado.webp"
+   ],
+   "imageAlts": [
+    "Acuarela original «Río dorado»"
+   ],
+   "shipping": "normal",
+   "unique": true,
+   "requiresLiveStock": true,
+   "variants": [
+    {
+     "id": "pew1-acuarela-rio-dorado-30x40",
+     "title": "30 × 40 cm",
+     "options": [],
+     "sku": null,
+     "price": 75000,
+     "compareAt": null,
+     "stock": 0,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "pew1-acuarela-orilla-del-rio",
+   "handle": "acuarela-orilla-del-rio",
+   "title": "Orilla del río",
+   "collection": "acuarelas",
+   "type": "Acuarela original",
+   "tags": [
+    "obra:unica",
+    "tema:paisaje",
+    "tema:rios"
+   ],
+   "description": "Obra original única, pintada a mano.\nAcuarela sobre papel de 300 g/m² · 30 × 40 cm.\nUna vista de la ribera y sus reflejos, pintada en acuarela.",
+   "options": [],
+   "images": [
+    "/assets/acuarela-orilla-del-rio.webp"
+   ],
+   "imageAlts": [
+    "Acuarela original «Orilla del río»"
+   ],
+   "shipping": "normal",
+   "unique": true,
+   "requiresLiveStock": true,
+   "variants": [
+    {
+     "id": "pew1-acuarela-orilla-del-rio-30x40",
+     "title": "30 × 40 cm",
+     "options": [],
+     "sku": null,
+     "price": 75000,
+     "compareAt": null,
+     "stock": 0,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
   {
    "id": "7447328358497",
    "handle": "rugido-original-paint",

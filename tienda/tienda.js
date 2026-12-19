@@ -109,12 +109,16 @@
   function maxQty(vid) {
     const f = findVariant(vid);
     if (!f) return 0;
+    if (f.p.requiresLiveStock) return !soloConsulta(f.p) && stockFase === "listo" && f.v.stock === 1 ? 1 : 0;
     return f.v.stock == null ? 20 : f.v.stock;
   }
   // modo de cada colección: "venta" (carrito + Mercado Pago), "cotizar" (obra única, precio a consultar)
   // o "proximamente" (se muestra, pero aún no se vende).
   const modo = (p) => { const c = CAT.collections.find((x) => x.handle === p.collection); return (c && c.modo) || "venta"; };
-  const vendible = (p) => modo(p) === "venta";
+  const soloConsulta = (p) => p.requiresLiveStock === true && CAT.collections.find(c => c.handle === p.collection)?.checkoutVerified !== true;
+  const vendible = (p) => modo(p) === "venta" && !soloConsulta(p);
+  const piezaUnica = (p) => p.unique === true || p.collection === "originals";
+  const rutaColeccion = (c) => c.parent ? `#/c/${esc(c.parent)}/${esc(c.handle)}` : `#/c/${esc(c.handle)}`;
   const WA = (txt) => `https://wa.me/${esc(CFG.whatsapp || "56935733021")}?text=${encodeURIComponent(txt)}`;
   const inStock = (v) => v.stock == null || v.stock > 0;
   const productAvailable = (p) => p.variants.some(inStock);
@@ -199,7 +203,7 @@
     const cup = cuponActual(), quote = cotizacionActual();
     if (quote) return { ...quote, cupon: cup };
     const pct = CUPONES[cup] || 0;
-    const fin = (l) => l.v.price - Math.round(l.v.price * pct / 100);
+    const fin = (l) => l.p.requiresLiveStock ? l.v.price : l.v.price - Math.round(l.v.price * pct / 100);
     const subtotal = lines.reduce((a, l) => a + l.v.price * l.q, 0);
     const descuento = lines.reduce((a, l) => a + (l.v.price - fin(l)) * l.q, 0);
     const normal = lines.filter((l) => l.p.shipping !== "cotizar");
@@ -220,16 +224,18 @@
         <span class="price muted">${m === "cotizar" ? "Precio a consultar" : "Muy pronto"}</span>
       </a>`;
     }
-    const sold = !productAvailable(p);
+    const consultar = soloConsulta(p);
+    const sold = !consultar && !productAvailable(p);
     const multi = new Set(p.variants.map((v) => v.price)).size > 1;
     // Precio anterior del más barato, para mostrar «Desde $X <s>$Y</s>» también con varias variantes.
     const vMin = p.variants.find((v) => v.price === minPrice(p)) || p.variants[0];
     const cmp = vMin.compareAt;
     return `<a class="card" href="#/p/${esc(p.handle)}">
       <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
-        ${sold ? `<span class="badge sold">${p.collection === "originals" ? "Vendida" : "Agotado"}</span>` : ""}
-        ${!sold && p.collection === "originals" ? `<span class="badge">Pieza única</span>` : ""}</div>
+        ${sold ? `<span class="badge sold">${p.requiresLiveStock ? (stockFase === "listo" ? "No disponible" : "Stock por confirmar") : piezaUnica(p) ? "Vendida" : "Agotado"}</span>` : ""}
+        ${!sold && piezaUnica(p) ? `<span class="badge">Pieza única</span>` : ""}</div>
       <h3>${esc(prettyTitle(p.title))}</h3>
+      ${p.imageCaptions?.[0] ? `<small>${esc(p.imageCaptions[0])}</small>` : ""}
       <span class="price">${multi ? "Desde " : ""}${clp(minPrice(p))}${cmp && cmp > minPrice(p) ? `<s>${clp(cmp)}</s>` : ""}</span>
     </a>`;
   }
@@ -318,22 +324,27 @@
 
   function viewHome(colHandle) {
     const cols = CAT.collections.filter((c) => CAT.products.some((p) => p.collection === c.handle));
-    const shown = colHandle ? cols.filter((c) => c.handle === colHandle) : cols;
+    const actual = cols.find((c) => c.handle === colHandle);
+    const shown = colHandle ? cols.filter((c) => c.handle === colHandle || c.parent === colHandle) : cols;
+    const hijos = actual && cols.filter((c) => c.parent === actual.handle);
+    const subnav = actual?.parent
+      ? `<nav class="tabs" aria-label="Obras originales"><a class="tab" href="#/c/${esc(actual.parent)}">← Obras originales</a><a class="tab" href="${rutaColeccion(actual)}" aria-current="true">${esc(actual.title)}</a></nav>`
+      : hijos?.length ? `<nav class="tabs" aria-label="Tipos de obras originales">${hijos.map((c) => `<a class="tab" href="${rutaColeccion(c)}">${esc(c.title)} ↗</a>`).join("")}</nav>` : "";
     const tabs = `<nav class="tabs" aria-label="Colecciones">
       <a class="tab" href="#/" aria-current="${!colHandle}">Todo</a>
-      ${cols.map((c) => `<a class="tab" href="#/c/${esc(c.handle)}" aria-current="${c.handle === colHandle}">${esc(c.title)}</a>`).join("")}
+      ${cols.filter(c=>!c.parent).map((c) => `<a class="tab" href="${rutaColeccion(c)}" aria-current="${c.handle === colHandle || c.handle === actual?.parent}">${esc(c.title)}</a>`).join("")}
     </nav>`;
     const sections = shown.map((c) => {
       const ps = CAT.products.filter((p) => p.collection === c.handle)
         .sort((a, b) => productAvailable(b) - productAvailable(a));
       return `<section class="col-${esc(c.modo || "venta")}">
         <div class="colhead"><div>${c.modo === "proximamente" ? `<span class="pill">Próximamente</span>` : c.modo === "cotizar" ? `<span class="pill">Precio a consultar</span>` : ""}<h2>${esc(c.title)}</h2><p>${esc(c.description)}</p></div>
-          ${colHandle ? "" : `<a class="tab" href="#/c/${esc(c.handle)}">Ver todo</a>`}</div>
+          ${colHandle === c.handle ? "" : `<a class="tab" href="${rutaColeccion(c)}">Ver todo</a>`}</div>
         <div class="grid">${ps.map(card).join("")}</div></section>`;
     }).join("");
     app.innerHTML = `<div class="hero"><p class="eyebrow">Tienda oficial</p><h1>${colHandle ? esc(shown[0] ? shown[0].title : "Tienda") : "Arte para llevar"}</h1>
-      <p>Obras originales de la serie Animal Interior, fine art prints y coleccionables de Nicolás Sark «PEW1». Pago seguro con Mercado Pago y despacho a todo Chile. La ropa PEW1 llega muy pronto.</p></div>
-      ${tabs}${sections || `<p class="empty">No encontramos esa colección.</p>`}`;
+      <p>Obras originales, acuarelas, fine art prints y coleccionables de Nicolás Sark «PEW1». Pago seguro con Mercado Pago y despacho a todo Chile. La ropa PEW1 llega muy pronto.</p></div>
+      ${tabs}${subnav}${sections || `<p class="empty">No encontramos esa colección.</p>`}`;
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
 
@@ -350,22 +361,24 @@
     let imgIdx = Math.max(0, first.image ? images.indexOf(first.image) : 0);
 
     const current = () => p.variants.find((v) => p.options.every((o, i) => v.options[i] === sel[i])) || null;
-    const m = modo(p);
+    const m = modo(p), consultar = soloConsulta(p);
 
     function render() {
       const v = current();
-      const pendiente = focoPrints && stockFase === "verificando";
-      const sinVerificar = focoPrints && stockFase === "sin-verificar";
-      const ok = v && inStock(v) && !pendiente;
+      const requiereStock = p.requiresLiveStock === true;
+      const pendiente = (focoPrints || requiereStock) && stockFase === "verificando";
+      const sinVerificar = (focoPrints || requiereStock) && stockFase === "sin-verificar";
+      const ok = v && inStock(v) && !pendiente && (!requiereStock || stockFase === "listo");
       const vImg = v && v.image ? images.indexOf(v.image) : -1;
       const mainImg = images[imgIdx] || (v && v.image) || images[0];
-      const stockTxt = pendiente ? "Comprobando disponibilidad…" : sinVerificar ? "Disponibilidad sujeta a confirmación en el carrito"
+      const stockTxt = pendiente ? "Comprobando disponibilidad…" : sinVerificar ? (requiereStock ? "Stock sin confirmar. Recarga la página para intentar de nuevo." : "Disponibilidad sujeta a confirmación en el carrito")
         : !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
-        : v.stock === 0 ? "Agotado" : v.stock <= 3 ? (p.collection === "originals" ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
-      app.innerHTML = `<a class="back" href="#/c/${esc(p.collection)}">← ${esc(col ? col.title : "Tienda")}</a>
+        : v.stock === 0 ? (requiereStock ? "No disponible" : "Agotado") : v.stock <= 3 ? (piezaUnica(p) ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
+      app.innerHTML = `<a class="back" href="${col ? rutaColeccion(col) : "#/"}">← ${esc(col ? col.title : "Tienda")}</a>
       <div class="pdp${focoPrints ? " print-ficha" : ""}">
         <div class="gallery">
           <div class="main"><img src="${esc(mainImg)}" alt="${esc((p.imageAlts && p.imageAlts[images.indexOf(mainImg)]) || p.title)}" ${focoPrints ? 'fetchpriority="high"' : ""}></div>
+          ${p.imageCaptions?.[imgIdx] ? `<p class="note">${esc(p.imageCaptions[imgIdx])}</p>` : ""}
           ${images.length > 1 ? `<div class="thumbs">${images.map((src, i) =>
             `<button type="button" data-img="${i}" aria-current="${i === imgIdx}" aria-label="${esc((p.imageAlts && p.imageAlts[i]) || `Foto ${i + 1}`)}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
         </div>
@@ -382,6 +395,9 @@
           : m === "proximamente" ? `<span class="price">Próximamente</span>
           <span class="stock">Estamos preparando la nueva colección de ropa PEW1.</span>
           <div class="buy"><a class="btn" href="${WA(`Hola PEW1, avísame cuando esté disponible «${prettyTitle(p.title)}».`)}" target="_blank" rel="noopener">Avísame cuando llegue</a></div>`
+          : consultar ? `<span class="price">${clp(minPrice(p))}</span>
+          <span class="stock">Pieza única · Confirma disponibilidad</span>
+          <div class="buy"><a class="btn" href="${WA(`Hola PEW1, me interesa la acuarela original «${prettyTitle(p.title)}». ¿Está disponible? Me gustaría coordinar la compra.`)}" target="_blank" rel="noopener">Consultar compra por WhatsApp</a></div>`
           : `<span class="price">${v ? clp(v.price) : clp(minPrice(p))}${v && v.compareAt ? `<s>${clp(v.compareAt)}</s>` : ""}</span>
           <span class="stock ${v && v.stock != null && v.stock > 0 && v.stock <= 3 ? "low" : ""}">${esc(stockTxt)}</span>
           ${p.options.map((o, i) => `<div class="opt"><fieldset><legend>${esc(o.name)}</legend><div class="chips">
@@ -392,7 +408,7 @@
             }).join("")}</div></fieldset></div>`).join("")}
           ${ok && maxQty(v.id) > 1 ? `<div class="qty" role="group" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="Más">+</button></div>` : ""}
           <div class="buy">
-            <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : "Agotado"}</button>
+            <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>
             <button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>
           </div>
           <p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>.</p>`}
@@ -420,7 +436,7 @@
       if (now) now.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); location.hash = "#/carrito"; };
       void vImg;
     }
-    if (focoPrints) refrescarFicha = () => {
+    if (focoPrints || p.requiresLiveStock) refrescarFicha = () => {
       if (!current() || !inStock(current())) {
         const alternativa = p.variants.find(inStock);
         if (alternativa) {
@@ -449,6 +465,7 @@
     if (previo) saved = { ...saved, ...Object.fromEntries(new FormData(previo)), acepto: previo.elements.acepto.checked };
     if (promo.codigo && promo.revision?.key !== claveItems(itemsPago())) void validarPrivado(promo.codigo, false);
     const t = totals(lines), privado = !!promo.codigo, quote = cotizacionActual();
+    const hayUnicaNoVerificada = lines.some(({p,v}) => p.requiresLiveStock && maxQty(v.id) === 0);
     const esperando = privado && !quote;
     const mensajeCodigo = promo.revision?.pendiente ? "Comprobando el código…" : promo.mensaje;
     app.innerHTML = `<div class="cart">
@@ -490,8 +507,8 @@
           </div>
           <label>Notas para el pedido (opcional)<textarea name="notas" rows="2" placeholder=" ">${esc(saved.notas)}</textarea></label>
           <label class="check"><input type="checkbox" name="acepto" required ${saved.acepto ? "checked" : ""}> Acepto las condiciones de <a href="#/info/despacho">despacho</a> y <a href="#/info/cambios">cambios y devoluciones</a>.</label>
-          <p class="err" data-err></p>
-          <button class="btn" type="submit" ${esperando ? "disabled" : ""}>${esperando ? "Confirma el código para continuar" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
+          <p class="err" data-err>${hayUnicaNoVerificada ? "Una pieza única ya no tiene disponibilidad confirmada. Quítala y vuelve a comprobar su ficha." : ""}</p>
+          <button class="btn" type="submit" ${esperando || hayUnicaNoVerificada ? "disabled" : ""}>${hayUnicaNoVerificada ? "Disponibilidad por confirmar" : esperando ? "Confirma el código para continuar" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
         </form>
       </aside></div>`;
@@ -523,6 +540,7 @@
     const err = $("[data-err]");
     const btn = $("button[type=submit]", form);
     err.textContent = "";
+    if (cart.lines().some(({p,v})=>p.requiresLiveStock && maxQty(v.id)===0)) { err.textContent = "No hay disponibilidad confirmada para esa pieza única."; return; }
     if (promo.codigo && !cotizacionActual()) {
       if (promo.revision?.key !== claveItems(itemsPago())) viewCart();
       const actual = $("[data-err]", app);
@@ -621,7 +639,10 @@
     posicionarAvisos(esPrints || esFichaPrint || kind === "carrito");
     if (esPrints) verPrints();
     else if (kind === "p" && arg) viewProduct(decodeURIComponent(arg), extra);
-    else if (kind === "c" && arg) viewHome(decodeURIComponent(arg));
+    else if (kind === "c" && arg) {
+      const handle = decodeURIComponent(arg), child = extra && decodeURIComponent(extra);
+      viewHome(child && CAT.collections.some(c=>c.parent===handle && c.handle===child) ? child : handle);
+    }
     else if (kind === "carrito") viewCart();
     else if (kind === "info") viewPage(arg);
     else viewHome();
@@ -638,7 +659,8 @@
       if (!j.ok || !j.disponible || typeof j.disponible !== "object") return;
       PAGO_ACTIVO = !!j.pago_activo;
       for (const p of CAT.products) if (vendible(p)) for (const v of p.variants) {
-        if (v.id in j.disponible) v.stock = j.disponible[v.id];
+        if (p.requiresLiveStock) v.stock = j.disponible[v.id] === 1 ? 1 : 0;
+        else if (v.id in j.disponible) v.stock = j.disponible[v.id];
         else v.stock = 0;                     // ya no se vende
       }
       stockFase = "listo";
@@ -647,7 +669,7 @@
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
-  fetch("catalogo.json", { cache: "no-cache" })
+  fetch("catalogo.json?v=20261219acuarela1", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;
