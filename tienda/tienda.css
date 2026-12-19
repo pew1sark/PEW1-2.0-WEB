@@ -230,3 +230,26 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
   .print-media{max-height:min(49vh,430px)}
   .print-media img{object-fit:contain}
 }
+
+/* Navegación de intención clara: abrir ficha como acción principal y compra rápida opcional. */
+.print-head{margin-bottom:14px}
+.print-intro{margin-top:4px}
+.print-promo{margin:6px 0 0;padding:0;border:0;background:none;color:#f3c89d}
+.print-media{display:block}
+.print-copy h2 a{text-decoration:none}
+.print-copy h2 a:hover{text-decoration:underline}
+.print-precio{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-bottom:7px}
+.print-precio small{font-size:.85em;font-weight:500;color:#c9c2b6}
+.print-precio small:empty{display:none}
+.print-acciones{margin-top:auto;display:grid;gap:3px}
+.print-elegir{width:100%;text-decoration:none}
+.print-agregar{width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:#efe4d7;font:600 12px/1.1 var(--body);text-decoration:underline;text-underline-offset:3px}
+.print-agregar:disabled{opacity:.5;cursor:wait}
+.print-agotado-nota{margin:4px 0 0;font-size:12px;color:#d3cfc4}
+.print-plazo{margin-top:4px}
+.navidad-express{margin-top:12px;padding-block:10px}
+.navidad-casita{width:28px;flex-basis:28px}
+.navidad-clock strong{font-variant-numeric:tabular-nums}
+.foot-suscribir{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:44px}
+.foot-social{display:flex;gap:10px;align-items:center}
+@media(max-width:420px){.navidad-express{gap:6px}.navidad-clock strong{font-size:15px}.foot-links{gap:12px}}
