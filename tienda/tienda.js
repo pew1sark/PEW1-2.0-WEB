@@ -225,15 +225,18 @@
       </a>`;
     }
     const consultar = soloConsulta(p);
+    const acuarela = p.collection === "acuarelas";
     const sold = !consultar && !productAvailable(p);
     const multi = new Set(p.variants.map((v) => v.price)).size > 1;
     // Precio anterior del más barato, para mostrar «Desde $X <s>$Y</s>» también con varias variantes.
     const vMin = p.variants.find((v) => v.price === minPrice(p)) || p.variants[0];
     const cmp = vMin.compareAt;
-    return `<a class="card" href="#/p/${esc(p.handle)}">
+    const badge = sold ? `<span class="badge sold">${p.requiresLiveStock ? (stockFase === "listo" ? "No disponible" : "Stock por confirmar") : piezaUnica(p) ? "Vendida" : "Agotado"}</span>`
+      : piezaUnica(p) ? `<span class="badge">Pieza única</span>` : "";
+    return `<a class="card${acuarela ? " acuarela-card" : ""}" href="#/p/${esc(p.handle)}">
       <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
-        ${sold ? `<span class="badge sold">${p.requiresLiveStock ? (stockFase === "listo" ? "No disponible" : "Stock por confirmar") : piezaUnica(p) ? "Vendida" : "Agotado"}</span>` : ""}
-        ${!sold && piezaUnica(p) ? `<span class="badge">Pieza única</span>` : ""}</div>
+        ${acuarela ? "" : badge}</div>
+      ${acuarela ? badge : ""}
       <h3>${esc(prettyTitle(p.title))}</h3>
       ${p.imageCaptions?.[0] ? `<small>${esc(p.imageCaptions[0])}</small>` : ""}
       <span class="price">${multi ? "Desde " : ""}${clp(minPrice(p))}${cmp && cmp > minPrice(p) ? `<s>${clp(cmp)}</s>` : ""}</span>
@@ -375,7 +378,7 @@
         : !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
         : v.stock === 0 ? (requiereStock ? "No disponible" : "Agotado") : v.stock <= 3 ? (piezaUnica(p) ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
       app.innerHTML = `<a class="back" href="${col ? rutaColeccion(col) : "#/"}">← ${esc(col ? col.title : "Tienda")}</a>
-      <div class="pdp${focoPrints ? " print-ficha" : ""}">
+      <div class="pdp${focoPrints ? " print-ficha" : p.collection === "acuarelas" ? " acuarela-ficha" : ""}">
         <div class="gallery">
           <div class="main"><img src="${esc(mainImg)}" alt="${esc((p.imageAlts && p.imageAlts[images.indexOf(mainImg)]) || p.title)}" ${focoPrints ? 'fetchpriority="high"' : ""}></div>
           ${p.imageCaptions?.[imgIdx] ? `<p class="note">${esc(p.imageCaptions[imgIdx])}</p>` : ""}
@@ -669,7 +672,7 @@
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
-  fetch("catalogo.json?v=20261219acuarela1", { cache: "no-cache" })
+  fetch("catalogo.json?v=acuarelas-fit-v2", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;

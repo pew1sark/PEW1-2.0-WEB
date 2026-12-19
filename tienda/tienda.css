@@ -253,3 +253,19 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 .foot-suscribir{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:44px}
 .foot-social{display:flex;gap:10px;align-items:center}
 @media(max-width:420px){.navidad-express{gap:6px}.navidad-clock strong{font-size:15px}.foot-links{gap:12px}}
+
+/* Acuarelas horizontales: toda la obra visible, sin zoom ni insignias encima. */
+.card.acuarela-card .ph,.acuarela-ficha .gallery .main{
+  aspect-ratio:4/3;background:#151512;
+}
+.card.acuarela-card .ph img,.acuarela-ficha .gallery .main img,
+.acuarela-ficha .thumbs img{
+  display:block;object-fit:contain;object-position:center;
+}
+.card.acuarela-card:hover .ph img{transform:none}
+.card.acuarela-card .badge{
+  position:static;align-self:flex-start;color:var(--muted);padding:0;
+  background:transparent;font-size:10px;line-height:1.25;
+}
+.acuarela-ficha .gallery{min-width:0}
+.acuarela-ficha .gallery .note{margin:8px 0 0}
