@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   const CFG = window.TIENDA_CONFIG || {};
+  const INT = window.TIENDA_INTERNACIONAL;
   const ENVIO = CFG.envio || { chile: 4990, gratisDesde: 50000 };
   const app = document.getElementById("app");
   const CART_KEY = "pew1_carrito_v1";
@@ -387,6 +388,7 @@
       const sinVerificar = (focoPrints || requiereStock) && stockFase === "sin-verificar";
       const pagoNoDisponible = requiereStock && stockFase === "listo" && PAGO_ACTIVO !== true;
       const ok = v && inStock(v) && !pendiente && (!requiereStock || maxQty(v.id) === 1);
+      const paypal = ok && !estado && INT?.eligible(v.id);
       const vImg = v && v.image ? images.indexOf(v.image) : -1;
       const mainImg = images[imgIdx] || (v && v.image) || images[0];
       const stockTxt = estado || (pendiente ? "Comprobando disponibilidad…" : sinVerificar ? (requiereStock ? "Stock sin confirmar. Recarga la página para intentar de nuevo." : "Disponibilidad sujeta a confirmación en el carrito")
@@ -430,12 +432,15 @@
             ${animal ? "" : `<button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>`}
             ${animal ? (ok ? '<button class="btn" type="button" data-buynow>Comprar en Chile</button>' : "")
               : `<button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>`}
-            ${(!estado && (animal ? v?.stock === 1 : ok)) ? `<a class="btn ghost" href="${compraIntlLink(p)}" target="_blank" rel="noopener">${tieneEnvioIntlGratis(p) ? "Compra internacional por WhatsApp" : "Cotizar envío internacional"}</a>` : ""}
           </div>
-          ${animal ? `<p class="note"><b>Envío gratis</b> en Chile y al extranjero. Coordinamos la entrega contigo. La compra en línea es solo para direcciones en Chile.</p>`
+          ${animal ? `<p class="note"><b>Envío gratis</b> en Chile y al extranjero. Coordinamos la entrega contigo. ${paypal ? "PayPal disponible para destinos internacionales habilitados." : "Para una compra internacional, coordina con nosotros."}</p>`
             : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>. <b>${textoEnvioIntl(p)}</b></p>`}`}
           ${p.collection === PRINTS ? `<p class="note print-plazo">${navidadActiva() ? "Despacho exprés para compras hasta el lunes 21 · " : ""}<a href="#/info/despacho">Ver plazos</a></p>` : ""}
           ${p.description ? `<div class="desc">${esc(p.collection === PRINTS ? p.description.replace(/^[\t ]*Entrega:[\t ]*10[\t ]+días hábiles\.?[\t ]*$/gmi, "").trim() : p.description)}</div>` : ""}
+          ${m === "venta" && !consultar && !estado && (animal ? v?.stock === 1 : ok) ? `<div class="intl-foot">
+            ${paypal ? '<button class="intl-link" type="button" data-paypal-now>Comprar desde el extranjero con PayPal</button>'
+              : `<a class="intl-link" href="${compraIntlLink(p)}" target="_blank" rel="noopener">${tieneEnvioIntlGratis(p) ? "Coordinar compra internacional" : "Cotizar envío internacional"}</a>`}
+          </div>` : ""}
         </div>
       </div>`;
       $$("[data-img]").forEach((b) => b.onclick = () => { imgIdx = +b.dataset.img; render(); });
@@ -456,6 +461,14 @@
       if (add) add.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); toast(`Agregado al carrito <a href="#/carrito">Ver carrito</a>`); };
       const now = $("[data-buynow]");
       if (now) now.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); location.hash = "#/carrito"; };
+      const paypalBtn = $("[data-paypal-now]");
+      if (paypalBtn) paypalBtn.onclick = () => {
+        cart.add(v.id, qty);
+        track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty });
+        INT.useInternational();
+        if (location.hash === "#/carrito") viewCart();
+        else location.hash = "#/carrito";
+      };
       void vImg;
     }
     if (focoPrints || p.requiresLiveStock) refrescarFicha = () => {
@@ -474,6 +487,11 @@
     track("view_item", { items: [itemDe(p, first, 1)], value: first.price });
   }
 
+  function montarInternacional() {
+    const lines = cart.lines(), t = totals(lines);
+    INT?.mount(app, { lines, totals:t, items:itemsPago(), coupon:cuponActual(),
+      blocked: (promo.codigo && !cotizacionActual()) || lines.some(({p,v,q}) => p.requiresLiveStock && (maxQty(v.id) !== 1 || q !== 1)) });
+  }
   function viewCart() {
     const lines = cart.lines();
     document.title = "Carrito | Tienda SARK · PEW1";
@@ -504,8 +522,6 @@
       </div>
       <aside class="summary">
         <h2>Resumen · Chile</h2>
-        <p class="note"><b>¿Compras desde otro país?</b> ${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "Tus obras originales tienen envío internacional gratis." : "Envío internacional gratis en originales. El envío de los demás productos se coordina aparte."}
-          <a target="_blank" rel="noopener" href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "))}">Coordinar pago y envío internacional por WhatsApp</a></p>
         <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
         ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
           <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
@@ -535,8 +551,14 @@
           <button class="btn" type="submit" ${esperando || hayUnicaNoVerificada ? "disabled" : ""}>${hayUnicaNoVerificada ? "Disponibilidad por confirmar" : esperando ? "Confirma el código para continuar" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
         </form>
+        <div class="intl-foot">
+        <p class="note"><b>¿Compras desde otro país?</b> ${lines.every(({p}) => tieneEnvioIntlGratis(p)) ? "Tus obras originales tienen envío internacional gratis." : "Envío internacional gratis en originales. El envío de los demás productos se coordina aparte."}
+          <a target="_blank" rel="noopener" href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "))}">Coordinar pago y envío internacional por WhatsApp</a></p>
+        <div data-int-mount></div>
+        </div>
       </aside></div>`;
 
+    montarInternacional();
     $$("[data-set]").forEach((b) => b.onclick = () => {
       const it = cart.read().find((i) => i.v === b.dataset.set);
       cart.set(b.dataset.set, (it ? it.q : 0) + +b.dataset.d); viewCart();
@@ -641,7 +663,7 @@
       <h2>Envíos internacionales</h2>
       <p><b>Envío internacional gratis en obras originales</b>, incluidas las acuarelas y la serie Animal Interior. No hay mínimo de compra. Coordinamos la entrega según el destino.</p>
       <p>Para <b>fine art prints, ropa y otros productos</b>, el envío internacional se coordina aparte. Los gastos de importación o aduana que aplique el país de destino no forman parte del envío.</p>
-      <p>Para compras desde fuera de Chile, <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. El pago en línea de la tienda es para compras con entrega en Chile.</p>`],
+      <p>En obras elegibles y destinos habilitados podrás usar PayPal en el carrito cuando esté disponible. Para otro destino o producto, <a href="${WA("Hola PEW1, quiero coordinar una compra internacional. Mi país y ciudad son:")}" target="_blank" rel="noopener">coordina el pago y el despacho por WhatsApp</a>. Mercado Pago es para entregas en Chile.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
       <p>Si tu producto llega dañado, escríbenos dentro de 48 horas con fotos y lo resolvemos.</p>
@@ -699,6 +721,11 @@
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
+  void INT?.init(() => {
+    if (!CAT) return;
+    if (app.querySelector("[data-int-mount]")) montarInternacional();
+    else if (refrescarFicha) refrescarFicha();
+  });
   fetch("catalogo.json?v=animal-direct-v1", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {

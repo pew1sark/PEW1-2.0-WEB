@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Confirma tu pedido con PayPal | SARK · PEW1</title>
+<link rel="icon" href="../assets/pewi-icon-white.png">
+<link rel="stylesheet" href="tienda.css?v=paypal-originales-v2">
+</head>
+<body>
+<header class="top"><a class="brand" href="../" aria-label="Volver a SARK · PEW1"><img src="../assets/pewi-wordmark-white.png" alt="PEW1"></a></header>
+<main><article class="page" data-paypal-result>
+  <div aria-live="polite">
+    <p data-paypal-numero class="eyebrow" hidden></p>
+    <h1>Verificando el estado del pedido</h1>
+    <p data-paypal-text>Si PayPal ya registró un cargo, no vuelvas a pagar por este pedido.</p>
+  </div>
+  <p class="buy">
+    <button type="button" class="btn" data-paypal-retry hidden>Volver a comprobar</button>
+    <a class="btn ghost" href="./#/carrito">Volver al carrito</a>
+    <a class="btn ghost" href="https://wa.me/56935733021" target="_blank" rel="noopener noreferrer">Contactar a PEW1</a>
+  </p>
+  <noscript><p>Activa JavaScript para comprobar el estado del pago.</p></noscript>
+</article></main>
+<script src="config.js?v=paypal-originales-v2"></script>
+<script src="internacional.js?v=paypal-originales-v2"></script>
+<script>window.TIENDA_INTERNACIONAL.renderReturn();</script>
+</body>
+</html>

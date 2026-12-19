@@ -142,6 +142,29 @@
     pintar();
   }
 
+  // Conversión del resumen PayPal, independiente del importe que fijó el servidor.
+  function monedaParaDestino(pais) {
+    const manual = get(LLAVE);
+    if (MONEDAS.has(manual)) return manual;
+    return MONEDAS.has(LOCALES[pais]) ? LOCALES[pais] : "USD";
+  }
+  async function mostrarUSD(montoUSD, codigo) {
+    if (!Number.isFinite(montoUSD) || montoUSD <= 0 || !MONEDAS.has(codigo) || codigo === "USD") return null;
+    const calcular = () => {
+      const refs = tasasFrescas(), usd = refs.USD, local = refs[codigo];
+      if (!usd || (codigo !== "CLP" && (!local || local.fecha !== usd.fecha))) return null;
+      const monto = montoUSD * (codigo === "CLP" ? 1 : local.tasa) / usd.tasa;
+      if (!Number.isFinite(monto) || monto <= 0) return null;
+      try { return new Intl.NumberFormat("es-CL", {style:"currency",currency:codigo,currencyDisplay:"code"}).format(monto); }
+      catch (_) { return null; }
+    };
+    const anterior = calcular();
+    if (anterior) return anterior;
+    await obtener();
+    return calcular();
+  }
+  window.PEW1_MONEDA = Object.freeze({ monedaParaDestino, mostrarUSD, opciones: [...MONEDAS] });
+
   // El catálogo rehace sus tarjetas al cambiar variantes, ruta y stock; no rehacemos el carrito ni disparamos medición.
   new MutationObserver(records => {
     if (records.some(r => r.type === "childList" && !r.target.closest?.("[data-fx-valor]"))) pintar();

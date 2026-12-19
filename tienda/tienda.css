@@ -280,3 +280,16 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 .fx-convertido [data-fx-sufijo]{font-size:inherit}
 .fx-comparado .fx-convertido [data-fx-base]{display:none}
 @media(max-width:460px){.top:has(.fx-control:not([hidden])){gap:9px}.top:has(.fx-control:not([hidden])) .cartbtn{padding-inline:9px}.fx-control select{font-size:16px;padding-inline:6px 2px}.fx-nota{font-size:11px}}
+
+/* La compra local va primero; acceso internacional secundario al final. */
+.intl-foot { margin-top: 1.1rem; padding-top: .75rem; border-top: 1px solid #4c4233; }
+.intl-link { border: 0; padding: .35rem 0; background: transparent; color: #f3d99d; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.intl-link:focus-visible { outline: 2px solid #f3d99d; outline-offset: 3px; }
+/* Checkout internacional separado del resumen en CLP. */
+.paypal-int { border: 1px solid #6c5b3b; border-radius: 10px; padding: .75rem; margin: .8rem 0 1.25rem; }
+.paypal-int summary { cursor: pointer; color: #f3d99d; }
+.paypal-int[open] summary { margin-bottom: .5rem; }
+.paypal-int .form { min-width: 0; }
+.paypal-int .form .two > *, .paypal-int .form input, .paypal-int .form select { min-width: 0; }
+@media (max-width: 420px) { .paypal-int .form .two { grid-template-columns: minmax(0,1fr); } }
+.paypal-int [hidden]{ display: none !important; }
