@@ -26,9 +26,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/landing.css?v=20261217a">
+<link rel="stylesheet" href="/assets/landing.css?v=20261218mov1">
 <link rel="stylesheet" href="/assets/extras.css?v=20261216c">
-<link rel="preload" as="image" href="/assets/loader/house.png">
+<link rel="preload" as="image" href="/assets/loader/house.png" media="(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Nicolás Sark","alternateName":"PEW1","url":"https://sarkpew1.com/","jobTitle":"Artista visual y muralista","nationality":"Chile","sameAs":["https://instagram.com/sarkpew1","https://www.youtube.com/@Sarkpew1"]}
@@ -76,6 +76,7 @@
   <a href="#obras">Obras originales</a>
   <a href="#prints">Fine Art Prints</a>
   <a href="#portafolio">Portafolio</a>
+  <a href="#artista">Conoce al artista</a>
   <a href="#ruta">Ruta por Latinoamérica</a>
   <a href="#ropa">Ropa PEW1</a>
   <a href="#murales">Murales a pedido</a>
@@ -93,6 +94,7 @@
     <div class="hero-cta" data-reveal style="--d:.65s">
       <a class="btn" href="#obras">Ver obras originales</a>
       <a class="btn ghost" href="#portafolio">Portafolio</a>
+      <a class="btn ghost artist-cta" href="#artista">Conoce al artista <span aria-hidden="true">↓</span></a>
     </div>
     <ul class="stats" data-reveal style="--d:.8s">
       <li><b data-count="8" data-prefix="+">+8</b><span>años</span></li>
@@ -188,6 +190,19 @@
   </div>
   <div class="masonry" data-gallery><!-- generado --></div>
   <button class="btn ghost more-btn" type="button" data-more hidden>Ver más fotos</button>
+</section>
+
+<!-- ================= ARTISTA ================= -->
+<section class="section artist" id="artista" aria-labelledby="artista-titulo">
+  <div class="artist-card">
+    <img class="artist-photo" src="/assets/portafolio/sm/proceso-artista.jpg" width="760" height="613" loading="lazy" decoding="async" alt="Proceso de pintura en el taller de PEW1">
+    <div class="artist-text">
+      <p class="eyebrow">// Conoce al artista</p>
+      <h2 id="artista-titulo" data-static-heading>Nicolás Sark <em>«PEW1»</em></h2>
+      <p class="lead">Soy artista visual y muralista de Concepción. Vengo del graffiti y trabajo entre el mural y la pintura en acrílico. En <i>Animal Interior</i> cruzo rostros humanos con fauna; en mis murales, llevo esa mirada a barrios y comunidades de Chile y Latinoamérica.</p>
+      <a class="btn ghost" href="#portafolio">Explorar mi portafolio</a>
+    </div>
+  </div>
 </section>
 
 <!-- ================= RUTA / PAÍSES ================= -->
@@ -313,7 +328,7 @@
 </div>
 
 <script src="/assets/aerosol-bg.js?v=20261216c"></script>
-<script src="/assets/landing.js?v=20261217a"></script>
+<script src="/assets/landing.js?v=20261218mov1"></script>
 <script src="/assets/extras.js?v=20261217b"></script>
 </body>
 </html>
