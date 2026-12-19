@@ -8,14 +8,16 @@
   const clp = (n) => "$" + Math.round(n).toLocaleString("es-CL");
   // Precio con el anterior tachado cuando hay descuento (compareAt en tienda/catalogo.json).
   const precioHTML = (v) => clp(v.price) + (v.compareAt && v.compareAt > v.price ? ` <s class="antes">${clp(v.compareAt)}</s>` : "");
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const MOTION_QUERY = "(max-width: 900px), (pointer: coarse), (prefers-reduced-motion: reduce)";
+  const motion = matchMedia(MOTION_QUERY);
+  const LIGHT = motion.matches;
   const WSP = "56935733021";
   const wa = (t) => `https://wa.me/${WSP}?text=${encodeURIComponent(t)}`;
   const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
   /* ---------- fondo aerosol (mismo ajuste que la landing anterior) ---------- */
-  if (!REDUCED && window.PEW1Aerosol) {
+  if (!LIGHT && window.PEW1Aerosol) {
     try { window.PEW1Aerosol.init($("#aerosol"), { intensity: 1.15, fade: 0.012, density: 1.1, maxDPR: 2 }); }
     catch (e) { $("#aerosol").style.display = "none"; }
   }
@@ -26,8 +28,13 @@
   const readyFns = [];
   const onReady = (fn) => (root.classList.contains("ready") ? fn() : readyFns.push(fn));
   (function () {
+    if (LIGHT) {
+      root.classList.add("ready");
+      loader?.remove();
+      return;
+    }
     let seen = false; try { seen = !!sessionStorage.getItem("pew1-casita"); } catch (e) {}
-    const MIN = REDUCED ? 0 : seen ? 700 : 2300, t0 = performance.now();
+    const MIN = seen ? 700 : 2300, t0 = performance.now();
     if (loader) root.style.overflow = "hidden";
     const waits = [document.fonts ? document.fonts.ready : Promise.resolve()].concat(
       $$(".hero-stage img").map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = r; })));
@@ -46,7 +53,7 @@
   })();
 
   /* ---------- títulos palabra por palabra (aparecen suaves, difuminados) ---------- */
-  $$("[data-split], main h2").forEach((h) => {
+  if (!LIGHT) $$("[data-split], main h2:not([data-static-heading])").forEach((h) => {
     if (!h.hasAttribute("data-split")) h.classList.add("split");
     let i = 0;
     const walk = (node) => {
@@ -72,7 +79,7 @@
   const io = new IntersectionObserver((ents) => ents.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-  const watch = (el = document) => onReady(() => $$("[data-reveal]:not(.in), .tile:not(.in), h2.split:not(.in)", el).forEach((x) => io.observe(x)));
+  const watch = (el = document) => !LIGHT && onReady(() => $$("[data-reveal]:not(.in), .tile:not(.in), h2.split:not(.in)", el).forEach((x) => io.observe(x)));
   watch();
 
   /* ---------- contadores ---------- */
@@ -80,7 +87,7 @@
     if (!e.isIntersecting) return;
     cio.unobserve(e.target);
     const el = e.target, to = +el.dataset.count, pre = el.dataset.prefix || "";
-    if (REDUCED) return;
+    if (LIGHT) return;
     const t0 = performance.now();
     const tick = (t) => {
       const p = clamp((t - t0) / 1400, 0, 1), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
@@ -89,7 +96,7 @@
     };
     requestAnimationFrame(tick);
   }), { threshold: 0.6 });
-  onReady(() => $$("[data-count]").forEach((el) => cio.observe(el)));
+  if (!LIGHT) onReady(() => $$("[data-count]").forEach((el) => cio.observe(el)));
 
   /* ---------- menú móvil ---------- */
   const burger = $("[data-burger]"), menu = $("[data-menu]");
@@ -101,7 +108,7 @@
   $$("a", menu).forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
   /* ---------- cursor ---------- */
-  if (FINE && !REDUCED) {
+  if (FINE && !LIGHT) {
     const cur = $(".cursor");
     let cx = -100, cy = -100, tx = -100, ty = -100;
     addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; cur.classList.add("on"); }, { passive: true });
@@ -157,6 +164,7 @@
 
     // --- escenario del hero ---
     buildStage(obras);
+    layout();
 
     // --- prints: papel con margen blanco, sin marco o enmarcado ---
     const ORIG = {}, NUM = {};
@@ -209,7 +217,7 @@
     // --- murales destacados (tarjetas apiladas) ---
     $("[data-stack]").innerHTML = pf.destacados.map((m, i) => `
       <article class="stack-card" style="--i:${i}">
-        <img src="/assets/portafolio/${esc(m.img)}.jpg" alt="${esc(m.titulo)}${m.lugar ? ", " + esc(m.lugar) : ""}" loading="${i < 2 ? "eager" : "lazy"}">
+        <img src="/assets/portafolio/${esc(m.img)}.jpg" alt="${esc(m.titulo)}${m.lugar ? ", " + esc(m.lugar) : ""}" loading="${!LIGHT && i < 2 ? "eager" : "lazy"}" decoding="async">
         <div class="stack-info">
           <div>
             <div class="where">${m.lugar ? `<span>${esc(m.lugar)}</span>` : ""}${m.anio ? `<span class="y">${esc(m.anio)}</span>` : ""}</div>
@@ -353,7 +361,7 @@
     $$(".city", svg).forEach((g) => { if (["Pamplona", "Chinácota", "Arauca"].includes(g.querySelector("text").textContent)) g.querySelector("text").style.display = "none"; });
     const route = $(".route", svg);
     routeLen = route.getTotalLength();
-    route.style.strokeDasharray = routeLen; route.style.strokeDashoffset = REDUCED ? 0 : routeLen;
+    route.style.strokeDasharray = routeLen; route.style.strokeDashoffset = LIGHT ? 0 : routeLen;
 
     const showTip = (g) => {
       const c = cities[+g.dataset.k], box = svg.getBoundingClientRect(), circ = g.querySelector(".c");
@@ -401,13 +409,13 @@
       im.addEventListener("error", () => { if (im.dataset.altSrc && im.src.indexOf(im.dataset.altSrc) < 0) im.src = im.dataset.altSrc; });
     });
     let cur = 0, timer = 0, paused = false, visible = true;
-    const schedule = () => { clearTimeout(timer); if (!paused && visible && !REDUCED && root.classList.contains("ready")) timer = setTimeout(() => show(cur + 1), T); };
+    const schedule = () => { clearTimeout(timer); if (!paused && visible && !LIGHT && root.classList.contains("ready")) timer = setTimeout(() => show(cur + 1), T); };
     function show(i, first) {
       cur = (i + N) % N;
       figs.forEach((f, k) => { let d = k - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; f.dataset.pos = Math.abs(d) <= 2 ? d : "x"; });
       const it = items[cur];
       const paint = () => { cap.innerHTML = `<span class="n">N.º ${it.r} · Animal Interior</span><h3>${esc(it.t)}</h3><p>${esc(it.f)}</p>`; cap.classList.remove("swap"); };
-      if (first) paint(); else { cap.classList.add("swap"); setTimeout(paint, 380); }
+      if (first || LIGHT) paint(); else { cap.classList.add("swap"); setTimeout(paint, 380); }
       ds.forEach((d) => d.classList.remove("on")); void dots.offsetWidth; ds[cur].classList.add("on");
       schedule();
     }
@@ -422,9 +430,17 @@
       box.addEventListener("mouseenter", () => { paused = true; box.classList.add("paused"); clearTimeout(timer); });
       box.addEventListener("mouseleave", () => { paused = false; box.classList.remove("paused"); show(cur); });
     }
-    let x0 = null;
-    stage.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    stage.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+    let start = null;
+    stage.addEventListener("touchstart", (e) => {
+      start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    }, { passive: true });
+    stage.addEventListener("touchend", (e) => {
+      if (!start || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
+      start = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    stage.addEventListener("touchcancel", () => { start = null; }, { passive: true });
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; visible ? schedule() : clearTimeout(timer); }, { threshold: 0.25 }).observe(box);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else schedule(); });
     show(0, true);
@@ -433,7 +449,7 @@
 
   /* ---------- reflejo del vidrio que sigue al mouse ---------- */
   function setupSheen(els) {
-    if (!FINE || REDUCED) return;
+    if (!FINE || LIGHT) return;
     els.forEach((el) => el.addEventListener("mousemove", (e) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
@@ -491,22 +507,40 @@
     hsIdx.textContent = String(best + 1).padStart(2, "0");
   }
   // táctil: la sala se recorre con el dedo (scroll horizontal nativo), sin secuestrar el scroll de la página
-  const TOUCH = matchMedia("(hover: none), (pointer: coarse)").matches;
+  let nativeCenters = [];
+  function layoutNative() {
+    nativeCenters = $$(".obra:not(.end)", hsTrack).map(el => el.offsetLeft + el.offsetWidth / 2);
+    paintNative();
+  }
+  function paintNative() {
+    const x = hsTrack.scrollLeft, w = hsTrack.clientWidth, max = hsTrack.scrollWidth - w;
+    const center = x + w / 2;
+    let best = 0, d = Infinity;
+    for (let i = 0; i < nativeCenters.length; i++) {
+      const next = Math.abs(nativeCenters[i] - center);
+      if (next < d) { d = next; best = i; }
+    }
+    hsBar.style.transform = `scaleX(${max > 0 ? x / max : 0})`;
+    const count = String(best + 1).padStart(2, "0");
+    if (count !== hsIdx.textContent) hsIdx.textContent = count;
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(() => {
+    if (hs.classList.contains("native")) layoutNative();
+  }).observe(hsTrack);
   let nRaf = 0;
   hsTrack.addEventListener("scroll", () => {
     if (!hs.classList.contains("native") || nRaf) return;
     nRaf = requestAnimationFrame(() => {
       nRaf = 0;
-      const max = hsTrack.scrollWidth - hsTrack.clientWidth;
-      hsBar.style.transform = `scaleX(${max > 0 ? hsTrack.scrollLeft / max : 0})`;
-      lightUp(hsTrack.scrollLeft, hsTrack.clientWidth / 2);
+      paintNative();
     });
   }, { passive: true });
 
   function layout() {
-    if (REDUCED || TOUCH || innerWidth < 900) {
+    if (motion.matches) {
       hs.classList.add("native"); hs.style.height = ""; hsDist = 0;
-      lightUp(hsTrack.scrollLeft, hsTrack.clientWidth / 2); return;
+      if (hsRaf) { cancelAnimationFrame(hsRaf); hsRaf = 0; }
+      layoutNative(); return;
     }
     hs.classList.remove("native");
     hsDist = Math.max(0, hsTrack.scrollWidth - innerWidth);
@@ -519,7 +553,9 @@
   function onScroll() {
     ticking = false;
     const y = scrollY, vh = innerHeight;
-    bar.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - vh), 0, 1)})`;
+    bar.style.transform = `scaleX(${clamp(y / Math.max(1, document.documentElement.scrollHeight - vh), 0, 1)})`;
+    // En móvil, solo la barra de lectura: nada cambia la geometría ni pinta filtros al arrastrar.
+    if (motion.matches) return;
     if (menu.hidden) nav.classList.toggle("hide", y > lastY + 4 && y > 400);
     if (y < lastY - 4) nav.classList.remove("hide");
     lastY = y;
@@ -547,7 +583,7 @@
 
     // ruta: el trazo se dibuja al recorrer la sección
     const route = $(".route");
-    if (route && routeLen && !REDUCED) {
+    if (route && routeLen && !LIGHT) {
       const r = $("[data-map]").getBoundingClientRect();
       const p = clamp((vh - r.top) / (vh * 0.9 + r.height * 0.4), 0, 1);
       route.style.strokeDashoffset = routeLen * (1 - p);

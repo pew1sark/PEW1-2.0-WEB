@@ -431,7 +431,7 @@ s.antes{color:var(--muted);font-weight:400;font-size:.9em;margin-left:4px}
 /* ---------- movimiento reducido ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  [data-reveal],.tile,.w>span,.st{opacity:1!important;transform:none!important;filter:none!important}
+  [data-reveal],.tile,.w>span{opacity:1!important;transform:none!important;filter:none!important}
   .loader{display:none!important}
   #aerosol{display:none}
   html{scroll-behavior:auto}
@@ -462,3 +462,42 @@ html.js .loader.out{opacity:0;visibility:hidden}
 
 /* el marco no recorta la obra: la proporción es la del lienzo */
 .obra .frame,.st{box-sizing:content-box}
+
+/* Bio: mismo lenguaje visual que las fichas de obra. */
+.hero-cta .artist-cta{border-color:#ba692d;color:#ffd4a5}
+.artist-cta span{color:var(--orange)}
+.artist{padding-block:clamp(44px,8vw,90px)}
+.artist-card{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;
+  overflow:hidden;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#141721,#090a10)}
+.artist-photo{width:100%;height:100%;min-height:260px;object-fit:cover}
+.artist-text{min-width:0;padding:clamp(22px,5vw,58px)}
+.artist-text h2{font-size:clamp(2rem,5vw,4rem);line-height:1.02}
+.artist-text .btn{margin-top:22px}
+@media (max-width:640px){
+  .artist-card{grid-template-columns:1fr}
+  .artist-photo{height:auto;min-height:0;aspect-ratio:16/10}
+}
+
+/* En táctil se conserva el scroll de la página, sin filtros ni animación ligada al dedo. */
+@media (max-width:900px),(pointer:coarse),(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;scroll-padding-top:84px}
+  html.js .loader,#aerosol,.bg-vignette{display:none}
+  .bg-base{position:absolute;top:0;bottom:auto;height:100svh}
+  .nav.hide{transform:none}
+  .nav-brand,.nav-pill,.nav-shop,.nav-burger,.btn.ghost,.chip,.menu,.marquee,.pill,.stack-info .where span,.ropa-card,.cotiza-form{
+    -webkit-backdrop-filter:none;backdrop-filter:none
+  }
+  .nav-brand,.nav-burger{background:#11131b}
+  .menu{overflow-y:auto;justify-content:safe center}
+  .menu a,.timeline li,[data-reveal],.tile,.w>span{opacity:1;transform:none;filter:none;transition:none;animation:none}
+  html.ready .hero-title .w>span,.split.in .w>span,.marquee-track,.chip .dot{animation:none}
+  .hscroll:not(.native){height:auto!important}
+  .hscroll-sticky{position:relative;height:auto;padding-bottom:40px}
+  .hscroll.native .hscroll-track{scroll-snap-type:x proximity}
+  .hscroll.native .obra{scroll-snap-stop:normal;--lit:1}
+  .obra .frame img{filter:none;transition:none}
+  .stack-card{position:relative;top:auto;height:clamp(360px,65svh,560px);margin-bottom:16px;will-change:auto;transform:none!important;filter:none!important;box-shadow:none}
+  .stack-card img,.collage [data-speed]{transform:none!important;transition:none}
+  .timeline{max-height:none;overflow:visible}
+  .route{stroke-dashoffset:0!important}
+}
