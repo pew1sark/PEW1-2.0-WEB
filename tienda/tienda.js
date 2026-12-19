@@ -9,9 +9,9 @@
   const CART_KEY = "pew1_carrito_v1";
   let CAT = null;
 
-  // Domingo 20, 23:59:59 en Chile continental; el lunes queda fuera.
+  // Lunes 21, 23:59:59 en Chile continental; el martes queda fuera.
   // Cierra el despacho exprés navideño, no la promoción de primera compra.
-  const NAVIDAD_CIERRE = Date.parse("2026-12-21T00:00:00-03:00");
+  const NAVIDAD_CIERRE = Date.parse("2026-12-22T00:00:00-03:00");
   const navidadActiva = () => Date.now() < NAVIDAD_CIERRE;
   const avisoNavidad = document.getElementById("navidad-express");
   const relojNavidad = document.getElementById("navidad-reloj");
@@ -401,7 +401,7 @@
     const pg = PAGES[key];
     if (!pg) return viewHome();
     const plazos = navidadActiva()
-      ? '<p><b>Especial de Navidad:</b> para compras online hasta el domingo 20 de diciembre a las 23:59 (hora de Chile), entrega inmediata en Concepción y en 1–2 días hábiles en otras regiones.</p>'
+      ? '<p><b>Especial de Navidad:</b> para compras online hasta el lunes 21 de diciembre a las 23:59 (hora de Chile), entrega inmediata en Concepción y en 1–2 días hábiles en otras regiones.</p>'
       : '<p>Los fine art prints, posters y coleccionables se preparan en hasta <b>10 días hábiles</b>.</p>';
     const contenido = key === "despacho"
       ? pg[1].replace("<!--NAVIDAD_DESPACHO-->", plazos + "<p>Te enviamos el número de seguimiento por correo.</p>")
