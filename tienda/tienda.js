@@ -169,7 +169,7 @@
     const { subtotal, descuento, envio, total } = j;
     if (![subtotal, descuento, envio, total].every(v => Number.isSafeInteger(v) && v >= 0) || descuento <= 0 ||
       descuento > subtotal || subtotal - descuento + envio !== total) return null;
-    return { subtotal, descuento, envio, total, cotizar: j.envio_cotizar === true };
+    return { subtotal, descuento, envio, total, cotizar: j.envio_cotizar === true, soloCoordinar: j.solo_coordinar === true };
   }
   function actualizarCarritoVisible() { if ($("[data-checkout]", app)) viewCart(); }
   async function validarPrivado(c, redibujar = true) {
@@ -201,6 +201,7 @@
       const resumen = prepararCotizacion(j);
       if (!resumen) throw new Error("La tienda no confirmó el descuento.");
       promo.cotizacion = { key, resumen };
+      if (resumen.soloCoordinar) metodoCompra = "internacional";
       try { localStorage.removeItem("pew1_cupon"); } catch (_) {}
     } catch (_) {
       if (promo.revision !== revision) return;
@@ -549,20 +550,25 @@
     const lines = cart.lines(), destino = $("[data-destino]", app);
     if (!destino || !INT) return;
     const valido = INT.paisRegistrado(paisCompra);
-    const paypal = valido && INT.admitePayPal(lines, paisCompra);
+    const cot = cotizacionActual(), soloCoordinar = !!cot?.soloCoordinar;
+    const pendienteCupon = !!promo.codigo && !cot;
+    const paypal = valido && !soloCoordinar && INT.admitePayPal(lines, paisCompra);
     const wa = $("[data-int-coordinar]", app), pago = $("[data-int-mount]", app);
-    $("[data-marca-paypal]", app).hidden = !INT.aplica(lines);
+    $("[data-marca-paypal]", app).hidden = soloCoordinar || !INT.aplica(lines);
     $("[data-int-gratis]", app).hidden = !paypal;
-    wa.hidden = !valido || paypal;
+    wa.hidden = !valido || paypal || pendienteCupon;
     pago.hidden = !paypal;
     const texto = $("[data-int-total]", app);
-    if (!valido) texto.textContent = "Selecciona el país para ver las opciones.";
+    if (pendienteCupon) texto.textContent = "Verifica o quita el código para continuar.";
+    else if (soloCoordinar) texto.textContent = `Obras: ${clp(cot.subtotal - cot.descuento)} con descuento. ${valido ? "Confirma la entrega y el pago por WhatsApp." : "Selecciona el país de entrega."}`;
+    else if (!valido) texto.textContent = "Selecciona el país para ver las opciones.";
     else if (!paypal) texto.textContent = "Entrega y pago por coordinar. No se realiza ningún cobro aquí.";
     if (!paypal) {
       pago.replaceChildren();
       if (valido) $("[data-int-wa]", app).href = WA(
         "Hola PEW1, quiero coordinar una compra con envío a " + INT.nombrePais(paisCompra) +
-        ". Mi ciudad es: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; "));
+        ". Mi ciudad es: . Me interesan: " + lines.slice(0,12).map(({p,q}) => `${q} × ${prettyTitle(p.title)}`).join("; ") +
+        (soloCoordinar ? "\nCódigo privado: " + promo.codigo + " · Mercadería con descuento: " + clp(cot.subtotal - cot.descuento) + " (entrega por confirmar)." : ""));
       return;
     }
     INT.mount(app, { lines, totals:totals(lines), items:itemsPago(), coupon:cuponActual(), pais:paisCompra,
@@ -584,7 +590,7 @@
     if (promo.codigo && promo.revision?.key !== claveItems(itemsPago())) void validarPrivado(promo.codigo, false);
     const t = totals(lines), privado = !!promo.codigo, quote = cotizacionActual();
     const hayUnicaNoVerificada = lines.some(({p,v,q}) => p.requiresLiveStock && (maxQty(v.id) !== 1 || q !== 1));
-    const esperando = privado && !quote;
+    const esperando = privado && !quote, soloCoordinar = !!quote?.soloCoordinar;
     const mensajeCodigo = promo.revision?.pendiente ? "Comprobando el código…" : promo.mensaje;
     app.innerHTML = `<div class="cart">
       <section class="checkout-main" aria-labelledby="checkout-titulo"><p class="eyebrow">PEW1 · Tienda</p><h1 id="checkout-titulo">Finalizar compra</h1>
@@ -609,7 +615,7 @@
           <label>Notas para el pedido (opcional)<textarea name="notas" rows="2" placeholder=" ">${esc(saved.notas)}</textarea></label>
           <label class="check"><input type="checkbox" name="acepto" required ${saved.acepto ? "checked" : ""}> Acepto las condiciones de <a href="#/info/despacho">despacho</a> y <a href="#/info/cambios">cambios y devoluciones</a>.</label>
           <p class="err" data-err>${hayUnicaNoVerificada ? "Una pieza única ya no tiene disponibilidad confirmada. Quítala y vuelve a comprobar su ficha." : ""}</p>
-          <button class="btn" type="submit" ${esperando || hayUnicaNoVerificada ? "disabled" : ""}>${hayUnicaNoVerificada ? "Disponibilidad por confirmar" : esperando ? "Confirma el código para continuar" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
+          <button class="btn" type="submit" ${esperando || hayUnicaNoVerificada || soloCoordinar ? "disabled" : ""}>${hayUnicaNoVerificada ? "Disponibilidad por confirmar" : esperando ? "Confirma el código para continuar" : soloCoordinar ? "Código para compra coordinada" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
         </form>
         </div>
@@ -640,12 +646,13 @@
           <label class="checkout-choice"><input type="radio" name="medio_pago" value="local" checked><span><b>Mercado Pago</b><small>Entrega en Chile · CLP</small></span></label>
           <label class="checkout-choice"><input type="radio" name="medio_pago" value="internacional"><span><b>Envío internacional</b><small>PayPal o coordinación, según destino y obra</small></span><img data-marca-paypal hidden src="./paypal-marca.jpg" alt="PayPal" width="57" height="36"></label>
         </fieldset>
-        <div data-resumen-pago="local">        <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
         ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
           <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
           <span>${esperando ? "—" : "−" + clp(t.descuento)}</span></div>` : ""}
         <form class="cupon" data-cupon ${t.cupon ? "hidden" : ""}><input name="c" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento" maxlength="30" autocapitalize="characters" spellcheck="false"><button type="submit">Aplicar</button></form>
         <p class="err" data-cupon-err aria-live="polite">${esc(mensajeCodigo)}</p>
+        <div data-resumen-pago="local">
+        <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
         <div class="row"><span>Envío a Chile</span><span>${esperando ? "—" : lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
         ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
         <div class="row total"><span>Total</span><span>${esperando ? "Por confirmar" : clp(t.total)}</span></div>
@@ -696,6 +703,7 @@
     const err = $("[data-err]");
     const btn = $("button[type=submit]", form);
     err.textContent = "";
+    if (cotizacionActual()?.soloCoordinar) { err.textContent = "Este código se aplica en compras coordinadas. Selecciona el envío internacional."; return; }
     if (cart.lines().some(({p,v,q})=>p.requiresLiveStock && (maxQty(v.id)!==1 || q!==1))) { err.textContent = "No hay disponibilidad confirmada para esa pieza única."; return; }
     if (promo.codigo && !cotizacionActual()) {
       if (promo.revision?.key !== claveItems(itemsPago())) viewCart();

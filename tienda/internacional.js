@@ -9,9 +9,9 @@
   // ISO 3166-1. Seleccionar un destino no confirma cobertura, tarifa ni forma de pago.
   const destinos = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
   const nombrePais = code => names?.of(code) || code;
-  const paisRegistrado = code => destinos.includes(code) || !!settings?.paises.includes(code);
+  const paisRegistrado = code => destinos.includes(code) || !!settings?.paises.includes(code) || !!settings?.paises_acuarelas.includes(code);
   function opcionesPaises() {
-    return Array.from(new Set([...destinos, ...(settings?.paises || [])]))
+    return Array.from(new Set([...destinos, ...(settings?.paises || []), ...(settings?.paises_acuarelas || [])]))
       .map(code => [code, nombrePais(code)]).sort((a,b) => a[1].localeCompare(b[1], "es"))
       .map(([code,nombre]) => `<option value="${code}">${esc(nombre)}</option>`).join("");
   }
@@ -24,7 +24,10 @@
   const isSandbox = () => settings?.modo === "sandbox";
   const eligible = id => !!settings && ids.has(String(id));
   const aplica = lines => lines.length > 0 && lines.every(({v,q}) => q === 1 && eligible(v.id));
-  const admitePayPal = (lines, pais) => aplica(lines) && settings.paises.includes(pais);
+  const acuarelas = new Set(["acuarela-entre-verdes-30x40","acuarela-rio-dorado-30x40","acuarela-orilla-rio-30x40"]);
+  const admitePayPal = (lines, pais) => aplica(lines) && (
+    settings.paises.includes(pais) || (settings.paises_acuarelas.includes(pais) && lines.every(({v}) => acuarelas.has(String(v.id)))));
+
   const formatUSD = n => "USD " + usd.format(n);
   function timeout(ms) {
     if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
@@ -50,17 +53,51 @@
       const j = await api("internacional_config", {}, timeout(3000));
       if (!j.activo || !j.gratis_en_originales || !Number.isFinite(j.clp_por_usd) || j.clp_por_usd <= 0) return;
       if ((j.modo !== "live" && j.modo !== "sandbox") || (j.modo === "sandbox" && CFG.internacionalSandbox !== true)) return;
-      const allowed = [...new Set((Array.isArray(j.paises) ? j.paises : []).filter(p => /^[A-Z]{2}$/.test(p) && p !== "CL"))];
-      if (!allowed.length) return;
-      settings = { ...j, paises: allowed };
+      const listar = value => [...new Set((Array.isArray(value) ? value : []).filter(p => /^[A-Z]{2}$/.test(p) && p !== "CL"))];
+      const allowed = listar(j.paises), watercolors = listar(j.paises_acuarelas);
+      if (!allowed.length && !watercolors.length) return;
+      settings = { ...j, paises: allowed, paises_acuarelas: watercolors };
       listener();
     } catch (_) { /* La caída de PayPal no altera Mercado Pago ni WhatsApp. */ }
+  }
+
+  // Valores del catálogo de estados/provincias de PayPal REST (no confundir con ISO 3166-2).
+  // https://developer.paypal.com/reference/state-codes
+  const provinciasCA = {
+    AB:["Alberta"], BC:["British Columbia","Colombie-Britannique"], MB:["Manitoba"],
+    NB:["New Brunswick","Nouveau-Brunswick"], NL:["Newfoundland and Labrador","Terre-Neuve-et-Labrador"],
+    NT:["Northwest Territories","Territoires du Nord-Ouest"], NS:["Nova Scotia","Nouvelle-Écosse"], NU:["Nunavut"],
+    ON:["Ontario"], PE:["Prince Edward Island","Île-du-Prince-Édouard"], QC:["Quebec","Québec"],
+    SK:["Saskatchewan"], YT:["Yukon"]
+  };
+  const estadosMX = {
+    AGS:"Aguascalientes", BC:"Baja California", BCS:"Baja California Sur", CAMP:"Campeche",
+    CHIS:"Chiapas", CHIH:"Chihuahua", CDMX:"Ciudad de México", COAH:"Coahuila", COL:"Colima",
+    DGO:"Durango", MEX:"Estado de México", GTO:"Guanajuato", GRO:"Guerrero", HGO:"Hidalgo",
+    JAL:"Jalisco", MICH:"Michoacán", MOR:"Morelos", NAY:"Nayarit", NL:"Nuevo León", OAX:"Oaxaca",
+    PUE:"Puebla", QRO:"Querétaro", "Q ROO":"Quintana Roo", SLP:"San Luis Potosí", SIN:"Sinaloa",
+    SON:"Sonora", TAB:"Tabasco", TAMPS:"Tamaulipas", TLAX:"Tlaxcala", VER:"Veracruz", YUC:"Yucatán", ZAC:"Zacatecas"
+  };
+  function opcionesRegion(pais) {
+    const frances = /^fr(?:-|$)/i.test(navigator.language || "");
+    const entradas = pais === "CA"
+      ? Object.entries(provinciasCA).map(([code,[en,fr]]) => [code, frances ? fr || en : en])
+      : Object.entries(estadosMX);
+    return entradas.sort(([,a],[,b]) => a.localeCompare(b, pais === "MX" ? "es-MX" : frances ? "fr-CA" : "en-CA"))
+      .map(([code,nombre]) => `<option value="${esc(code)}">${esc(nombre)}</option>`).join("");
+  }
+  const salidaChile = "El despacho se prepara una vez completados los trámites de salida de Chile que correspondan.";
+  function postalCanonico(pais, raw) {
+    if (pais === "MX") return /^\d{5}$/.test(raw.trim()) ? raw.trim() : null;
+    const limpio = raw.toUpperCase().replace(/\s+/g, "");
+    return /^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(limpio) ? limpio.slice(0,3) + " " + limpio.slice(3) : null;
   }
 
   function mount(root, {lines, totals, items, coupon, blocked, pais, quitarCodigo, bloquearCambio}) {
     const anchor = root.querySelector("[data-int-mount]");
     if (!anchor || !admitePayPal(lines, pais)) return;
     const FX = window.PEW1_MONEDA;
+    const direccionValidada = pais === "CA" || pais === "MX";
     const divisas = (FX?.opciones || ["USD"]).map(m => `<option value="${m}">${m}</option>`).join("");
     anchor.innerHTML = `<section class="paypal-int">
       ${isSandbox() ? '<p class="note">Prueba de PayPal: no ingreses datos de clientes ni medios de pago reales.</p>' : ""}
@@ -71,12 +108,14 @@
         <div class="two"><label>Correo<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder=" "></label>
           <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel" maxlength="50" placeholder=" "></label></div>
         <h2 class="checkout-step">Entrega internacional</h2>
-        <p class="note">Envío gratis para estas obras. Pueden aplicar gastos de importación.</p>
+        <p class="note">Envío gratis para estas obras. Pueden aplicar gastos de importación. ${salidaChile}</p>
         <label>Nombre y apellido<input name="nombre" required autocomplete="name" maxlength="120" placeholder=" "></label>
         <label>Dirección<input name="direccion" required autocomplete="street-address" maxlength="240" placeholder=" "></label>
         <div class="two"><label>Ciudad<input name="comuna" required autocomplete="address-level2" maxlength="100" placeholder=" "></label>
-          <label>Región o estado<input name="region" autocomplete="address-level1" maxlength="100"></label></div>
-        <label>Código postal (si aplica)<input name="codigo_postal" autocomplete="postal-code" maxlength="24"></label>
+          ${direccionValidada ? `<label>${pais === "CA" ? "Provincia o territorio" : "Estado"}<select name="region" autocomplete="address-level1" required><option value="">Selecciona…</option>${opcionesRegion(pais)}</select></label>`
+            : '<label>Región o estado<input name="region" autocomplete="address-level1" maxlength="100"></label>'}</div>
+        ${direccionValidada ? `<label>Código postal<input name="codigo_postal" autocomplete="postal-code" ${pais === "CA" ? 'placeholder="K1A 0B1" autocapitalize="characters" spellcheck="false" maxlength="12"' : 'placeholder="02860" inputmode="numeric" maxlength="7"'} required></label>`
+          : '<label>Código postal (si aplica)<input name="codigo_postal" autocomplete="postal-code" maxlength="24"></label>'}
         <label>Moneda de referencia para el resumen<select data-int-divisa>${divisas}</select></label>
         <label class="check"><input type="checkbox" name="acepto" required> Acepto las condiciones de <a href="./#/info/despacho" target="_blank" rel="noopener">despacho</a> y <a href="./#/info/cambios" target="_blank" rel="noopener">cambios y devoluciones</a>.</label>
         <p class="note">Al preparar el pago, reservamos temporalmente la obra. No se realiza ningún cobro hasta que lo autorices en PayPal.</p>
@@ -109,12 +148,25 @@
     divisa.addEventListener("change", () => display(previa, estimado, false));
     display(previa, estimado, false);
 
+    const postal = form.elements.codigo_postal;
+    function verificarPostal(normalizar = false) {
+      if (!direccionValidada) return;
+      const canonico = postalCanonico(pais, postal.value);
+      if (canonico && normalizar) postal.value = canonico;
+      postal.setCustomValidity(postal.value && !canonico
+        ? (pais === "CA" ? "Ingresa un código postal como K1A 0B1." : "Ingresa un código postal de cinco dígitos.") : "");
+    }
+    if (direccionValidada) {
+      postal.addEventListener("input", () => verificarPostal());
+      postal.addEventListener("blur", () => verificarPostal(true));
+    }
     let pending = false, lastData, solicitud;
     form.addEventListener("submit", async e => {
       e.preventDefault();
+      verificarPostal(true);
       if (pending || !form.reportValidity()) return;
       const comprador = { ...Object.fromEntries(new FormData(form)), pais }; delete comprador.acepto;
-      if (!settings.paises.includes(comprador.pais)) return;
+      if (!admitePayPal(lines, comprador.pais)) return;
       if (cartSnapshot !== saved("localStorage", CART_KEY)) { err.textContent = "El carrito cambió. Revisa tus productos antes de pagar."; return; }
       const next = JSON.stringify({comprador,items,cupon:coupon || null});
       if (next !== lastData) { solicitud = crypto.randomUUID(); lastData = next; }
@@ -129,7 +181,7 @@
         const href = approvalUrl(j.init_point);
         form.hidden = true;
         revision.hidden = false;
-        revision.innerHTML = '<h3 tabindex="-1">Resumen final</h3><p aria-live="polite"></p><p class="note">El envío de estas obras es gratis. El cobro se autoriza en PayPal; no se ha realizado ningún cargo.</p><a class="btn" rel="noreferrer">Continuar a PayPal</a> <button class="intl-link" type="button">Editar los datos</button>';
+        revision.innerHTML = `<h3 tabindex="-1">Resumen final</h3><p aria-live="polite"></p><p class="note">El envío de estas obras es gratis. ${salidaChile} El cobro se autoriza en PayPal; no se ha realizado ningún cargo.</p><a class="btn" rel="noreferrer">Continuar a PayPal</a> <button class="intl-link" type="button">Editar los datos</button>`;
         display(previa, j.total_usd, true, revision.querySelector("[aria-live]"));
         const pagar = revision.querySelector("a");
         pagar.href = href;
