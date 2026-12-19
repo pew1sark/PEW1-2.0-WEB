@@ -3,14 +3,15 @@
  "shipping": {
   "chile": 4990,
   "freeOver": 50000,
-  "note": "Serie Animal Interior: envío por cotizar."
+  "note": "Serie Animal Interior: envío gratuito; entrega por coordinar."
  },
  "collections": [
   {
    "handle": "originals",
    "title": "Obras originales",
    "description": "Serie Animal Interior 2026. Acrílico sobre tela, piezas únicas firmadas con certificado de autenticidad. Cada obra: $1.200.000 CLP. Envío gratis en Chile y al extranjero, por coordinar.",
-   "modo": "cotizar"
+   "checkoutVerified": true,
+   "modo": "venta"
   },
   {
    "handle": "acuarelas",
@@ -191,7 +192,8 @@
     "img/rugido-original-paint-663ab0.jpg",
     "img/rugido-original-paint-ea032a.jpg"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "42729430351969",
@@ -200,7 +202,7 @@
      "sku": null,
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }
@@ -227,7 +229,8 @@
     "img/sombras-y-vuelo-original-paint-copia-121157.jpg",
     "img/sombras-y-vuelo-original-paint-copia-c0fa89.jpg"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "45817346719841",
@@ -236,7 +239,7 @@
      "sku": null,
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }
@@ -263,7 +266,8 @@
     "img/sombras-y-vuelo-original-paint-3f7567.jpg",
     "img/sombras-y-vuelo-original-paint-3f3624.jpg"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "42729430483041",
@@ -272,7 +276,7 @@
      "sku": null,
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }
@@ -298,7 +302,8 @@
     "img/sagrado-prohibido-original-paint-a1f0d7.jpg",
     "img/sagrado-prohibido-original-paint-3e9701.jpg"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "42729383788641",
@@ -307,7 +312,7 @@
      "sku": "ORIGINAL01",
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }
@@ -335,7 +340,8 @@
     "img/persistencia-original-paint-copia-42a8cf.jpg",
     "img/persistencia-original-paint-copia-49534a.jpg"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "46191644049505",
@@ -344,7 +350,7 @@
      "sku": null,
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }
@@ -379,7 +385,8 @@
     "Detalle de Selva: el rostro bajo la visera de la gorra",
     "Detalle de Selva: pelaje del felino con manchas, salpicaduras y chorreos de pintura"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "49462214164577",
@@ -388,7 +395,7 @@
      "sku": null,
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }
@@ -412,7 +419,8 @@
    "images": [
     "img/calma-bfbb8d.jpg"
    ],
-   "shipping": "cotizar",
+   "shipping": "normal",
+   "requiresLiveStock": true,
    "variants": [
     {
      "id": "49462214262881",
@@ -421,7 +429,7 @@
      "sku": null,
      "price": 1200000,
      "compareAt": null,
-     "stock": 1,
+     "stock": 0,
      "image": null,
      "grams": 0
     }

@@ -109,7 +109,7 @@
   function maxQty(vid) {
     const f = findVariant(vid);
     if (!f) return 0;
-    if (f.p.requiresLiveStock) return !soloConsulta(f.p) && stockFase === "listo" && PAGO_ACTIVO === true && f.v.stock === 1 ? 1 : 0;
+    if (f.p.requiresLiveStock) return !soloConsulta(f.p) && !estadoOriginal(f.p) && stockFase === "listo" && PAGO_ACTIVO === true && f.v.stock === 1 ? 1 : 0;
     return f.v.stock == null ? 20 : f.v.stock;
   }
   // modo de cada colección: "venta" (carrito + Mercado Pago), "cotizar" (obra única, precio a consultar)
@@ -117,6 +117,8 @@
   const modo = (p) => { const c = CAT.collections.find((x) => x.handle === p.collection); return (c && c.modo) || "venta"; };
   const soloConsulta = (p) => p.requiresLiveStock === true && CAT.collections.find(c => c.handle === p.collection)?.checkoutVerified !== true;
   const vendible = (p) => modo(p) === "venta" && !soloConsulta(p);
+  const animalOriginal = (p) => p.collection === "originals";
+  const estadoOriginal = (p) => p.tags?.includes("estado:vendida") ? "Vendida" : p.tags?.includes("estado:reservada") ? "Reservada" : "";
   const piezaUnica = (p) => p.unique === true || p.collection === "originals";
   const rutaColeccion = (c) => c.parent ? `#/c/${esc(c.parent)}/${esc(c.handle)}` : `#/c/${esc(c.handle)}`;
   const WA = (txt) => `https://wa.me/${esc(CFG.whatsapp || "56935733021")}?text=${encodeURIComponent(txt)}`;
@@ -227,12 +229,13 @@
     }
     const consultar = soloConsulta(p);
     const acuarela = p.collection === "acuarelas";
-    const sold = !consultar && !productAvailable(p);
+    const estado = animalOriginal(p) ? estadoOriginal(p) : "";
+    const sold = !!estado || (!consultar && !productAvailable(p));
     const multi = new Set(p.variants.map((v) => v.price)).size > 1;
     // Precio anterior del más barato, para mostrar «Desde $X <s>$Y</s>» también con varias variantes.
     const vMin = p.variants.find((v) => v.price === minPrice(p)) || p.variants[0];
     const cmp = vMin.compareAt;
-    const badge = sold ? `<span class="badge sold">${p.requiresLiveStock ? (stockFase === "listo" ? "No disponible" : "Stock por confirmar") : piezaUnica(p) ? "Vendida" : "Agotado"}</span>`
+    const badge = sold ? `<span class="badge sold">${estado || (p.requiresLiveStock ? (stockFase === "listo" ? "No disponible ahora" : "Stock por confirmar") : piezaUnica(p) ? "Vendida" : "Agotado")}</span>`
       : piezaUnica(p) ? `<span class="badge">Pieza única</span>` : "";
     return `<a class="card${acuarela ? " acuarela-card" : ""}" href="#/p/${esc(p.handle)}">
       <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
@@ -370,16 +373,17 @@
     function render() {
       const v = current();
       const requiereStock = p.requiresLiveStock === true;
+      const animal = animalOriginal(p), estado = animal ? estadoOriginal(p) : "";
       const pendiente = (focoPrints || requiereStock) && stockFase === "verificando";
       const sinVerificar = (focoPrints || requiereStock) && stockFase === "sin-verificar";
       const pagoNoDisponible = requiereStock && stockFase === "listo" && PAGO_ACTIVO !== true;
       const ok = v && inStock(v) && !pendiente && (!requiereStock || maxQty(v.id) === 1);
       const vImg = v && v.image ? images.indexOf(v.image) : -1;
       const mainImg = images[imgIdx] || (v && v.image) || images[0];
-      const stockTxt = pendiente ? "Comprobando disponibilidad…" : sinVerificar ? (requiereStock ? "Stock sin confirmar. Recarga la página para intentar de nuevo." : "Disponibilidad sujeta a confirmación en el carrito")
+      const stockTxt = estado || (pendiente ? "Comprobando disponibilidad…" : sinVerificar ? (requiereStock ? "Stock sin confirmar. Recarga la página para intentar de nuevo." : "Disponibilidad sujeta a confirmación en el carrito")
         : pagoNoDisponible ? "Pago en línea temporalmente no disponible"
         : !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
-        : v.stock === 0 ? (requiereStock ? "No disponible" : "Agotado") : v.stock <= 3 ? (piezaUnica(p) ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
+        : v.stock === 0 ? (animal ? "No disponible ahora. Puede estar reservada o vendida." : requiereStock ? "No disponible" : "Agotado") : v.stock <= 3 ? (piezaUnica(p) ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible");
       app.innerHTML = `<a class="back" href="${col ? rutaColeccion(col) : "#/"}">← ${esc(col ? col.title : "Tienda")}</a>
       <div class="pdp${focoPrints ? " print-ficha" : p.collection === "acuarelas" ? " acuarela-ficha" : ""}">
         <div class="gallery">
@@ -414,10 +418,13 @@
             }).join("")}</div></fieldset></div>`).join("")}
           ${ok && maxQty(v.id) > 1 ? `<div class="qty" role="group" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="Más">+</button></div>` : ""}
           <div class="buy">
-            <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>
-            <button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>
+            ${animal ? "" : `<button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : requiereStock ? "No disponible" : "Agotado"}</button>`}
+            ${animal ? (ok ? '<button class="btn" type="button" data-buynow>Comprar en Chile</button>' : "")
+              : `<button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>`}
+            ${animal && !estado && v?.stock === 1 ? `<a class="btn ghost" href="${WA(`Hola PEW1, quiero consultar por la compra internacional de «${prettyTitle(p.title)}». ¿Podemos coordinar la disponibilidad, la compra y la entrega? Mi país y ciudad son:`)}" target="_blank" rel="noopener">Compra internacional por WhatsApp</a>` : ""}
           </div>
-          <p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>.</p>`}
+          ${animal ? `<p class="note"><b>Envío gratis</b> en Chile y al extranjero. Coordinamos la entrega contigo. La compra en línea es solo para direcciones en Chile.</p>`
+            : `<p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>.</p>`}`}
           ${p.collection === PRINTS ? `<p class="note print-plazo">${navidadActiva() ? "Despacho exprés para compras hasta el lunes 21 · " : ""}<a href="#/info/despacho">Ver plazos</a></p>` : ""}
           ${p.description ? `<div class="desc">${esc(p.collection === PRINTS ? p.description.replace(/^[\t ]*Entrega:[\t ]*10[\t ]+días hábiles\.?[\t ]*$/gmi, "").trim() : p.description)}</div>` : ""}
         </div>
@@ -532,7 +539,7 @@
       if (!codigoSeguro(c)) { $("[data-cupon-err]").textContent = "Revisa el código que ingresaste."; return; }
       if (!CUPONES[c]) { void validarPrivado(c); return; }
       if (!aceptaBienvenida(lines)) {
-        $("[data-cupon-err]").textContent = "El descuento de bienvenida no aplica a las acuarelas originales.";
+        $("[data-cupon-err]").textContent = "El descuento de bienvenida no aplica a las obras originales ni a las acuarelas originales.";
         return;
       }
       quitarCupon();
@@ -620,7 +627,7 @@
   const PAGES = {
     despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras desde ${clp(ENVIO.gratisDesde)}</b>.</p>
       <!--NAVIDAD_DESPACHO-->
-      <p>Para las <b>obras originales de Animal Interior</b>, el despacho es gratis en Chile y al extranjero; coordínalo con el artista. También se puede coordinar el retiro en el taller. El envío de estas obras no se calcula en el carrito.</p>
+      <p>Para las <b>obras originales de Animal Interior</b>, el despacho es gratis en Chile y al extranjero; coordínalo con el artista. También se puede coordinar el retiro en el taller. La compra en línea de estas obras es solo para direcciones en Chile. Para otros países, haz la compra por WhatsApp.</p>
       <p>Para envíos fuera de Chile, escríbenos por WhatsApp antes de comprar.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
@@ -679,7 +686,7 @@
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
-  fetch("catalogo.json?v=animal1200-v2", { cache: "no-cache" })
+  fetch("catalogo.json?v=animal-direct-v1", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;
