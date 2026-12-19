@@ -176,8 +176,8 @@
   const ficha = (d) => { const m = /(Acr[ií]lico[^\n·]*·\s*[\d,.]+\s*[×x]\s*[\d,.]+\s*cm)/i.exec(d || ""); return m ? m[1] : "Acrílico sobre tela · 2026"; };
   const numOf = (p) => { const t = (p.tags || []).find((x) => x.startsWith("n:")); return t ? +t.slice(2) : 99; };
 
-  fetch("/tienda/catalogo.json", { cache: "no-cache" }).then((r) => r.json()).then((cat) => {
-    // --- obras originales (precio a consultar) ---
+  fetch("/tienda/catalogo.json?v=animal1200-v2", { cache: "no-cache" }).then((r) => r.json()).then((cat) => {
+    // --- obras originales (precio fijo y envío coordinado) ---
     const obras = cat.products.filter((p) => p.collection === "originals").sort((a, b) => numOf(a) - numOf(b));
     const track = $("[data-hs-track]");
     const cm = (txt) => { const m = /([\d,.]+)\s*[×x]\s*([\d,.]+)\s*cm/i.exec(txt); return m ? parseFloat(m[1]) : 130; };
@@ -194,8 +194,9 @@
           <h3>${esc(t)}</h3>
           <p>Nicolás Sark «PEW1», 2026</p>
           <p>${esc(tec)}</p>
+          <p>Envío gratis · Chile e internacional · Por coordinar</p>
           <div class="acts">
-            <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Consultar valor</a>
+            <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). Quiero confirmar disponibilidad y coordinar la compra y el envío.`)}" target="_blank" rel="noopener">Coordinar compra</a>
             <a href="/tienda/#/p/${esc(p.handle)}">Ver ficha</a>
           </div>
         </div>
