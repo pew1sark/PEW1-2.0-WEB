@@ -26,8 +26,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/landing.css?v=20261218mov1">
-<link rel="stylesheet" href="/assets/extras.css?v=20261216c">
+<link rel="stylesheet" href="/assets/landing-menu.css?v=20261219menu1">
+<link rel="stylesheet" href="/assets/extras-compras.css?v=20261219compras1">
 <link rel="preload" as="image" href="/assets/loader/house.png" media="(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -70,18 +70,41 @@
     <a href="#murales" data-spy>Murales a pedido</a>
   </nav>
   <a class="nav-shop" href="/tienda/">Tienda <span aria-hidden="true">↗</span></a>
-  <button class="nav-burger" type="button" aria-label="Abrir menú" aria-expanded="false" data-burger><span></span><span></span></button>
+  <button class="nav-burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-pew1" aria-haspopup="dialog" data-burger><span></span><span></span></button>
 </header>
-<div class="menu" data-menu hidden>
-  <a href="#obras">Obras originales</a>
-  <a href="#prints">Fine Art Prints</a>
-  <a href="#portafolio">Portafolio</a>
-  <a href="#artista">Conoce al artista</a>
-  <a href="#ruta">Ruta por Latinoamérica</a>
-  <a href="#ropa">Ropa PEW1</a>
-  <a href="#murales">Murales a pedido</a>
-  <a class="menu-shop" href="/tienda/">Ir a la tienda ↗</a>
-</div>
+<dialog class="menu" id="menu-pew1" data-menu aria-label="Menú PEW1">
+  <div class="menu-shell">
+    <div class="menu-head">
+      <div class="menu-brand">
+        <img src="/assets/pewi-icon-white.png" alt="" width="30" height="30">
+        <img src="/assets/pewi-wordmark-white.png" alt="PEW1" width="54" height="16">
+      </div>
+      <button class="menu-close" type="button" aria-label="Cerrar menú" data-menu-close autofocus>
+        <span aria-hidden="true">Cerrar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <nav class="menu-nav" aria-label="Secciones del sitio">
+      <div class="menu-lead">
+        <p class="menu-label">01 · Colección PEW1</p>
+        <h2>Arte para <br>vivirlo.</h2>
+      </div>
+      <div class="menu-feature">
+        <a class="menu-shop" href="/tienda/"><span>Ir a la tienda</span><svg class="menu-arrow menu-arrow-up" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4m-8 0h8v8"/></svg></a>
+        <a class="menu-prints" href="#prints"><span>Fine Art Prints</span><svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a>
+      </div>
+      <p class="menu-label menu-explore">02 · Explora PEW1</p>
+      <ul class="menu-list">
+        <li><a href="#obras">Obras originales <svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a></li>
+        <li><a href="#portafolio">Portafolio <svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a></li>
+        <li><a href="#artista">Conoce al artista <svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a></li>
+        <li><a href="#ruta">Ruta por Latinoamérica <svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a></li>
+        <li><a href="#ropa">Ropa PEW1 <svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a></li>
+        <li><a href="#murales">Murales a pedido <svg class="menu-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12m-8 0h8V8"/></svg></a></li>
+      </ul>
+    </nav>
+  </div>
+</dialog>
 
 <main>
 
@@ -312,8 +335,8 @@
       <h4>Contacto</h4>
       <a href="https://wa.me/56935733021" target="_blank" rel="noopener">WhatsApp +56 9 3573 3021</a>
       <a href="mailto:contactosark@icloud.com">contactosark@icloud.com</a>
-      <a href="https://instagram.com/sarkpew1" target="_blank" rel="noopener">Instagram @sarkpew1</a>
-      <a href="https://www.youtube.com/@Sarkpew1" target="_blank" rel="noopener">YouTube @Sarkpew1</a>
+      <a class="pew-social pew-instagram" href="https://instagram.com/sarkpew1" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.25" fill="currentColor"/></svg><span>Instagram @sarkpew1</span></a>
+      <a class="pew-social pew-youtube" href="https://www.youtube.com/@Sarkpew1" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.75v6.5L16 12z" fill="#171013"/></svg><span>YouTube @Sarkpew1</span></a>
     </div>
   </div>
   <p class="legal">© 2026 PEW1 — Nicolás Sark. Hecho en Chile. Compra segura con Mercado Pago.</p>
@@ -328,7 +351,7 @@
 </div>
 
 <script src="/assets/aerosol-bg.js?v=20261216c"></script>
-<script src="/assets/landing.js?v=20261218mov1"></script>
-<script src="/assets/extras.js?v=20261217b"></script>
+<script src="/assets/landing-menu.js?v=20261219menu1"></script>
+<script src="/assets/extras-compras.js?v=20261219compras1"></script>
 </body>
 </html>
