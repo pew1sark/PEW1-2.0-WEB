@@ -694,6 +694,114 @@
    ]
   },
   {
+   "id": "print-jaguar",
+   "handle": "fine-art-print-jaguar",
+   "title": "Fine Art Print - Jaguar",
+   "collection": "fine-art-print",
+   "type": "Prints",
+   "tags": [
+    "Prints"
+   ],
+   "description": "Obra: Jaguar\nTécnica: Impresión fine art\nTamaño: A3 · 40 × 30 cm\nEdición limitada: 20 unidades\nEntrega: 10 días hábiles.\nNo incluye los impuestos del país de destino.",
+   "options": [
+    {
+     "name": "Estilo de marco",
+     "values": [
+      "Sin marco",
+      "Enmarcado"
+     ]
+    }
+   ],
+   "images": [
+    "img/fine-art-print-jaguar-sin-marco.jpg",
+    "img/fine-art-print-jaguar-enmarcado.jpg",
+    "img/obra-jaguar.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "print-jaguar-sm",
+     "title": "Sin marco",
+     "options": [
+      "Sin marco"
+     ],
+     "sku": "PRINT-JAG-A3-SM",
+     "price": 15000,
+     "compareAt": 20000,
+     "stock": 10,
+     "image": "img/fine-art-print-jaguar-sin-marco.jpg",
+     "grams": 0
+    },
+    {
+     "id": "print-jaguar-en",
+     "title": "Enmarcado",
+     "options": [
+      "Enmarcado"
+     ],
+     "sku": "PRINT-JAG-A3-EN",
+     "price": 30000,
+     "compareAt": 45000,
+     "stock": 10,
+     "image": "img/fine-art-print-jaguar-enmarcado.jpg",
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "print-confianza",
+   "handle": "fine-art-print-confianza",
+   "title": "Fine Art Print - Confianza",
+   "collection": "fine-art-print",
+   "type": "Prints",
+   "tags": [
+    "Prints"
+   ],
+   "description": "Obra: Confianza\nTécnica: Impresión fine art\nTamaño: A3 · 40 × 30 cm\nEdición limitada: 20 unidades\nEntrega: 10 días hábiles.\nNo incluye los impuestos del país de destino.",
+   "options": [
+    {
+     "name": "Estilo de marco",
+     "values": [
+      "Sin marco",
+      "Enmarcado"
+     ]
+    }
+   ],
+   "images": [
+    "img/fine-art-print-confianza-sin-marco.jpg",
+    "img/fine-art-print-confianza-enmarcado.jpg",
+    "img/obra-confianza.jpg"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "print-confianza-sm",
+     "title": "Sin marco",
+     "options": [
+      "Sin marco"
+     ],
+     "sku": "PRINT-CON-A3-SM",
+     "price": 15000,
+     "compareAt": 20000,
+     "stock": 10,
+     "image": "img/fine-art-print-confianza-sin-marco.jpg",
+     "grams": 0
+    },
+    {
+     "id": "print-confianza-en",
+     "title": "Enmarcado",
+     "options": [
+      "Enmarcado"
+     ],
+     "sku": "PRINT-CON-A3-EN",
+     "price": 30000,
+     "compareAt": 45000,
+     "stock": 10,
+     "image": "img/fine-art-print-confianza-enmarcado.jpg",
+     "grams": 0
+    }
+   ]
+  },
+  {
    "id": "7588008296545",
    "handle": "poster-gray",
    "title": "POSTER GRAY",
