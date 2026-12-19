@@ -16,8 +16,11 @@
   const wa = el(`<a class="pw-wa" href="https://wa.me/${WSP}?text=${encodeURIComponent("Hola PEW1, vengo desde sarkpew1.com 👋")}" target="_blank" rel="noopener" aria-label="Escríbeme por WhatsApp">${WA_ICON}<span>¿Hablamos?</span></a>`);
   document.body.appendChild(wa);
 
+  /* La colección a la que apuntan los anuncios explica el cupón de forma discreta,
+     sin dejar un formulario encima de los productos. WhatsApp sigue disponible. */
+  const entradaPrints = () => /^\/tienda\/?$/.test(location.pathname) && /^#\/c\/fine-art-print\/?$/.test(location.hash);
   /* ---------- pop-up de bienvenida: una sola vez por navegador ---------- */
-  if (store.get(VISTO) || store.get("pew1_cupon") || /gracias\.html$/.test(location.pathname)) return;
+  if (entradaPrints() || store.get(VISTO) || store.get("pew1_cupon") || /gracias\.html$/.test(location.pathname)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const pop = el(`<div class="pw-pop" role="dialog" aria-modal="true" aria-labelledby="pw-pop-t" hidden>
@@ -49,7 +52,7 @@
 
   let lastFocus = null;
   const open = () => {
-    if (!pop.hidden || store.get(VISTO)) return;
+    if (entradaPrints() || document.body.classList.contains("fine-art-focus") || !pop.hidden || store.get(VISTO)) return;
     store.set(VISTO, String(Date.now()));
     lastFocus = document.activeElement;
     pop.hidden = false;
