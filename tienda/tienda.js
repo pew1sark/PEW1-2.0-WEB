@@ -123,9 +123,82 @@
 
   // Cupón de bienvenida (30% en la primera compra). La base lo valida y calcula el valor final.
   const CUPONES = { BIENVENIDA30: 30 };
-  const cuponActual = () => { try { const c = (localStorage.getItem("pew1_cupon") || "").toUpperCase(); return CUPONES[c] ? c : ""; } catch (e) { return ""; } };
+  const codigoSeguro = c => /^[A-Z0-9_-]{3,30}$/.test(c);
+  const CLAVE_PRIVADA = "pew1_cupon_sesion";
+  const recobrarPrivado = () => {
+    try {
+      const c = sessionStorage.getItem(CLAVE_PRIVADA) || "";
+      return codigoSeguro(c) && !CUPONES[c] ? c : "";
+    } catch (_) { return ""; }
+  };
+  const promo = { codigo: recobrarPrivado(), revision: null, cotizacion: null, mensaje: "" };
+  const erroresCupon = new Set(["CUPON_INVALIDO", "CUPON_USADO", "CUPON_VENCIDO", "CUPON_EXPIRADO", "CUPON_INACTIVO"]);
+  const cuponPublico = () => { try { const c = (localStorage.getItem("pew1_cupon") || "").toUpperCase(); return CUPONES[c] ? c : ""; } catch (_) { return ""; } };
+  const cuponActual = () => promo.codigo || cuponPublico();
+  const itemsPago = () => cart.read().map(i => ({ variantId: i.v, cantidad: i.q }));
+  const claveItems = src => JSON.stringify(src.map(i => [String(i.variantId), i.cantidad]).sort((a,b) => a[0].localeCompare(b[0])));
+  const cotizacionActual = () => promo.codigo && promo.cotizacion?.key === claveItems(itemsPago()) ? promo.cotizacion.resumen : null;
+  const guardarPrivado = c => {
+    promo.codigo = c;
+    try { if (c) sessionStorage.setItem(CLAVE_PRIVADA, c); else sessionStorage.removeItem(CLAVE_PRIVADA); } catch (_) {}
+  };
+  function quitarCupon() {
+    guardarPrivado("");
+    promo.revision = promo.cotizacion = null;
+    promo.mensaje = "";
+    try { localStorage.removeItem("pew1_cupon"); } catch (_) {}
+  }
+  function prepararCotizacion(j) {
+    const { subtotal, descuento, envio, total } = j;
+    if (![subtotal, descuento, envio, total].every(v => Number.isSafeInteger(v) && v >= 0) || descuento <= 0 ||
+      descuento > subtotal || subtotal - descuento + envio !== total) return null;
+    return { subtotal, descuento, envio, total, cotizar: j.envio_cotizar === true };
+  }
+  function actualizarCarritoVisible() { if ($("[data-checkout]", app)) viewCart(); }
+  async function validarPrivado(c, redibujar = true) {
+    const items = itemsPago(), key = claveItems(items);
+    if (!items.length || !codigoSeguro(c)) return;
+    guardarPrivado(c);
+    const revision = { key, pendiente: true };
+    promo.revision = revision;
+    promo.cotizacion = null;
+    promo.mensaje = "";
+    if (redibujar) actualizarCarritoVisible();
+    try {
+      if (!CFG.apiUrl) throw new Error("No se pudo conectar con la tienda.");
+      const r = await fetch(CFG.apiUrl, { method: "POST", headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ accion: "validar_cupon", cupon: c, items }) });
+      const j = await r.json().catch(() => ({}));
+      if (promo.revision !== revision) return;
+      if (key !== claveItems(itemsPago())) { promo.revision = null; actualizarCarritoVisible(); return; }
+      if (!r.ok || j.ok !== true || j.descuento === 0) {
+        if (erroresCupon.has(j.codigo || j.error) || (r.ok && j.descuento === 0)) {
+          quitarCupon();
+          promo.mensaje = "Ese código no está disponible para este pedido.";
+          actualizarCarritoVisible();
+          return;
+        }
+        throw new Error("No se pudo validar el código.");
+      }
+      const resumen = prepararCotizacion(j);
+      if (!resumen) throw new Error("La tienda no confirmó el descuento.");
+      promo.cotizacion = { key, resumen };
+      try { localStorage.removeItem("pew1_cupon"); } catch (_) {}
+    } catch (_) {
+      if (promo.revision !== revision) return;
+      promo.mensaje = "No pudimos verificar el descuento. Reintenta o quita el código para continuar.";
+    } finally {
+      if (promo.revision === revision) {
+        revision.pendiente = false;
+        actualizarCarritoVisible();
+      }
+    }
+  }
   function totals(lines) {
-    const cup = cuponActual(), pct = cup ? CUPONES[cup] : 0;
+    const cup = cuponActual(), quote = cotizacionActual();
+    if (quote) return { ...quote, cupon: cup };
+    const pct = CUPONES[cup] || 0;
     const fin = (l) => l.v.price - Math.round(l.v.price * pct / 100);
     const subtotal = lines.reduce((a, l) => a + l.v.price * l.q, 0);
     const descuento = lines.reduce((a, l) => a + (l.v.price - fin(l)) * l.q, 0);
@@ -337,8 +410,14 @@
       app.innerHTML = `<div class="empty"><h1 style="font-size:36px">Tu carrito está vacío</h1><a class="btn" href="#/">Ver la tienda</a></div>`;
       return;
     }
-    const t = totals(lines);
-    const saved = JSON.parse(localStorage.getItem("pew1_comprador") || "{}");
+    const previo = $("[data-checkout]", app);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("pew1_comprador") || "{}"); } catch (_) {}
+    if (previo) saved = { ...saved, ...Object.fromEntries(new FormData(previo)), acepto: previo.elements.acepto.checked };
+    if (promo.codigo && promo.revision?.key !== claveItems(itemsPago())) void validarPrivado(promo.codigo, false);
+    const t = totals(lines), privado = !!promo.codigo, quote = cotizacionActual();
+    const esperando = privado && !quote;
+    const mensajeCodigo = promo.revision?.pendiente ? "Comprobando el código…" : promo.mensaje;
     app.innerHTML = `<div class="cart">
       <div><h1>Carrito</h1>
         ${lines.map((l) => `<div class="line">
@@ -354,12 +433,14 @@
       <aside class="summary">
         <h2>Resumen</h2>
         <div class="row"><span>Subtotal</span><span>${clp(t.subtotal)}</span></div>
-        ${t.cupon ? `<div class="row desc"><span>Descuento ${esc(t.cupon)} <button type="button" class="rm" data-cupon-off>Quitar</button></span><span>−${clp(t.descuento)}</span></div>` : ""}
-        <form class="cupon" data-cupon ${t.cupon ? "hidden" : ""}><input name="c" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento"><button type="submit">Aplicar</button></form>
-        <p class="err" data-cupon-err></p>
-        <div class="row"><span>Envío a Chile</span><span>${lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
+        ${t.cupon ? `<div class="row desc"><span>${esperando ? "Código por verificar" : privado ? "Descuento aplicado" : "Descuento " + esc(t.cupon)}
+          <button type="button" class="rm" data-cupon-off>Quitar</button>${esperando && !promo.revision?.pendiente ? ' <button type="button" class="rm" data-cupon-reintentar>Reintentar</button>' : ""}</span>
+          <span>${esperando ? "—" : "−" + clp(t.descuento)}</span></div>` : ""}
+        <form class="cupon" data-cupon ${t.cupon ? "hidden" : ""}><input name="c" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento" maxlength="30" autocapitalize="characters" spellcheck="false"><button type="submit">Aplicar</button></form>
+        <p class="err" data-cupon-err aria-live="polite">${esc(mensajeCodigo)}</p>
+        <div class="row"><span>Envío a Chile</span><span>${esperando ? "—" : lines.every((l) => l.p.shipping === "cotizar") ? "Por cotizar" : t.envio === 0 ? "Gratis" : clp(t.envio)}</span></div>
         ${t.cotizar && lines.some((l) => l.p.shipping !== "cotizar") ? `<p class="note">El envío de la obra original se cotiza aparte.</p>` : ""}
-        <div class="row total"><span>Total</span><span>${clp(t.total)}</span></div>
+        <div class="row total"><span>Total</span><span>${esperando ? "Por confirmar" : clp(t.total)}</span></div>
         <form class="form" data-checkout novalidate>
           <label>Nombre y apellido<input name="nombre" required autocomplete="name" value="${esc(saved.nombre)}" placeholder=" "></label>
           <div class="two">
@@ -375,9 +456,9 @@
             </select></label>
           </div>
           <label>Notas para el pedido (opcional)<textarea name="notas" rows="2" placeholder=" ">${esc(saved.notas)}</textarea></label>
-          <label class="check"><input type="checkbox" name="acepto" required> Acepto las condiciones de <a href="#/info/despacho">despacho</a> y <a href="#/info/cambios">cambios y devoluciones</a>.</label>
+          <label class="check"><input type="checkbox" name="acepto" required ${saved.acepto ? "checked" : ""}> Acepto las condiciones de <a href="#/info/despacho">despacho</a> y <a href="#/info/cambios">cambios y devoluciones</a>.</label>
           <p class="err" data-err></p>
-          <button class="btn" type="submit">Pagar ${clp(t.total)} con Mercado Pago</button>
+          <button class="btn" type="submit" ${esperando ? "disabled" : ""}>${esperando ? "Confirma el código para continuar" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
         </form>
       </aside></div>`;
@@ -391,12 +472,16 @@
     const cf = $("[data-cupon]");
     if (cf) cf.onsubmit = (e) => {
       e.preventDefault();
-      const c = cf.c.value.trim().toUpperCase();
-      if (!CUPONES[c]) { $("[data-cupon-err]").textContent = "Ese código no es válido."; return; }
+      const c = cf.elements.c.value.trim().toUpperCase();
+      if (!codigoSeguro(c)) { $("[data-cupon-err]").textContent = "Revisa el código que ingresaste."; return; }
+      if (!CUPONES[c]) { void validarPrivado(c); return; }
+      quitarCupon();
       localStorage.setItem("pew1_cupon", c); viewCart();
     };
     const off = $("[data-cupon-off]");
-    if (off) off.onclick = () => { localStorage.removeItem("pew1_cupon"); viewCart(); };
+    if (off) off.onclick = () => { quitarCupon(); viewCart(); };
+    const retry = $("[data-cupon-reintentar]", app);
+    if (retry) retry.onclick = () => { if (promo.codigo) void validarPrivado(promo.codigo); };
   }
 
   async function checkout(ev) {
@@ -405,6 +490,12 @@
     const err = $("[data-err]");
     const btn = $("button[type=submit]", form);
     err.textContent = "";
+    if (promo.codigo && !cotizacionActual()) {
+      if (promo.revision?.key !== claveItems(itemsPago())) viewCart();
+      const actual = $("[data-err]", app);
+      if (actual) actual.textContent = "Confirma o quita el código de descuento antes de continuar.";
+      return;
+    }
     if (!form.checkValidity()) {
       const bad = $$("input,select", form).find((i) => !i.checkValidity());
       err.textContent = bad && bad.name === "acepto" ? "Debes aceptar las condiciones para continuar." : "Revisa los datos marcados: faltan o no son válidos.";
@@ -414,9 +505,11 @@
     const data = Object.fromEntries(new FormData(form).entries());
     delete data.acepto;
     localStorage.setItem("pew1_comprador", JSON.stringify(data));
-    const items = cart.read().map((i) => ({ variantId: i.v, cantidad: i.q }));
+    const items = itemsPago();
+    const cup = cuponActual(), lineas = cart.lines(), previa = totals(lineas);
 
     if (!CFG.apiUrl || PAGO_ACTIVO === false) {
+      if (promo.codigo) { err.textContent = "El pago en línea no está disponible. No se aplicó ni cobró el pedido."; return; }
       // Mercado Pago aún no conectado: deriva a WhatsApp con el pedido armado.
       const lines = cart.lines();
       const t = totals(lines);
@@ -433,21 +526,28 @@
       const res = await fetch(CFG.apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion: "pagar", items, comprador: data, cupon: cuponActual() || undefined }),
+        body: JSON.stringify({ accion: "pagar", items, comprador: data, cupon: cup || undefined }),
       });
       const out = await res.json().catch(() => ({}));
       if (out.error === "PAGO_NO_CONFIGURADO") {
         PAGO_ACTIVO = false; btn.disabled = false; btn.textContent = "Pagar con Mercado Pago"; return checkout(ev);
       }
       if (out.codigo === "SIN_STOCK" || out.codigo === "PRODUCTO_NO_DISPONIBLE") await cargarStock();
-      if (out.codigo === "CUPON_USADO" || out.codigo === "CUPON_INVALIDO") { localStorage.removeItem("pew1_cupon"); viewCart(); $("[data-err]").textContent = out.error; return; }
+      if (erroresCupon.has(out.codigo)) {
+        quitarCupon(); viewCart();
+        const el = $("[data-err]", app);
+        if (el) el.textContent = out.error || "El descuento ya no está disponible. Revisa el importe antes de volver a pagar.";
+        return;
+      }
       if (!res.ok || !out.init_point) throw new Error(out.error || "No pudimos iniciar el pago.");
       localStorage.setItem("pew1_ultimo_pedido", out.numero);
       // Para medir la compra en gracias.html (solo se envía si la base confirma el pago)
-      const lines = cart.lines(), t = totals(lines);
-      const its = lines.map((l) => itemDe(l.p, l.v, l.q));
-      try { localStorage.setItem("pew1_medir_pedido", JSON.stringify({ numero: out.numero, value: t.total, shipping: t.envio, items: its })); } catch (e) {}
-      track("begin_checkout", { items: its, value: t.total });
+      const validMoney = n => Number.isSafeInteger(n) && n >= 0;
+      const value = validMoney(out.total) ? out.total : previa.total;
+      const shipping = validMoney(out.envio) ? out.envio : previa.envio;
+      const its = lineas.map((l) => itemDe(l.p, l.v, l.q));
+      try { localStorage.setItem("pew1_medir_pedido", JSON.stringify({ numero: out.numero, value, shipping, items: its })); } catch (e) {}
+      track("begin_checkout", { items: its, value });
       setTimeout(() => { location.href = out.init_point; }, window.fbq || window.gtag ? 400 : 0);
     } catch (e) {
       err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
