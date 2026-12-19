@@ -48,6 +48,12 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clp = (n) => "$" + Math.round(n).toLocaleString("es-CL");
+  // Solo vitrina. Los cálculos, cupones y órdenes siguen usando CLP originales.
+  const precioVitrina = (n, desde = false) => {
+    const base = (desde ? "Desde " : "") + clp(n);
+    if (!Number.isSafeInteger(n) || n < 0) return base;
+    return `<span class="fx-precio" data-fx-clp="${n}" data-fx-desde="${desde ? 1 : 0}"><span data-fx-valor hidden></span><span data-fx-base>${base}<small data-fx-sufijo hidden> CLP</small></span></span>`;
+  };
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const prettyTitle = (t) => {
@@ -224,7 +230,7 @@
         <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
           <span class="badge ${m === "proximamente" ? "soon" : ""}">${m === "cotizar" ? "Pieza única" : "Próximamente"}</span></div>
         <h3>${esc(prettyTitle(p.title))}</h3>
-        <span class="price muted">${m === "cotizar" ? (p.collection === "originals" ? clp(minPrice(p)) : "Precio a consultar") : "Muy pronto"}</span>
+        <span class="price muted">${m === "cotizar" ? (p.collection === "originals" ? precioVitrina(minPrice(p)) : "Precio a consultar") : "Muy pronto"}</span>
       </a>`;
     }
     const consultar = soloConsulta(p);
@@ -243,7 +249,7 @@
       ${acuarela ? badge : ""}
       <h3>${esc(prettyTitle(p.title))}</h3>
       ${p.imageCaptions?.[0] ? `<small>${esc(p.imageCaptions[0])}</small>` : ""}
-      <span class="price">${multi ? "Desde " : ""}${clp(minPrice(p))}${cmp && cmp > minPrice(p) ? `<s>${clp(cmp)}</s>` : ""}</span>
+      <span class="price">${precioVitrina(minPrice(p), multi)}${cmp && cmp > minPrice(p) ? `<s class="fx-comparado">${precioVitrina(cmp)}</s>` : ""}</span>
     </a>`;
   }
 
@@ -256,7 +262,7 @@
     const v = candidatas[0];
     const formato = v.title || (Array.isArray(v.options) ? v.options.filter(Boolean).join(" · ") : "");
     return { agotado, formato, rapida: confirmado && !agotado && formato ? v : null,
-      precio: (candidatas.some(x => x.price !== v.price) ? "Desde " : "") + clp(v.price) };
+      precio: v.price, desde: candidatas.some(x => x.price !== v.price) };
   }
   function accionObra(p) {
     return '<a class="print-elegir" href="#/p/' + esc(p.handle) + '" aria-label="' + esc("Ver obra " + nombrePrint(p)) +
@@ -275,7 +281,7 @@
       if (!p) return;
       const d = datosPrint(p), im = $("[data-print-img]", a), src = d.rapida?.image || cover(p);
       if (im && im.getAttribute("src") !== src) im.setAttribute("src", src);
-      $("[data-print-price]", a).textContent = d.rapida ? clp(d.rapida.price) : d.precio;
+      $("[data-print-price]", a).innerHTML = precioVitrina(d.rapida ? d.rapida.price : d.precio, !d.rapida && d.desde);
       $("[data-print-formato]", a).textContent = d.rapida ? d.formato : "";
       $("[data-print-extra]", a).innerHTML = accionCompra(p, d);
       a.classList.toggle("print-agotado", d.agotado);
@@ -306,7 +312,7 @@
       return `<article class="print-card${v.agotado ? " print-agotado" : ""}" data-print-card="${esc(p.handle)}">
         <a href="${href}" class="print-media" aria-label="${esc("Abrir imagen de " + titulo)}"><img data-print-img src="${esc(v.rapida?.image || cover(p))}" alt="" width="400" height="480" loading="${i < 2 ? "eager" : "lazy"}" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async"></a>
         <div class="print-copy"><h2><a href="${href}">${esc(titulo)}</a></h2>
-          <p class="print-precio"><span data-print-price>${esc(v.rapida ? clp(v.rapida.price) : v.precio)}</span> <small data-print-formato>${v.rapida ? esc(v.formato) : ""}</small></p>
+          <p class="print-precio"><span data-print-price>${precioVitrina(v.rapida ? v.rapida.price : v.precio, !v.rapida && v.desde)}</span> <small data-print-formato>${v.rapida ? esc(v.formato) : ""}</small></p>
           <div class="print-acciones">${accionObra(p)}<div data-print-extra>${accionCompra(p, v)}</div></div></div>
       </article>`;
     }).join("");
@@ -395,7 +401,7 @@
         <div class="info">
           <p class="eyebrow">${esc(col ? col.title : "")}</p>
           <h1>${esc(prettyTitle(focoPrints ? p.title.replace(/^Fine Art Print\s*[-–—:]\s*/i, "") : p.title))}</h1>
-          ${m === "cotizar" ? `<span class="price">${p.collection === "originals" ? clp(minPrice(p)) : "Precio a consultar"}</span>
+          ${m === "cotizar" ? `<span class="price">${p.collection === "originals" ? precioVitrina(minPrice(p)) : "Precio a consultar"}</span>
           <span class="stock">Pieza única · firmada · certificado de autenticidad</span>
           <div class="buy">
             <a class="btn" href="${WA(`Hola PEW1, me interesa la obra original «${prettyTitle(p.title)}». Quiero confirmar disponibilidad y coordinar la compra y el envío. ¿Qué datos necesitas para coordinar la entrega?`)}" target="_blank" rel="noopener">Coordinar compra por WhatsApp</a>
@@ -405,10 +411,10 @@
           : m === "proximamente" ? `<span class="price">Próximamente</span>
           <span class="stock">Estamos preparando la nueva colección de ropa PEW1.</span>
           <div class="buy"><a class="btn" href="${WA(`Hola PEW1, avísame cuando esté disponible «${prettyTitle(p.title)}».`)}" target="_blank" rel="noopener">Avísame cuando llegue</a></div>`
-          : consultar ? `<span class="price">${clp(minPrice(p))}</span>
+          : consultar ? `<span class="price">${precioVitrina(minPrice(p))}</span>
           <span class="stock">Pieza única · Confirma disponibilidad</span>
           <div class="buy"><a class="btn" href="${WA(`Hola PEW1, me interesa la acuarela original «${prettyTitle(p.title)}». ¿Está disponible? Me gustaría coordinar la compra.`)}" target="_blank" rel="noopener">Consultar compra por WhatsApp</a></div>`
-          : `<span class="price">${v ? clp(v.price) : clp(minPrice(p))}${v && v.compareAt ? `<s>${clp(v.compareAt)}</s>` : ""}</span>
+          : `<span class="price">${precioVitrina(v ? v.price : minPrice(p))}${v && v.compareAt ? `<s class="fx-comparado">${precioVitrina(v.compareAt)}</s>` : ""}</span>
           <span class="stock ${v && v.stock != null && v.stock > 0 && v.stock <= 3 ? "low" : ""}">${esc(stockTxt)}</span>
           ${p.options.map((o, i) => `<div class="opt"><fieldset><legend>${esc(o.name)}</legend><div class="chips">
             ${o.values.map((val) => {

@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tienda.css?v=acuarelas-fit-v2">
+<link rel="stylesheet" href="tienda.css?v=moneda-v1">
 <link rel="stylesheet" href="/assets/extras-compras.css?v=20261219compras1">
 <script src="/assets/visitas.js?v=20261218a"></script>
 <script src="/assets/tracking.js?v=20261219aviso1"></script>
@@ -65,8 +65,21 @@ body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-
     <a href="../animal-interior/">Animal Interior</a>
     <a href="../#contacto">Contacto</a>
   </nav>
+  <div class="fx-control" data-fx-control hidden>
+    <select data-fx-selector aria-label="Moneda de referencia para ver precios" title="Moneda de referencia">
+      <option value="CLP">CLP</option><option value="USD">USD</option><option value="EUR">EUR</option>
+      <option value="MXN">MXN</option><option value="ARS">ARS</option><option value="BRL">BRL</option>
+      <option value="COP">COP</option><option value="PEN">PEN</option><option value="UYU">UYU</option>
+      <option value="BOB">BOB</option><option value="PYG">PYG</option><option value="CAD">CAD</option>
+      <option value="GBP">GBP</option><option value="CHF">CHF</option><option value="AUD">AUD</option>
+      <option value="NZD">NZD</option><option value="JPY">JPY</option>
+    </select>
+  </div>
   <a class="cartbtn" href="#/carrito" aria-label="Ver carrito">Carrito <span class="count" data-count>0</span></a>
 </header>
+<p class="fx-nota" data-fx-nota role="status" hidden><span data-fx-texto></span>
+  <a data-fx-fuente href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer" hidden>Tasa de referencia</a>
+</p>
 
 <div class="envio-aviso" data-envio-aviso><a href="#/info/despacho">Envíos gratis desde $50.000</a></div>
 
@@ -118,7 +131,8 @@ body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-
 <div class="toast" data-toast hidden></div>
 
 <script src="config.js?v=20261217a"></script>
-<script src="tienda.js?v=animal-direct-v1"></script>
+<script src="moneda.js?v=moneda-v1"></script>
+<script src="tienda.js?v=moneda-v1"></script>
 <script src="/assets/extras-compras.js?v=20261219compras1"></script>
 </body>
 </html>
