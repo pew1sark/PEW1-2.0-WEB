@@ -7,18 +7,23 @@
   const ENVIO = CFG.envio || { chile: 4990, gratisDesde: 50000 };
   const app = document.getElementById("app");
   const CART_KEY = "pew1_carrito_v1";
-  let CAT = null;
+  const PRINTS = "fine-art-print";
+  let CAT = null, stockFase = "verificando";
+  let viajePrints = false, focoPrints = false, refrescarFicha = null;
 
   // Lunes 21, 23:59:59 en Chile continental; el martes queda fuera.
   // Cierra el despacho exprés navideño, no la promoción de primera compra.
   const NAVIDAD_CIERRE = Date.parse("2026-12-22T00:00:00-03:00");
   const navidadActiva = () => Date.now() < NAVIDAD_CIERRE;
   const avisoNavidad = document.getElementById("navidad-express");
+  const avisoEnvio = document.querySelector("[data-envio-aviso]");
   const relojNavidad = document.getElementById("navidad-reloj");
   function actualizarNavidad() {
     const segundos = Math.ceil((NAVIDAD_CIERRE - Date.now()) / 1000);
     if (segundos <= 0) {
       avisoNavidad.hidden = true;
+      const promo = document.querySelector("[data-print-promo]");
+      if (promo) promo.hidden = true;
       clearInterval(intervaloNavidad);
       return;
     }
@@ -156,6 +161,56 @@
     </a>`;
   }
 
+  function datosPrint(p) {
+    const variantes = stockFase === "listo" ? p.variants.filter(inStock) : p.variants;
+    const soloDisponibles = variantes.length > 0;
+    const precios = (soloDisponibles ? variantes : p.variants).map(v => v.price);
+    const precio = Math.min(...precios), varios = precios.some(n => n !== precio);
+    return { precio: (varios ? "Desde " : "") + clp(precio),
+      estado: !soloDisponibles ? "Agotado" : stockFase === "listo" ? "Elegir formato" : "Ver formatos" };
+  }
+  function actualizarPrints() {
+    $$("[data-print-card]", app).forEach(a => {
+      const p = CAT.products.find(x => x.handle === a.dataset.printCard);
+      if (!p) return;
+      const datos = datosPrint(p);
+      $("[data-print-price]", a).textContent = datos.precio;
+      $("[data-print-action]", a).textContent = datos.estado;
+      a.classList.toggle("print-agotado", datos.estado === "Agotado");
+    });
+  }
+  function verPrints() {
+    const ps = CAT.products.filter(p => p.collection === PRINTS && vendible(p) && p.variants.length)
+      .sort((a,b) => (stockFase === "listo" ? productAvailable(b) - productAvailable(a) : 0)
+        || (b.handle === "fine-art-print-persistencia") - (a.handle === "fine-art-print-persistencia"));
+    const items = ps.map((p,i) => {
+      const titulo = prettyTitle(p.title.replace(/^Fine Art Print\s*[-–—:]\s*/i, ""));
+      const v = datosPrint(p);
+      return `<a class="print-card${v.estado === "Agotado" ? " print-agotado" : ""}" href="#/p/${esc(p.handle)}" data-print-card="${esc(p.handle)}">
+        <div class="print-media"><img src="${esc(cover(p))}" alt="" width="400" height="480" loading="${i < 2 ? "eager" : "lazy"}" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async"></div>
+        <div class="print-copy"><h2>${esc(titulo)}</h2><p class="print-precio" data-print-price>${esc(v.precio)}</p>
+          <span class="print-elegir"><span data-print-action>${esc(v.estado)}</span><span class="print-arrow" aria-hidden="true">→</span></span></div>
+      </a>`;
+    }).join("");
+    app.innerHTML = `<div class="print-landing">
+      <header class="print-head"><p class="eyebrow">Animal Interior · PEW1</p><h1>Fine Art Prints</h1>
+        <p class="print-intro">Edición limitada, firmada por Nicolás Sark. Elige tu obra con o sin marco.</p>
+        ${navidadActiva() ? `<details class="print-promo" data-print-promo><summary>30% en tu primera compra</summary>
+          <p>Ingresa <b>BIENVENIDA30</b> en el carrito. El descuento se valida con tu correo al pagar.</p></details>` : ""}
+      </header>
+      ${items ? `<div class="grid print-grid" aria-label="Obras Fine Art Print">${items}</div>` : '<p class="empty">No hay prints en el catálogo por ahora.</p>'}
+      <p class="print-mas"><a href="#/">Ver todas las colecciones</a></p>
+    </div>`;
+    document.title = "Fine Art Prints | SARK · PEW1";
+  }
+  function posicionarAvisos(foco) {
+    if (foco === focoPrints) return;
+    focoPrints = foco;
+    document.body.classList.toggle("fine-art-focus", foco);
+    const avisos = [avisoEnvio, avisoNavidad].filter(Boolean);
+    if (foco) app.after(...avisos); else app.before(...avisos);
+  }
+
   function viewHome(colHandle) {
     const cols = CAT.collections.filter((c) => CAT.products.some((p) => p.collection === c.handle));
     const shown = colHandle ? cols.filter((c) => c.handle === colHandle) : cols;
@@ -194,21 +249,24 @@
 
     function render() {
       const v = current();
-      const ok = v && inStock(v);
+      const pendiente = focoPrints && stockFase === "verificando";
+      const sinVerificar = focoPrints && stockFase === "sin-verificar";
+      const ok = v && inStock(v) && !pendiente;
       const vImg = v && v.image ? images.indexOf(v.image) : -1;
       const mainImg = images[imgIdx] || (v && v.image) || images[0];
-      const stockTxt = !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
+      const stockTxt = pendiente ? "Comprobando disponibilidad…" : sinVerificar ? "Disponibilidad sujeta a confirmación en el carrito"
+        : !v ? "Combinación no disponible" : v.stock == null ? "Hecho a pedido"
         : v.stock === 0 ? "Agotado" : v.stock <= 3 ? (p.collection === "originals" ? "Pieza única disponible" : `Quedan ${v.stock}`) : "Disponible";
       app.innerHTML = `<a class="back" href="#/c/${esc(p.collection)}">← ${esc(col ? col.title : "Tienda")}</a>
-      <div class="pdp">
+      <div class="pdp${focoPrints ? " print-ficha" : ""}">
         <div class="gallery">
-          <div class="main"><img src="${esc(mainImg)}" alt="${esc((p.imageAlts && p.imageAlts[images.indexOf(mainImg)]) || p.title)}"></div>
+          <div class="main"><img src="${esc(mainImg)}" alt="${esc((p.imageAlts && p.imageAlts[images.indexOf(mainImg)]) || p.title)}" ${focoPrints ? 'fetchpriority="high"' : ""}></div>
           ${images.length > 1 ? `<div class="thumbs">${images.map((src, i) =>
             `<button type="button" data-img="${i}" aria-current="${i === imgIdx}" aria-label="${esc((p.imageAlts && p.imageAlts[i]) || `Foto ${i + 1}`)}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}
         </div>
         <div class="info">
           <p class="eyebrow">${esc(col ? col.title : "")}</p>
-          <h1>${esc(prettyTitle(p.title))}</h1>
+          <h1>${esc(prettyTitle(focoPrints ? p.title.replace(/^Fine Art Print\s*[-–—:]\s*/i, "") : p.title))}</h1>
           ${m === "cotizar" ? `<span class="price">Precio a consultar</span>
           <span class="stock">Pieza única · firmada · certificado de autenticidad</span>
           <div class="buy">
@@ -229,7 +287,7 @@
             }).join("")}</div></fieldset></div>`).join("")}
           ${ok && maxQty(v.id) > 1 ? `<div class="qty" role="group" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="Más">+</button></div>` : ""}
           <div class="buy">
-            <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Agotado"}</button>
+            <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : pendiente ? "Consultando stock…" : "Agotado"}</button>
             <button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>
           </div>
           <p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>.</p>`}
@@ -256,6 +314,17 @@
       if (now) now.onclick = () => { cart.add(v.id, qty); track("add_to_cart", { items: [itemDe(p, v, qty)], value: v.price * qty }); location.hash = "#/carrito"; };
       void vImg;
     }
+    if (focoPrints) refrescarFicha = () => {
+      if (!current() || !inStock(current())) {
+        const alternativa = p.variants.find(inStock);
+        if (alternativa) {
+          p.options.forEach((o,i) => (sel[i] = alternativa.options[i]));
+          imgIdx = Math.max(0, images.indexOf(alternativa.image));
+        }
+      }
+      if (current()) qty = Math.min(qty, Math.max(1, maxQty(current().id)));
+      render();
+    };
     render();
     document.title = prettyTitle(p.title) + " | Tienda SARK · PEW1";
     track("view_item", { items: [itemDe(p, first, 1)], value: first.price });
@@ -413,12 +482,19 @@
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
     const [kind, arg, extra] = h.split("/");
-    if (kind === "p" && arg) viewProduct(decodeURIComponent(arg), extra);
+    const esPrints = kind === "c" && arg === PRINTS;
+    const esFichaPrint = kind === "p" && CAT.products.some(p => p.handle === arg && p.collection === PRINTS);
+    if (esPrints) viajePrints = true;
+    else if (!esFichaPrint && kind !== "carrito" && kind !== "info") viajePrints = false;
+    refrescarFicha = null;
+    posicionarAvisos(esPrints || (viajePrints && (esFichaPrint || kind === "carrito")));
+    if (esPrints) verPrints();
+    else if (kind === "p" && arg) viewProduct(decodeURIComponent(arg), extra);
     else if (kind === "c" && arg) viewHome(decodeURIComponent(arg));
     else if (kind === "carrito") viewCart();
     else if (kind === "info") viewPage(arg);
     else viewHome();
-    if (kind !== "c" || !arg) window.scrollTo(0, 0);
+    if (kind !== "c" || !arg || esPrints) window.scrollTo({ top: 0, left: 0, behavior: focoPrints ? "instant" : "auto" });
   }
 
   // Stock en vivo desde la base (descuenta lo apartado por pagos en curso). Si falla, queda el del catálogo.
@@ -428,12 +504,15 @@
     try {
       const r = await fetch(CFG.apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "stock" }) });
       const j = await r.json();
-      if (!j.ok) return;
+      if (!j.ok || !j.disponible || typeof j.disponible !== "object") return;
       PAGO_ACTIVO = !!j.pago_activo;
       for (const p of CAT.products) if (vendible(p)) for (const v of p.variants) {
         if (v.id in j.disponible) v.stock = j.disponible[v.id];
         else v.stock = 0;                     // ya no se vende
       }
+      stockFase = "listo";
+      actualizarPrints();
+      if (refrescarFicha) refrescarFicha();
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
@@ -441,8 +520,15 @@
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;
-      await Promise.race([cargarStock(), new Promise((r) => setTimeout(r, 2500))]);
-      // Limpia del carrito variantes que ya no existen
+      const esperaStock = Promise.race([cargarStock(), new Promise((r) => setTimeout(r, 2500))]).then(() => {
+        if (stockFase === "listo") return;
+        stockFase = "sin-verificar";
+        if (refrescarFicha) refrescarFicha();
+      });
+      // Las fichas de los anuncios se muestran sin esperar un servicio de stock lento.
+      // La disponibilidad se completa en la misma tarjeta cuando llega la respuesta.
+      if (!/^#\/?c\/fine-art-print\/?$/.test(location.hash)) await esperaStock;
+      // Limpia del carrito variantes que ya no existen en el catálogo.
       cart.write(cart.read().filter((i) => { const f = findVariant(i.v); return f && vendible(f.p); }));
       window.addEventListener("hashchange", route);
       route();

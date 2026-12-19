@@ -179,3 +179,52 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 .envio-aviso{background:#181b18;color:#f4e7d0;border-bottom:1px solid #3e4239;text-align:center;padding:8px 12px;font-size:13px;font-weight:600}
 .envio-aviso a{text-decoration:none}
 .envio-aviso a:hover{text-decoration:underline}
+
+/* Colección de llegada de los anuncios: el primer doblete se ve sin recorrer
+   una portada genérica, pero conserva el carrito y el precio real del catálogo. */
+.print-landing{padding-top:clamp(18px,3vw,38px)}
+.print-head{margin-bottom:clamp(14px,2vw,22px)}
+.print-head .eyebrow{font-weight:600;letter-spacing:.17em;margin-bottom:6px}
+.print-head h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.025em}
+.print-intro{color:#cbc7be;font-size:clamp(13px,1.2vw,16px);line-height:1.45;margin:8px 0 0;max-width:54ch}
+.print-promo{color:#ffbd87;font-size:13px;line-height:1.4;margin-top:3px}
+.print-promo summary{cursor:pointer;width:fit-content;min-height:42px;padding:11px 0}
+.print-promo p{color:#e6dace;font-size:13px;margin:0 0 10px}
+.print-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,22px)}
+.print-card{display:flex;flex-direction:column;min-width:0;border:1px solid #403126;border-radius:12px;overflow:hidden;
+  background:#0e100f;text-decoration:none;outline-offset:3px}
+.print-card:hover{border-color:#ba6c38}
+.print-media{aspect-ratio:5/6;background:#10120f;overflow:hidden}
+.print-media img{width:100%;height:100%;object-fit:cover}
+.print-copy{display:flex;flex:1;flex-direction:column;padding:clamp(9px,1.5vw,17px)}
+.print-copy h2{font-family:var(--body);font-size:clamp(14px,2vw,20px);font-weight:600;line-height:1.25}
+.print-precio{font-weight:600;line-height:1.35;font-size:clamp(13px,1.6vw,17px);margin:5px 0 9px;color:#f5e8d6}
+.print-elegir{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:44px;margin-top:auto;
+  padding:6px 9px;border-radius:8px;background:#ff9a4d;color:#1c1005;font-size:clamp(12px,1.2vw,14px);font-weight:700;line-height:1.15}
+.print-arrow{font-size:18px;line-height:1}
+.print-agotado .print-elegir{background:#2c2b27;color:#eee7dc}
+.print-agotado .print-media img{opacity:.77}
+.print-mas{margin:22px 0 0;color:var(--muted);font-size:13px}
+.fine-art-focus .envio-aviso{border-top:1px solid #3e4239}
+.fine-art-focus #navidad-express:not([hidden]){margin-bottom:20px}
+@media(max-width:860px){
+  .print-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fine-art-focus .top{background:#090a0c;backdrop-filter:none}
+  .print-ficha{gap:14px}
+  .print-ficha .gallery .main{aspect-ratio:auto;height:clamp(205px,32svh,295px)}
+  .print-ficha .thumbs{margin-top:7px}
+  .print-ficha .thumbs button{width:46px;height:50px}
+  .print-ficha .info .price{margin-top:7px}
+  .print-ficha .info .eyebrow{margin-bottom:6px}
+  .print-ficha .opt{margin-top:11px}
+  .print-ficha .opt legend{margin-bottom:4px}
+  .print-ficha .chip{padding:8px 12px}
+  .print-ficha .qty{margin-top:10px}
+  .print-ficha .buy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .print-ficha .buy .btn{min-height:46px;padding:9px 7px;font-size:13px;line-height:1.2;letter-spacing:0}
+  .fine-art-focus .back{margin-top:16px}
+}
+@media(min-width:861px){
+  .print-media{max-height:min(49vh,430px)}
+  .print-media img{object-fit:contain}
+}
