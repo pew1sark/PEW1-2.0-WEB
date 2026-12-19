@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tienda.css?v=20261216c">
+<link rel="stylesheet" href="tienda.css?v=20261218nav">
 <link rel="stylesheet" href="/assets/extras.css?v=20261216c">
 <script src="/assets/visitas.js?v=20261218a"></script>
 <script src="/assets/tracking.js?v=20261217c"></script>
@@ -39,6 +39,18 @@
   </nav>
   <a class="cartbtn" href="#/carrito" aria-label="Ver carrito">Carrito <span class="count" data-count>0</span></a>
 </header>
+
+<div class="envio-aviso"><a href="#/info/despacho">Envíos gratis desde $50.000</a></div>
+
+<aside class="navidad-express" id="navidad-express" aria-label="Especial de Navidad" hidden>
+  <div>
+    <p class="navidad-kicker">Especial de Navidad · Despacho exprés</p>
+    <p class="navidad-promo"><strong>30% en tu primera compra</strong> con <code>BIENVENIDA30</code></p>
+    <p class="navidad-delivery">Entrega inmediata en Concepción · En otras regiones: 1–2 días hábiles.</p>
+    <p class="navidad-cutoff">Para compras online hasta el domingo 20 de diciembre a las 23:59 (hora de Chile). <a href="#/info/despacho">Ver despacho</a></p>
+  </div>
+  <div class="navidad-clock" aria-hidden="true"><span>Cierra en</span><strong id="navidad-reloj"></strong></div>
+</aside>
 
 <main id="app" aria-live="polite"><p class="loading">Cargando tienda…</p></main>
 
@@ -57,7 +69,7 @@
 <div class="toast" data-toast hidden></div>
 
 <script src="config.js?v=20261217a"></script>
-<script src="tienda.js?v=20261217b"></script>
+<script src="tienda.js?v=20261218nav"></script>
 <script src="/assets/extras.js?v=20261217b"></script>
 </body>
 </html>

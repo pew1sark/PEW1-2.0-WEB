@@ -9,6 +9,31 @@
   const CART_KEY = "pew1_carrito_v1";
   let CAT = null;
 
+  // Domingo 20, 23:59:59 en Chile continental; el lunes queda fuera.
+  // Cierra el despacho exprés navideño, no la promoción de primera compra.
+  const NAVIDAD_CIERRE = Date.parse("2026-12-21T00:00:00-03:00");
+  const navidadActiva = () => Date.now() < NAVIDAD_CIERRE;
+  const avisoNavidad = document.getElementById("navidad-express");
+  const relojNavidad = document.getElementById("navidad-reloj");
+  function actualizarNavidad() {
+    const segundos = Math.ceil((NAVIDAD_CIERRE - Date.now()) / 1000);
+    if (segundos <= 0) {
+      avisoNavidad.hidden = true;
+      clearInterval(intervaloNavidad);
+      return;
+    }
+    const partes = [Math.floor(segundos / 86400), Math.floor(segundos / 3600) % 24,
+      Math.floor(segundos / 60) % 60, segundos % 60].map(v => String(v).padStart(2, "0"));
+    relojNavidad.textContent = partes[0] + "d " + partes.slice(1).join(":");
+    avisoNavidad.hidden = false;
+  }
+  let intervaloNavidad;
+  if (avisoNavidad && relojNavidad) {
+    actualizarNavidad();
+    if (navidadActiva()) intervaloNavidad = setInterval(actualizarNavidad, 1000);
+  }
+
+
   const REGIONES = ["Arica y Parinacota", "Tarapacá", "Antofagasta", "Atacama", "Coquimbo", "Valparaíso",
     "Metropolitana de Santiago", "Libertador General Bernardo O'Higgins", "Maule", "Ñuble", "Biobío",
     "La Araucanía", "Los Ríos", "Los Lagos", "Aysén del General Carlos Ibáñez del Campo",
@@ -207,7 +232,7 @@
             <button class="btn" type="button" data-add ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Agotado"}</button>
             <button class="btn ghost" type="button" data-buynow ${ok ? "" : "disabled"}>Comprar ahora</button>
           </div>
-          <p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis sobre ${clp(ENVIO.gratisDesde)}</b>.</p>`}
+          <p class="note">Envío a todo Chile ${clp(ENVIO.chile)} · <b>gratis desde ${clp(ENVIO.gratisDesde)}</b>.</p>`}
           ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ""}
         </div>
       </div>`;
@@ -363,8 +388,8 @@
   }
 
   const PAGES = {
-    despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras sobre ${clp(ENVIO.gratisDesde)}</b>.</p>
-      <p>Los fine art prints, posters y coleccionables se preparan en hasta <b>10 días hábiles</b>. Te enviamos el número de seguimiento por correo.</p>
+    despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras desde ${clp(ENVIO.gratisDesde)}</b>.</p>
+      <!--NAVIDAD_DESPACHO-->
       <p>Las <b>obras originales</b> se cotizan directamente con el artista: el embalaje y despacho se coordinan a medida, o puedes retirarla en el taller.</p>
       <p>Para envíos fuera de Chile, escríbenos por WhatsApp antes de comprar.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
@@ -375,7 +400,13 @@
   function viewPage(key) {
     const pg = PAGES[key];
     if (!pg) return viewHome();
-    app.innerHTML = `<article class="page"><a class="back" href="#/">← Tienda</a><h1>${pg[0]}</h1>${pg[1]}</article>`;
+    const plazos = navidadActiva()
+      ? '<p><b>Especial de Navidad:</b> para compras online hasta el domingo 20 de diciembre a las 23:59 (hora de Chile), entrega inmediata en Concepción y en 1–2 días hábiles en otras regiones.</p>'
+      : '<p>Los fine art prints, posters y coleccionables se preparan en hasta <b>10 días hábiles</b>.</p>';
+    const contenido = key === "despacho"
+      ? pg[1].replace("<!--NAVIDAD_DESPACHO-->", plazos + "<p>Te enviamos el número de seguimiento por correo.</p>")
+      : pg[1];
+    app.innerHTML = `<article class="page"><a class="back" href="#/">← Tienda</a><h1>${pg[0]}</h1>${contenido}</article>`;
     document.title = pg[0] + " | Tienda SARK · PEW1";
   }
 

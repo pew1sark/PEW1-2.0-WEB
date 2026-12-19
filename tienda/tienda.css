@@ -157,3 +157,25 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
 .row.desc{color:#FF7A00}
 .row.desc .rm{margin-left:6px;font-size:12px;background:none;border:0;color:var(--faint);text-decoration:underline;cursor:pointer;padding:0}
 .cupon[hidden]{display:none}
+
+/* Especial de Navidad, compartido por catálogo, ficha y carrito. */
+.navidad-express[hidden]{display:none}
+.navidad-express{display:flex;align-items:center;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;
+  margin:20px auto 0;padding:16px 20px;width:min(calc(100% - 32px),1224px);
+  background:linear-gradient(110deg,#21160e,#12151c);border:1px solid #a45120;border-radius:8px}
+.navidad-express p{margin:0}
+.navidad-kicker,.navidad-clock span{color:#ffae68;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.navidad-promo{font-size:clamp(15px,2vw,21px)}
+.navidad-promo code{color:#ffc799;font-size:.9em;white-space:nowrap}
+.navidad-delivery,.navidad-cutoff{font-size:13px}
+.navidad-cutoff{color:#c8c1b9}
+.navidad-clock{display:grid;gap:2px}
+.navidad-clock strong{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums;color:#ffae68;white-space:nowrap}
+@media(max-width:550px){
+  .navidad-express{padding:12px 14px;row-gap:8px;margin-top:12px}
+  .navidad-clock{display:flex;align-items:baseline;gap:8px}
+  .navidad-clock strong{font-size:19px}
+}
+.envio-aviso{background:#181b18;color:#f4e7d0;border-bottom:1px solid #3e4239;text-align:center;padding:8px 12px;font-size:13px;font-weight:600}
+.envio-aviso a{text-decoration:none}
+.envio-aviso a:hover{text-decoration:underline}
