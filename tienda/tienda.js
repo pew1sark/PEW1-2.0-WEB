@@ -222,7 +222,7 @@
         <div class="ph"><img loading="lazy" src="${esc(cover(p))}" alt="${esc(p.title)}">
           <span class="badge ${m === "proximamente" ? "soon" : ""}">${m === "cotizar" ? "Pieza única" : "Próximamente"}</span></div>
         <h3>${esc(prettyTitle(p.title))}</h3>
-        <span class="price muted">${m === "cotizar" ? "Precio a consultar" : "Muy pronto"}</span>
+        <span class="price muted">${m === "cotizar" ? (p.collection === "originals" ? clp(minPrice(p)) : "Precio a consultar") : "Muy pronto"}</span>
       </a>`;
     }
     const consultar = soloConsulta(p);
@@ -342,7 +342,7 @@
       const ps = CAT.products.filter((p) => p.collection === c.handle)
         .sort((a, b) => productAvailable(b) - productAvailable(a));
       return `<section class="col-${esc(c.modo || "venta")}">
-        <div class="colhead"><div>${c.modo === "proximamente" ? `<span class="pill">Próximamente</span>` : c.modo === "cotizar" ? `<span class="pill">Precio a consultar</span>` : ""}<h2>${esc(c.title)}</h2><p>${esc(c.description)}</p></div>
+        <div class="colhead"><div>${c.modo === "proximamente" ? `<span class="pill">Próximamente</span>` : c.modo === "cotizar" ? `<span class="pill">${c.handle === "originals" ? "Envío gratis · Por coordinar" : "Precio a consultar"}</span>` : ""}<h2>${esc(c.title)}</h2><p>${esc(c.description)}</p></div>
           ${colHandle === c.handle ? "" : `<a class="tab" href="${rutaColeccion(c)}">Ver todo</a>`}</div>
         <div class="grid">${ps.map(card).join("")}</div></section>`;
     }).join("");
@@ -391,13 +391,13 @@
         <div class="info">
           <p class="eyebrow">${esc(col ? col.title : "")}</p>
           <h1>${esc(prettyTitle(focoPrints ? p.title.replace(/^Fine Art Print\s*[-–—:]\s*/i, "") : p.title))}</h1>
-          ${m === "cotizar" ? `<span class="price">Precio a consultar</span>
+          ${m === "cotizar" ? `<span class="price">${p.collection === "originals" ? clp(minPrice(p)) : "Precio a consultar"}</span>
           <span class="stock">Pieza única · firmada · certificado de autenticidad</span>
           <div class="buy">
-            <a class="btn" href="${WA(`Hola PEW1, me interesa la obra original «${prettyTitle(p.title)}». ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+            <a class="btn" href="${WA(`Hola PEW1, me interesa la obra original «${prettyTitle(p.title)}». Quiero confirmar disponibilidad y coordinar la compra y el envío. ¿Qué datos necesitas para coordinar la entrega?`)}" target="_blank" rel="noopener">Coordinar compra por WhatsApp</a>
             <a class="btn ghost" href="mailto:contactosark@icloud.com?subject=${encodeURIComponent("Obra original: " + prettyTitle(p.title))}">Escribir por correo</a>
           </div>
-          <p class="note">Te respondo con el valor, opciones de pago y el despacho o retiro de la obra. ¿Buscas algo más accesible? Mira los <a href="#/c/fine-art-print">fine art prints</a> de esta serie.</p>`
+          <p class="note">Envío gratis en Chile y al extranjero. Coordinamos el embalaje y la entrega según destino. También puedes coordinar el retiro en el taller. ¿Buscas algo más accesible? Mira los <a href="#/c/fine-art-print">fine art prints</a> de esta serie.</p>`
           : m === "proximamente" ? `<span class="price">Próximamente</span>
           <span class="stock">Estamos preparando la nueva colección de ropa PEW1.</span>
           <div class="buy"><a class="btn" href="${WA(`Hola PEW1, avísame cuando esté disponible «${prettyTitle(p.title)}».`)}" target="_blank" rel="noopener">Avísame cuando llegue</a></div>`
@@ -620,7 +620,7 @@
   const PAGES = {
     despacho: ["Despacho", `<p>Despachamos a todo Chile mediante courier. El envío cuesta ${clp(ENVIO.chile)} y es <b>gratis en compras desde ${clp(ENVIO.gratisDesde)}</b>.</p>
       <!--NAVIDAD_DESPACHO-->
-      <p>Las <b>obras originales</b> se cotizan directamente con el artista: el embalaje y despacho se coordinan a medida, o puedes retirarla en el taller.</p>
+      <p>Para las <b>obras originales de Animal Interior</b>, el despacho es gratis en Chile y al extranjero; coordínalo con el artista. También se puede coordinar el retiro en el taller. El envío de estas obras no se calcula en el carrito.</p>
       <p>Para envíos fuera de Chile, escríbenos por WhatsApp antes de comprar.</p>`],
     cambios: ["Cambios y devoluciones", `<p>Tienes derecho a retracto dentro de los <b>10 días</b> siguientes a la recepción del producto, conforme a la Ley 19.496, siempre que esté sin uso y en su empaque original.</p>
       <p>Las prendas pueden cambiarse por otra talla dentro de 10 días (el envío del cambio es por cuenta del cliente). Las prendas personalizadas, por ser hechas a pedido, no tienen cambio salvo falla.</p>
@@ -679,7 +679,7 @@
     } catch (e) { /* sin conexión al servidor: se muestra el catálogo tal cual */ }
   }
 
-  fetch("catalogo.json?v=acuarelas-direct-v2", { cache: "no-cache" })
+  fetch("catalogo.json?v=animal1200-v2", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;
