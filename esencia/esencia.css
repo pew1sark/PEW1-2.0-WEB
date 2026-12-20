@@ -1,0 +1,55 @@
+:root{--bg:#060709;--panel:#0B0D12;--panel2:#12151C;--ink:#F5F4F0;--muted:#9A9A95;--faint:#6E6E69;
+  --line:rgba(245,244,240,.12);--accent:#FF7A00;--gold:#F2C36B;--ok:#3BB273;--bad:#E5484D;
+  --display:'Archivo Black',sans-serif;--body:'Montserrat',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1a1e34 0,transparent 70%),var(--bg);color:var(--ink);
+  font:400 15px/1.6 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}button{font:inherit;cursor:pointer}img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px clamp(16px,4vw,48px);
+  background:rgba(6,7,9,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .brand img{height:26px;width:auto}
+.top nav{display:flex;gap:20px;margin-right:auto}
+.top nav a{text-decoration:none;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.top nav a[aria-current="page"],.top nav a:hover{color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 80px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.lead{color:var(--muted);max-width:620px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.paso{text-align:center}.paso b{display:block;font-family:var(--display);font-size:42px;line-height:1}
+.paso span{display:block;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:600;margin:6px 0}
+.paso p{margin:0;color:var(--muted);font-size:14px}
+.paso.dest{border-color:var(--accent)}.paso.dest b{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;
+  background:var(--accent);color:#000;font-weight:700;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.oro{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+.form{display:grid;gap:14px;max-width:460px}
+.form label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.form input,.form textarea,.form select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;font:inherit}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.codigo{letter-spacing:.5em;font-size:22px;text-align:center}
+.check{display:flex!important;grid-template-columns:none!important;gap:10px;align-items:flex-start;color:var(--ink)!important}
+.msg{margin:12px 0 0;font-size:14px}.msg.bad{color:#ff8f92}.msg.ok{color:#7ee0a6}
+.saldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.saldo .num{font-family:var(--display);font-size:64px;line-height:1;display:flex;align-items:center;gap:12px}
+.saldo .num .chispa{color:var(--gold);font-size:34px}
+.barra{height:12px;border-radius:99px;background:#22252e;margin:18px 0 8px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.muted{color:var(--muted)}.faint{color:var(--faint);font-size:13px}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lista .mas{color:var(--ok);font-weight:700}.lista .menos{color:#ff8f92;font-weight:700}.lista .pend{color:var(--gold);font-weight:700}
+.obras{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:20px}
+.obra{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.obra img{aspect-ratio:4/3;object-fit:cover;width:100%}
+.obra div{padding:14px 16px 16px;display:grid;gap:6px}
+.obra .pie{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.obra .costo{color:var(--gold);font-weight:700}
+.seccion{margin-top:36px}
+.reglas li{margin:8px 0;color:var(--muted)}.reglas b{color:var(--ink)}
+.prueba{background:#3a2a10;color:#ffd79a;border-bottom:1px solid #6a4b1c;text-align:center;padding:8px;font-size:13px}
+@media(max-width:640px){.grid3{grid-template-columns:1fr}.form .two{grid-template-columns:1fr}.saldo .num{font-size:52px}}
