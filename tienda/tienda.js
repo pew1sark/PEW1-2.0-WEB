@@ -367,6 +367,7 @@
       : hijos?.length ? `<nav class="tabs" aria-label="Tipos de obras originales">${hijos.map((c) => `<a class="tab" href="${rutaColeccion(c)}">${esc(c.title)} ↗</a>`).join("")}</nav>` : "";
     const tabs = `<nav class="tabs" aria-label="Colecciones">
       <a class="tab" href="#/" aria-current="${!colHandle}">Todo</a>
+      <a class="tab" href="materiales.html">Materiales de arte ↗</a>
       ${cols.filter(c=>!c.parent).map((c) => `<a class="tab" href="${rutaColeccion(c)}" aria-current="${c.handle === colHandle || c.handle === actual?.parent}">${esc(c.title)}</a>`).join("")}
     </nav>`;
     const sections = shown.map((c) => {
