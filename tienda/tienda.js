@@ -378,7 +378,7 @@
         <div class="grid">${ps.map(card).join("")}</div></section>`;
     }).join("");
     app.innerHTML = `<div class="hero"><p class="eyebrow">Tienda oficial</p><h1>${colHandle ? esc(shown[0] ? shown[0].title : "Tienda") : "Arte para llevar"}</h1>
-      <p>Obras originales, acuarelas, fine art prints y coleccionables de Nicolás Sark «PEW1». Compra online en Chile. <a href="#/info/despacho">Envío internacional gratis en obras originales; otros productos por coordinar.</a></p></div>
+      <p>Obras de Nicolás Sark «PEW1», prints, coleccionables y accesorios. Compra online en Chile. <a href="#/info/despacho">Envío internacional gratis en obras originales; otros productos por coordinar.</a></p></div>
       ${tabs}${subnav}${sections || `<p class="empty">No encontramos esa colección.</p>`}${colHandle ? "" : streetwearTeaser()}`;
     document.title = (colHandle && shown[0] ? shown[0].title + " | " : "") + "Tienda | SARK · PEW1";
   }
@@ -862,7 +862,7 @@
     if (app.querySelector("[data-int-mount]")) montarInternacional();
     else if (refrescarFicha) refrescarFicha();
   });
-  fetch("catalogo.json?v=animal-direct-v1", { cache: "no-cache" })
+  fetch("catalogo.json?v=locs-v1", { cache: "no-cache" })
     .then((r) => r.json())
     .then(async (c) => {
       CAT = c;

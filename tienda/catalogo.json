@@ -40,6 +40,12 @@
    "modo": "venta"
   },
   {
+   "handle": "accesorios",
+   "title": "Accesorios",
+   "description": "Gafas de sol Locs · Despacho en Chile $4.990. Envío gratis desde $50.000.",
+   "modo": "venta"
+  },
+  {
    "handle": "pew1-street-wear",
    "title": "PEW1 Street Wear",
    "description": "Ropa urbana con las obras de la serie.",
@@ -3175,6 +3181,306 @@
      "price": 19990,
      "compareAt": null,
      "stock": null,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-01",
+   "handle": "locs-01",
+   "title": "Gafas Locs · Diseño 01",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro cuadrado con detalle dorado en el frente y logo metálico en las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-01.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-01-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-01",
+     "price": 27990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-02",
+   "handle": "locs-02",
+   "title": "Gafas Locs · Diseño 02",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro de línea recta con placa metálica en forma de L en las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-02.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-02-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-02",
+     "price": 29990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-03",
+   "handle": "locs-03",
+   "title": "Gafas Locs · Diseño 03",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro grueso con patillas anchas y emblema Locs dorado en relieve. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-03.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-03-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-03",
+     "price": 34990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-04",
+   "handle": "locs-04",
+   "title": "Gafas Locs · Diseño 04",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro envolvente con patillas lisas y logo plateado. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-04.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-04-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-04",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-05",
+   "handle": "locs-05",
+   "title": "Gafas Locs · Diseño 05",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro envolvente con estampado de bandana en burdeos y blanco en las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-05.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-05-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-05",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-06",
+   "handle": "locs-06",
+   "title": "Gafas Locs · Diseño 06",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro envolvente con estampado de bandana en azul marino y blanco en las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-06.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-06-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-06",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-07",
+   "handle": "locs-07",
+   "title": "Gafas Locs · Diseño 07",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro envolvente con estampado de bandana en negro y blanco en las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-07.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-07-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-07",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-08",
+   "handle": "locs-08",
+   "title": "Gafas Locs · Diseño 08",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco blanco envolvente con estampado de bandana en blanco y negro en las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-08.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-08-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-08",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-09",
+   "handle": "locs-09",
+   "title": "Gafas Locs · Diseño 09",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro envolvente con patillas lisas y logo dorado. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-09.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-09-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-09",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
+     "image": null,
+     "grams": 0
+    }
+   ]
+  },
+  {
+   "id": "locs-10",
+   "handle": "locs-10",
+   "title": "Gafas Locs · Diseño 10",
+   "collection": "accesorios",
+   "type": "Gafas de sol",
+   "tags": [
+    "Locs",
+    "Gafas de sol"
+   ],
+   "description": "Marco negro envolvente con logo plateado y textura en el interior de las patillas. Lentes oscuros.\nImagen referencial.",
+   "options": [],
+   "images": [
+    "img/locs-10.webp"
+   ],
+   "shipping": "normal",
+   "variants": [
+    {
+     "id": "locs-10-u",
+     "title": "",
+     "options": [],
+     "sku": "LOCS-10",
+     "price": 19990,
+     "compareAt": null,
+     "stock": 1,
      "image": null,
      "grams": 0
     }

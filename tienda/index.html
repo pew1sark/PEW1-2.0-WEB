@@ -57,6 +57,11 @@ body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-
 body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"]) .colhead h2{color:#ffcf92}
 @media(max-width:550px){body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-art-print-"]) .grid{gap:14px}}
 </style>
+<style>
+.card[href^="#/p/locs-"] .ph {aspect-ratio: 3/2}
+img[src*="img/locs-"] {background:#fff4e9}
+.card .ph img[src*="img/locs-"], .line img[src*="img/locs-"], .related-cover img[src*="img/locs-"] {object-fit:contain}
+</style>
 </head>
 <body>
 <header class="top">
@@ -134,7 +139,7 @@ body:has(#navidad-express:not([hidden])) main section:has(.card[href^="#/p/fine-
 <script src="config.js?v=20261217a"></script>
 <script src="moneda.js?v=paypal-originales-v2"></script>
 <script src="internacional.js?v=paypal-mundial-v1"></script>
-<script src="tienda.js?v=obras-v2"></script>
+<script src="tienda.js?v=locs-v1"></script>
 <script src="/assets/extras-compras.js?v=20261219compras1"></script>
 </body>
 </html>
