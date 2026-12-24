@@ -93,8 +93,8 @@ em{color:var(--orange)}
 .h2-bar .stats b{font:600 clamp(26px,2.6vw,36px)/1 var(--title);color:#fff}
 .h2-bar .stats span{font:500 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .h2-nav{display:flex;align-items:center;gap:14px}
-.h2-nav button{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;font:400 22px/1 var(--body);transition:background .25s,color .25s}
-.h2-nav button:hover{background:#fff;color:#000}
+.h2-nav>button{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;font:400 22px/1 var(--body);transition:background .25s,color .25s}
+.h2-nav>button:hover{background:#fff;color:#000}
 .h2-dots{display:flex;gap:8px}
 .h2-dots button{width:34px;height:3px;padding:0;border:0;background:rgba(255,255,255,.35);cursor:pointer;position:relative;overflow:hidden}
 .h2-dots button::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:0 50%}
@@ -107,7 +107,7 @@ em{color:var(--orange)}
   .h2-text{bottom:150px}
   .h2-cta .btn{padding:15px 20px;font-size:12px}
   .h2-bar{flex-direction:column;align-items:flex-start;gap:18px;bottom:22px;right:var(--pad)}
-  .h2-nav button{width:38px;height:38px}
+  .h2-nav>button{width:38px;height:38px}
   .h2-dots button{width:22px}
 }
 @media (prefers-reduced-motion:reduce){.h2-slide img,.h2-slide.on img{transform:none;transition:none}.h2-dots button::after{transition:none!important}}
