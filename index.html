@@ -25,9 +25,11 @@
 <link rel="icon" href="/assets/pewi-icon-white.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/landing-menu.css?v=20261219menu1">
 <link rel="stylesheet" href="/assets/extras-compras.css?v=20261219compras1">
+<link rel="stylesheet" href="/assets/rediseno.css?v=20261224galeria1">
+<link rel="preload" as="image" href="/assets/rd/hero-hero.jpg">
 <link rel="preload" as="image" href="/assets/loader/house.png" media="(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">
@@ -111,37 +113,83 @@
 
 <main>
 
-<!-- ================= HERO ================= -->
-<section class="hero" id="inicio">
-  <div class="hero-text">
-    <p class="chip" data-reveal><span class="dot"></span>Obra original · Murales · Arte urbano</p>
-    <h1 class="hero-title" data-split>El ser humano y <em>lo salvaje,</em> una sola imagen.</h1>
-    <p class="hero-sub" data-reveal style="--d:.5s">Pinturas únicas en acrílico, murales y graffiti hechos a mano desde Chile. <b>Nicolás Sark «PEW1»</b></p>
-    <div class="hero-cta" data-reveal style="--d:.65s">
-      <a class="btn" href="#obras">Ver obras originales</a>
-      <a class="btn ghost" href="#portafolio">Portafolio</a>
-      <a class="btn ghost artist-cta" href="#artista">Conoce al artista <span aria-hidden="true">↓</span></a>
+<!-- ================= HERO: fotos a pantalla completa ================= -->
+<section class="hero2" id="inicio" data-hero2 aria-roledescription="carrusel" aria-label="Lo destacado de PEW1">
+  <article class="h2-slide on" style="--fp:50% 45%">
+    <img src="/assets/rd/hero-hero.jpg" alt="Obras de la serie Animal Interior colgadas en una sala de galería" fetchpriority="high" decoding="async">
+    <div class="h2-text">
+      <p class="h2-eyebrow">Obra original · Murales · Arte urbano</p>
+      <h1 class="h2-title">El ser humano y <em>lo salvaje,</em> una sola imagen.</h1>
+      <p class="h2-sub">Pinturas únicas en acrílico, murales y graffiti hechos a mano desde Chile. <b>Nicolás Sark «PEW1»</b></p>
+      <div class="h2-cta"><a class="btn" href="#obras">Ver obras originales</a><a class="btn ghost" href="#artista">Conoce al artista</a></div>
     </div>
-    <ul class="stats" data-reveal style="--d:.8s">
+  </article>
+  <article class="h2-slide" style="--fp:50% 60%">
+    <img data-src="/assets/rd/hero-murales.jpg" alt="Nicolás Sark sentado frente a su mural de águila y puma en Pamplona, Colombia" decoding="async">
+    <div class="h2-text">
+      <p class="h2-eyebrow">Portafolio</p>
+      <p class="h2-title" role="heading" aria-level="2">Paredes que cuentan historias</p>
+      <p class="h2-sub">Fauna latinoamericana, iconografía ancestral y cultura urbana. Murales pintados en encuentros internacionales, comunidades indígenas, barrios y comercios.</p>
+      <div class="h2-cta"><a class="btn" href="#portafolio">Portafolio</a><a class="btn ghost" href="#ruta">Ruta por Latinoamérica</a></div>
+    </div>
+  </article>
+  <article class="h2-slide" style="--fp:50% 50%">
+    <img data-src="/assets/rd/hero-prints.jpg" alt="Fine art prints de la serie Animal Interior" decoding="async">
+    <div class="h2-text">
+      <p class="h2-eyebrow">Fine Art Print · Edición limitada</p>
+      <p class="h2-title" role="heading" aria-level="2">La obra, en papel</p>
+      <p class="h2-sub">Impresión fine art en papel de algodón, con margen blanco, numerada y firmada.</p>
+      <div class="h2-cta"><a class="btn" href="/tienda/#/c/fine-art-print">Ver todos los prints</a><a class="btn ghost" href="#prints">Fine Art Prints</a></div>
+    </div>
+  </article>
+  <article class="h2-slide" style="--fp:50% 55%">
+    <img data-src="/assets/rd/hero-a-pedido.jpg" alt="Mural del pueblo Shipibo-Konibo en Pucallpa, Perú" decoding="async">
+    <div class="h2-text">
+      <p class="h2-eyebrow">A pedido</p>
+      <p class="h2-title" role="heading" aria-level="2">Transforma tu espacio</p>
+      <p class="h2-sub">Murales para casas, comercios, empresas y espacios públicos, y obras a pedido.</p>
+      <div class="h2-cta"><a class="btn" href="#murales">Murales a pedido</a><a class="btn ghost" href="https://wa.me/56935733021" target="_blank" rel="noopener">WhatsApp</a></div>
+    </div>
+  </article>
+  <article class="h2-slide" style="--fp:50% 28%">
+    <img data-src="/assets/rd/hero-tienda.jpg" alt="Dos personas con poleras PEW1 en el estudio" decoding="async">
+    <div class="h2-text">
+      <p class="h2-eyebrow">Tienda online</p>
+      <p class="h2-title" role="heading" aria-level="2">Arte para vivirlo.</p>
+      <p class="h2-sub">Obras originales, fine art prints, posters, stickers, postales y tazones. Compra segura con Mercado Pago.</p>
+      <div class="h2-cta"><a class="btn" href="/tienda/">Tienda</a><a class="btn ghost" href="/animal-interior/">Serie Animal Interior</a></div>
+    </div>
+  </article>
+  <div class="h2-bar">
+    <ul class="stats">
       <li><b data-count="8" data-prefix="+">+8</b><span>años</span></li>
       <li><b data-count="5">5</b><span>países</span></li>
       <li><b data-count="16">16</b><span>proyectos</span></li>
     </ul>
-  </div>
-  <div class="hero-stage" data-hero-stage>
-    <div class="stage" data-stage role="region" aria-roledescription="carrusel" aria-label="Obras de la serie Animal Interior">
-      <figure class="st" data-pos="0" style="--ar:.849"><img src="/assets/obras/rugido-original-paint.jpg?v=2" alt="Rugido, obra I de la serie Animal Interior"></figure>
-    </div>
-    <div class="stage-cap">
-      <div class="cap" data-stage-cap aria-live="polite"><span class="n">N.º I · Animal Interior</span><h3>Rugido</h3><p>Acrílico sobre tela · 130 × 100 cm</p></div>
-      <div class="stage-nav">
-        <button type="button" data-stage-prev aria-label="Obra anterior">‹</button>
-        <div class="stage-dots" data-stage-dots></div>
-        <button type="button" data-stage-next aria-label="Obra siguiente">›</button>
-      </div>
+    <div class="h2-nav">
+      <button type="button" data-h2-prev aria-label="Foto anterior">‹</button>
+      <div class="h2-dots" data-h2-dots></div>
+      <button type="button" data-h2-next aria-label="Foto siguiente">›</button>
     </div>
   </div>
-  <a class="scroll-hint" href="#obras" aria-label="Bajar"><span></span></a>
+</section>
+
+<!-- ================= ACCESOS: toda la web en un mosaico ================= -->
+<section class="access" aria-labelledby="explora-titulo">
+  <div class="access-in">
+    <div class="rd-head">
+      <p class="eyebrow">Obras · Prints · Murales · Tienda</p>
+      <h2 id="explora-titulo" data-static-heading>Explora PEW1</h2>
+    </div>
+    <div class="access-grid">
+      <a class="access-tile" href="#obras" style="--fp:50% 30%"><img src="/assets/rd/acceso-obras.jpg" alt="" loading="lazy" decoding="async"><span><b>Obras originales</b><small>Acrílico sobre tela</small></span></a>
+      <a class="access-tile" href="#prints"><img src="/assets/rd/acceso-prints.jpg" alt="" loading="lazy" decoding="async"><span><b>Fine Art Prints</b><small>Edición limitada</small></span></a>
+      <a class="access-tile" href="#portafolio"><img src="/assets/rd/acceso-portafolio.jpg" alt="" loading="lazy" decoding="async"><span><b>Portafolio</b><small>Murales y graffiti</small></span></a>
+      <a class="access-tile" href="/animal-interior/" style="--fp:50% 30%"><img src="/assets/rd/acceso-animal-interior.jpg" alt="" loading="lazy" decoding="async"><span><b>Animal Interior</b><small>La serie completa</small></span></a>
+      <a class="access-tile" href="/tienda/" style="--fp:50% 22%"><img src="/assets/rd/acceso-tienda.jpg" alt="" loading="lazy" decoding="async"><span><b>Tienda</b><small>Compra online</small></span></a>
+      <a class="access-tile" href="#murales"><img src="/assets/rd/acceso-murales.jpg" alt="" loading="lazy" decoding="async"><span><b>Murales a pedido</b><small>Cotiza tu muro</small></span></a>
+    </div>
+  </div>
 </section>
 
 <div class="marquee" aria-hidden="true">
@@ -356,5 +404,6 @@
 <script src="/assets/aerosol-bg.js?v=20261216c"></script>
 <script src="/assets/landing-menu.js?v=animal-direct-v1"></script>
 <script src="/assets/extras-compras.js?v=20261219compras1"></script>
+<script src="/assets/rediseno.js?v=20261224galeria1"></script>
 </body>
 </html>

@@ -1,0 +1,40 @@
+/* PEW1 — rediseño "galería" para la tienda: fondo blanco para que las obras luzcan.
+   Solo cambia colores y formas; el carrito, los precios y el pago no se tocan. */
+:root{
+  --bg:#ffffff; --panel:#f2f2f0; --panel2:#ffffff; --ink:#121214; --muted:#5c5c58; --faint:#8b8b86;
+  --line:rgba(18,18,20,.13); --accent:#FF7A00;
+  --body:'Barlow',system-ui,sans-serif; --display:'Barlow',system-ui,sans-serif;
+}
+body{background:#fff;color:var(--ink)}
+h1,h2,h3{font-weight:600;letter-spacing:-.005em}
+.hero h1,.print-head h1,.colhead h2{text-transform:uppercase;font-weight:500}
+
+/* barra superior blanca */
+.top{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.brand img{filter:invert(1)}
+.topnav a{color:var(--ink);opacity:.8;font-weight:500}
+.topnav a:hover{opacity:1}
+.cartbtn{border-radius:0;border-color:var(--ink);font-weight:600}
+.cartbtn .count{border-radius:0}
+
+/* textos que eran claros sobre negro */
+.tab[aria-current="true"],.chip[aria-pressed="true"],.badge.sold,.toast{color:#fff}
+.toast a{color:#fff}
+.print-intro{color:var(--muted)}
+.fx-control select{background:#fff;color:var(--ink);color-scheme:light}
+
+/* formas cuadradas, como cartela de galería */
+.tab,.chip,.cupon button{border-radius:0}
+.card .ph,.gallery .main,.thumbs button,.line img{border-radius:0}
+.summary,.checkout-main .form,.checkout-coordinar,[data-int-review]{border-radius:0;background:var(--panel)}
+.form input,.form select,.form textarea{border-radius:0;background:#fff;color:var(--ink);color-scheme:light}
+.card h3,.card .t{text-transform:uppercase;letter-spacing:.02em}
+
+/* la ficha y las tarjetas de obra sobre blanco puro */
+.card .ph{background:#f2f2f0}
+.gallery .main{background:#f2f2f0}
+
+/* franjas oscuras que quedan como acento (aviso de envío, especial de Navidad y teaser de ropa) */
+.envio-aviso{background:#0c0c0e;color:#fff;border-bottom:0}
+.navidad-express{border-radius:0}
+.streetwear-teaser{border-radius:0}
