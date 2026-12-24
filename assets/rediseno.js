@@ -9,7 +9,8 @@
   const nav = $("[data-nav]"), hero = $("[data-hero2]");
   const paintNav = () => {
     if (!nav) return;
-    const limit = hero ? Math.max(40, hero.offsetHeight - nav.offsetHeight - 10) : 0;
+    const bar = hero && hero.querySelector(".h2-bar");
+    const limit = hero ? Math.max(40, hero.offsetHeight - nav.offsetHeight - (bar ? bar.offsetHeight + 24 : 0) - 10) : 0;
     nav.classList.toggle("solid", !hero || scrollY > limit);
   };
   addEventListener("scroll", paintNav, { passive: true });
