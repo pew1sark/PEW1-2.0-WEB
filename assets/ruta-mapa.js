@@ -1,6 +1,6 @@
 /* PEW1 — sección Ruta: mapa interactivo con cada parada, su mural y su encuentro.
    Datos en /data/ruta.json. Mapa con Leaflet (copia local en /assets/vendor/leaflet/)
-   y teselas de CARTO / OpenStreetMap. Si el mapa no carga, la tarjeta y la cronología
+   y teselas de OpenStreetMap. Si el mapa no carga, la tarjeta y la cronología
    siguen funcionando. */
 (() => {
   "use strict";
@@ -60,7 +60,7 @@
 
   /* ---------- filtro por país ---------- */
   function buildPills() {
-    const count = (p) => stops.filter((s) => p === "Todos" || s.pais === p).reduce((n, s) => n + s.eventos.length, 0);
+    const count = (p) => { const k = new Set(); stops.forEach((s) => { if (p === "Todos" || s.pais === p) s.eventos.forEach((e) => k.add(e.anio + "|" + e.nombre)); }); return k.size; };
     const box = $("[data-rt-pills]");
     box.innerHTML = ["Todos"].concat(PAISES).map((p) => `<button type="button" data-p="${p}" aria-pressed="${p === "Todos"}">${p}<small>${count(p)}</small></button>`).join("");
     box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; stop(); setPais(b.dataset.p); });
@@ -226,8 +226,8 @@
     const el = $("[data-rt-map]");
     map = L.map(el, { zoomControl: false, scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 3, maxZoom: 13, worldCopyJump: false, maxBounds: [[-62, -120], [22, -20]], maxBoundsViscosity: 0.8, tap: true, dragging: true });
     L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(map);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd", maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
     }).addTo(map);
     map.attributionControl.setPrefix(false);
     map.fitBounds(L.latLngBounds(stops.map((s) => [s.lat, s.lon])), Object.assign(boundsOpts(5), { animate: false }));
