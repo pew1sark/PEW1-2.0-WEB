@@ -72,6 +72,12 @@ em{color:var(--orange)}
 .h2-slide.on{opacity:1;visibility:visible;transition:opacity 1.1s var(--soft),visibility 0s}
 .h2-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fp,50% 50%);transform:scale(1.06)}
 .h2-slide.on img{transform:scale(1);transition:transform 7.5s linear}
+/* obra vertical: se muestra completa, colgada sobre muro oscuro, sin recortar */
+.h2-slide.fit{background:radial-gradient(ellipse at 72% 45%,#2a2a2e 0%,#151517 55%,#0c0c0e 100%)}
+.h2-slide.fit img{left:auto;right:clamp(24px,7vw,140px);top:clamp(96px,13vh,140px);bottom:clamp(110px,15vh,160px);width:auto;height:auto;max-width:42vw;max-height:calc(100% - clamp(96px,13vh,140px) - clamp(110px,15vh,160px));margin:auto 0;object-fit:contain;box-shadow:0 30px 70px rgba(0,0,0,.55);transform:none}
+.h2-slide.fit.on img{transform:none}
+.h2-slide.fit::after{background:linear-gradient(90deg,rgba(8,8,10,.55) 0%,rgba(8,8,10,.1) 50%,transparent 100%)}
+@media (max-width:760px){.h2-slide.fit img{right:0;left:0;margin:0 auto;top:80px;bottom:auto;max-width:72vw;max-height:34vh}}
 .h2-slide::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,rgba(8,8,10,.78) 0%,rgba(8,8,10,.42) 46%,rgba(8,8,10,.12) 100%),linear-gradient(0deg,rgba(8,8,10,.55),transparent 38%)}
 .h2-text{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:clamp(120px,19vh,190px);max-width:720px}
