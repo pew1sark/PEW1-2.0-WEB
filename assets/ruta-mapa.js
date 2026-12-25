@@ -1,5 +1,6 @@
 /* PEW1 — sección Ruta: mapa interactivo con cada parada, su mural y su encuentro.
-   Datos en /data/ruta.json. Mapa con Leaflet (copia local en /assets/vendor/leaflet/)
+   Datos: primero la ruta publicada desde ANIMA STUDIO (bucket público «ruta» del
+   Supabase de la tienda); si no existe o falla, /data/ruta.json del repo. Mapa con Leaflet (copia local en /assets/vendor/leaflet/)
    y teselas de OpenStreetMap. Si el mapa no carga, la tarjeta y la cronología
    siguen funcionando. */
 (() => {
@@ -11,17 +12,30 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const QUIET = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const WIDE = () => matchMedia("(min-width: 961px)").matches;
-  const PAISES = ["Chile", "Argentina", "Brasil", "Perú", "Colombia"];
+  const PAISES_BASE = ["Chile", "Argentina", "Brasil", "Perú", "Colombia"];
+  let PAISES = PAISES_BASE.slice();
   const pad2 = (n) => String(n).padStart(2, "0");
-  const photo = (img, sm) => `/assets/portafolio/${sm ? "sm/" : ""}${img}.jpg`;
+  const CONSOLA = "https://sraphjbllkxhuuzydfkb.supabase.co/storage/v1/object/public/ruta/";
+  // Foto del portafolio (nombre) o foto subida desde STUDIO (dirección del bucket «ruta»).
+  const photo = (img, sm) => (String(img).indexOf(CONSOLA + "fotos/") === 0
+    ? (sm ? String(img).replace(/\.jpg$/, "-sm.jpg") : String(img))
+    : `/assets/portafolio/${sm ? "sm/" : ""}${img}.jpg`);
+  const httpsOnly = (u) => (/^https:\/\//i.test(String(u || "")) ? String(u) : "");
 
   let D, stops = [], order = [], cur = -1, curEv = 0, pais = "Todos";
   let map = null, L = null, markers = {}, arcs = {}, playing = false, timer = 0, picked = false;
 
-  fetch("/data/ruta.json", { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { root.classList.add("rt-off"); });
+  const valida = (d) => d && Array.isArray(d.paradas) && d.paradas.length && d.casa;
+  const local = () => fetch("/data/ruta.json", { cache: "no-cache" }).then((r) => r.json());
+  fetch(CONSOLA + "ruta.json?m=" + Math.floor(Date.now() / 60000), { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((d) => (valida(d) ? d : local()))
+    .then(init).catch(() => { root.classList.add("rt-off"); });
 
   function init(data) {
     D = data;
+    const extra = [...new Set(data.paradas.map((p) => p.pais))].filter((p) => !PAISES_BASE.includes(p));
+    PAISES = PAISES_BASE.filter((p) => data.paradas.some((x) => x.pais === p)).concat(extra);
     stops = data.paradas.map((p) => {
       const ev = p.eventos.slice().sort((a, b) => a.anio - b.anio);
       const fotos = (p.fotos || []).slice();
@@ -61,7 +75,7 @@
   function buildPills() {
     const count = (p) => { const k = new Set(); stops.forEach((s) => { if (p === "Todos" || s.pais === p) s.eventos.forEach((e) => k.add(e.anio + "|" + e.nombre)); }); return k.size; };
     const box = $("[data-rt-pills]");
-    box.innerHTML = ["Todos"].concat(PAISES).map((p) => `<button type="button" data-p="${p}" aria-pressed="${p === "Todos"}">${p}<small>${count(p)}</small></button>`).join("");
+    box.innerHTML = ["Todos"].concat(PAISES).map((p) => `<button type="button" data-p="${esc(p)}" aria-pressed="${p === "Todos"}">${esc(p)}<small>${count(p)}</small></button>`).join("");
     box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; stop(); setPais(b.dataset.p); });
   }
   function setPais(p) {
@@ -84,7 +98,9 @@
     (D.enLinea || []).forEach((e) => list.push({ e, online: true }));
     list.sort((a, b) => a.e.anio - b.e.anio);
     $("[data-rt-line]").innerHTML = list.map((x) => x.online
-      ? `<li class="online"><span class="y">${x.e.anio}</span><span class="e">${esc(x.e.nombre)}</span><span class="c">En línea · ${esc(x.e.pais)}</span></li>`
+      ? (httpsOnly(x.e.enlace)
+        ? `<li class="online"><a href="${esc(httpsOnly(x.e.enlace))}" target="_blank" rel="noopener"><span class="y">${x.e.anio}</span><span class="e">${esc(x.e.nombre)}</span><span class="c">En línea · ${esc(x.e.pais)}</span></a></li>`
+        : `<li class="online"><span class="y">${x.e.anio}</span><span class="e">${esc(x.e.nombre)}</span><span class="c">En línea · ${esc(x.e.pais)}</span></li>`)
       : `<li data-s="${x.si}" data-e="${x.ei}"><button type="button"><span class="y">${x.e.anio}</span><span class="e">${esc(x.e.nombre)}</span><span class="c">${esc(x.s.region || x.s.ciudad)} · ${esc(x.s.pais)}</span></button></li>`).join("");
     $("[data-rt-line]").addEventListener("click", (ev) => {
       const li = ev.target.closest("li[data-s]"); if (!li) return;
@@ -133,7 +149,7 @@
         ${f ? "" : `<p class="rt-note">Foto del mural en camino.</p>`}
         <div class="rt-actions">
           ${f ? `<button type="button" class="btn" data-rt-open="${esc(f.img)}">Ver mural</button>` : ""}
-          ${e.enlace ? `<a class="btn ghost" href="${esc(e.enlace)}" target="_blank" rel="noopener">Ver evento</a>` : ""}
+          ${httpsOnly(e.enlace) ? `<a class="btn ghost" href="${esc(httpsOnly(e.enlace))}" target="_blank" rel="noopener">Ver evento</a>` : ""}
           <a class="btn ghost" href="${gm}" target="_blank" rel="noopener">Cómo llegar</a>
         </div>
       </div>`;
