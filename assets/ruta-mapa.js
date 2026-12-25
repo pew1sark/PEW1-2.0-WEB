@@ -223,7 +223,7 @@
     L = Leaf;
     const el = $("[data-rt-map]");
     map = L.map(el, { zoomControl: false, scrollWheelZoom: false, zoomSnap: 1, minZoom: 3, maxZoom: 13, worldCopyJump: false, maxBounds: [[-62, -120], [22, -20]], maxBoundsViscosity: 0.8, tap: true, dragging: true });
-    L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(map);
+    L.control.zoom({ position: "topright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(map);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
     }).addTo(map);
