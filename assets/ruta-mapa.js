@@ -156,7 +156,7 @@
   function play() {
     playing = true; const b = $("[data-rt-play]"); b.setAttribute("aria-pressed", "true"); b.firstElementChild.textContent = "Pausar recorrido";
     const k = order.indexOf(cur);
-    if (k === order.length - 1 || k < 0) select(order[0]); else step(1);
+    if (!picked || k === order.length - 1 || k < 0) select(order[0]); else step(1);
     timer = setInterval(() => { if (order.indexOf(cur) === order.length - 1) { stop(); return; } step(1); }, QUIET ? 5000 : 4200);
   }
   function stop() {
