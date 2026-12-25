@@ -293,7 +293,7 @@
     g.addEventListener("keydown", (e) => { const t = e.target.closest(".tile"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLb(+t.dataset.i); } });
 
     // --- ruta ---
-    buildRuta(pf.ruta);
+    if ($("[data-map]")) buildRuta(pf.ruta); // el mapa nuevo vive en ruta-mapa.js
     layout();
   });
 

@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="/assets/landing-menu.css?v=20261219menu1">
 <link rel="stylesheet" href="/assets/extras-compras.css?v=20261219compras1">
 <link rel="stylesheet" href="/assets/rediseno.css?v=20261225fotos1">
+<link rel="stylesheet" href="/assets/ruta-mapa.css?v=20261225ruta1">
 <link rel="preload" as="image" href="/assets/rd/hero-obra-rugido.jpg">
 <link rel="preload" as="image" href="/assets/loader/house.png" media="(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
 <script>document.documentElement.classList.add("js")</script>
@@ -284,17 +285,26 @@
   <div class="section-head" data-reveal>
     <p class="eyebrow">// Ruta por Latinoamérica</p>
     <h2>5 países, una misma pared</h2>
-    <p class="lead">Desde 2016, encuentros de muralismo y festivales de graffiti de Mendoza a la Amazonía. Toca un país para ver su recorrido.</p>
+    <p class="lead">Desde 2016, encuentros de muralismo y festivales de graffiti de Mendoza a la Amazonía. Toca una parada para ver su mural y su encuentro, o recorre la ruta completa.</p>
   </div>
-  <div class="ruta-grid">
-    <div class="map" data-reveal>
-      <svg viewBox="0 0 480 660" role="img" aria-label="Mapa de Sudamérica con las ciudades intervenidas" data-map></svg>
-      <div class="map-tip" data-tip hidden></div>
+  <div class="rt" data-rt>
+    <ul class="rt-stats" data-rt-stats aria-label="La ruta en números"><!-- generado --></ul>
+    <div class="rt-pills" data-rt-pills role="group" aria-label="Filtrar por país"><!-- generado --></div>
+    <div class="rt-stage">
+      <div class="rt-map" data-rt-map role="region" aria-label="Mapa interactivo de la ruta"></div>
+      <div class="rt-hint" data-rt-hint>Toca el mapa para moverte y hacer zoom</div>
+      <article class="rt-card" data-rt-card aria-live="polite"><!-- generado --></article>
+      <div class="rt-ctrl">
+        <button type="button" class="rt-btn" data-rt-prev aria-label="Parada anterior">&#8592;</button>
+        <button type="button" class="rt-btn rt-play" data-rt-play aria-pressed="false"><span>Recorrer la ruta</span></button>
+        <button type="button" class="rt-btn" data-rt-next aria-label="Parada siguiente">&#8594;</button>
+      </div>
     </div>
-    <div class="ruta-side">
-      <div class="country-pills" data-countries><!-- generado --></div>
-      <ol class="timeline" data-timeline><!-- generado --></ol>
-    </div>
+    <ol class="rt-line" data-rt-line aria-label="Cronología de encuentros"><!-- generado --></ol>
+  </div>
+  <div class="rt-viewer" data-rt-viewer hidden role="dialog" aria-modal="true" aria-label="Foto del mural">
+    <button type="button" class="rt-x" data-rt-close aria-label="Cerrar">&#10005;</button>
+    <figure><img alt="" data-rt-vimg><figcaption data-rt-vcap></figcaption></figure>
   </div>
 </section>
 
@@ -405,5 +415,6 @@
 <script src="/assets/landing-menu.js?v=animal-direct-v1"></script>
 <script src="/assets/extras-compras.js?v=20261219compras1"></script>
 <script src="/assets/rediseno.js?v=20261224galeria1"></script>
+<script src="/assets/ruta-mapa.js?v=20261225ruta1" defer></script>
 </body>
 </html>
