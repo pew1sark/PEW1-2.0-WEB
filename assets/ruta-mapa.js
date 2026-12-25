@@ -200,8 +200,8 @@
     });
   }
   function boundsOpts(maxZoom) {
-    const card = $("[data-rt-card]"), w = WIDE() ? card.offsetWidth + 40 : 20;
-    return { paddingTopLeft: [30, 70], paddingBottomRight: [w, 70], maxZoom, duration: QUIET ? 0 : 1.1, animate: !QUIET };
+    const card = $("[data-rt-card]"), w = WIDE() ? card.offsetWidth + 70 : 30;
+    return { paddingTopLeft: [50, 60], paddingBottomRight: [w, 90], maxZoom, duration: QUIET ? 0 : 1.1, animate: !QUIET };
   }
   function fitAll() {
     if (!map) return;
