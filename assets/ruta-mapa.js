@@ -24,9 +24,8 @@
     D = data;
     stops = data.paradas.map((p) => {
       const ev = p.eventos.slice().sort((a, b) => a.anio - b.anio);
-      const fotos = [];
+      const fotos = (p.fotos || []).slice();
       ev.forEach((e) => e.foto && fotos.push(e.foto));
-      (p.fotos || []).forEach((f) => fotos.push(f));
       return Object.assign({}, p, { eventos: ev, primero: ev[0].anio, todasFotos: fotos });
     }).sort((a, b) => a.primero - b.primero || a.ciudad.localeCompare(b.ciudad));
     stops.forEach((s, i) => (s.n = i + 1));
@@ -208,8 +207,7 @@
     map.flyToBounds(L.latLngBounds(stops.map((s) => [s.lat, s.lon])), boundsOpts(5));
   }
   function flyToStop(s) {
-    const z = Math.max(map.getZoom(), s.zona ? 5.5 : 6.5);
-    const zoom = Math.min(z, 7.5);
+    const zoom = Math.min(Math.max(map.getZoom(), s.zona ? 6 : 7), 8);
     let target = L.latLng(s.lat, s.lon);
     if (WIDE()) { const px = map.project(target, zoom).add([($("[data-rt-card]").offsetWidth + 40) / 2, 0]); target = map.unproject(px, zoom); }
     if (QUIET) map.setView(target, zoom, { animate: false }); else map.flyTo(target, zoom, { duration: 1.25 });
@@ -224,7 +222,7 @@
   function buildMap(Leaf) {
     L = Leaf;
     const el = $("[data-rt-map]");
-    map = L.map(el, { zoomControl: false, scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 3, maxZoom: 13, worldCopyJump: false, maxBounds: [[-62, -120], [22, -20]], maxBoundsViscosity: 0.8, tap: true, dragging: true });
+    map = L.map(el, { zoomControl: false, scrollWheelZoom: false, zoomSnap: 1, minZoom: 3, maxZoom: 13, worldCopyJump: false, maxBounds: [[-62, -120], [22, -20]], maxBoundsViscosity: 0.8, tap: true, dragging: true });
     L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(map);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
@@ -255,6 +253,7 @@
       m.bindTooltip(`<b>${esc(s.ciudad)}</b> ${s.eventos.map((e) => e.anio).join(" · ")}`, { direction: "right", offset: [14, 0], className: "rt-tip", permanent: false });
       m.on("click", () => { stop(); select(i); });
       markers[s.id] = m;
+      const el2 = m.getElement(); if (el2) el2.setAttribute("aria-label", `Parada ${s.n}: ${s.region || s.ciudad}, ${s.pais}`);
     });
     const zcls = () => el.classList.toggle("rt-near", map.getZoom() >= 6);
     map.on("zoomend", zcls); zcls();
