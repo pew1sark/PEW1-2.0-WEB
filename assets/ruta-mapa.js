@@ -200,7 +200,7 @@
   }
   function boundsOpts(maxZoom) {
     const card = $("[data-rt-card]"), w = WIDE() ? card.offsetWidth + 70 : 30;
-    return { paddingTopLeft: [50, 60], paddingBottomRight: [w, 90], maxZoom, duration: QUIET ? 0 : 1.1, animate: !QUIET };
+    return { paddingTopLeft: [50, 14], paddingBottomRight: [w, 14], maxZoom, duration: QUIET ? 0 : 1.1, animate: !QUIET };
   }
   function fitAll() {
     if (!map) return;
