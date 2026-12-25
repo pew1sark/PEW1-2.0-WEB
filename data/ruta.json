@@ -1,0 +1,123 @@
+{
+  "_nota": "Datos del mapa de la sección Ruta. Cada parada es un lugar del mapa con sus encuentros. 'fotos' usa los nombres de /assets/portafolio/ (solo fotos reales de murales). 'enlace' es opcional: pon ahí el link al post o a la página del evento. 'zona': true marca una región (sin ciudad exacta).",
+  "casa": { "ciudad": "Concepción", "lat": -36.827, "lon": -73.05 },
+  "paradas": [
+    {
+      "id": "mendoza", "ciudad": "Mendoza", "pais": "Argentina", "lat": -32.889, "lon": -68.845,
+      "eventos": [
+        { "anio": 2016, "nombre": "7° Encuentro Internacional de Muralismo y Arte Público", "tipo": "Encuentro de muralismo", "enlace": "" }
+      ]
+    },
+    {
+      "id": "cucuta", "ciudad": "Cúcuta", "pais": "Colombia", "lat": 7.894, "lon": -72.508,
+      "eventos": [
+        { "anio": 2016, "nombre": "Encuentro Internacional de Graffiti y Muralismo «Atacarte 8»", "tipo": "Encuentro de graffiti", "enlace": "" },
+        { "anio": 2024, "nombre": "Museo Orígenes", "tipo": "Mural", "enlace": "" }
+      ]
+    },
+    {
+      "id": "pamplona", "ciudad": "Pamplona", "pais": "Colombia", "lat": 7.376, "lon": -72.648,
+      "fotos": [
+        { "img": "pamplona-aguila-puma", "titulo": "Águila y puma" },
+        { "img": "pamplona-aguila-puma-2", "titulo": "Águila y puma" }
+      ],
+      "eventos": [
+        { "anio": 2018, "nombre": "3° Encuentro de Muralismo por la Paz de Nuestros Pueblos", "tipo": "Encuentro de muralismo", "enlace": "" },
+        { "anio": 2023, "nombre": "Casa Orígenes", "tipo": "Mural", "enlace": "", "foto": { "img": "casa-origenes", "titulo": "Mujer, ave y jaguar" } }
+      ]
+    },
+    {
+      "id": "sao-paulo", "ciudad": "São Paulo", "pais": "Brasil", "lat": -23.551, "lon": -46.633,
+      "eventos": [
+        { "anio": 2018, "nombre": "Encuentro Internacional de Graffiti «Taipaz»", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "curitiba", "ciudad": "Curitiba", "pais": "Brasil", "lat": -25.428, "lon": -49.273,
+      "eventos": [
+        { "anio": 2018, "nombre": "Encuentro Internacional de Graffiti «Street of Styles»", "tipo": "Encuentro de graffiti", "enlace": "" },
+        { "anio": 2024, "nombre": "8° Encuentro Internacional de Graffiti «Street of Styles»", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "pucallpa", "ciudad": "Pucallpa", "pais": "Perú", "lat": -8.379, "lon": -74.554,
+      "eventos": [
+        { "anio": 2019, "nombre": "Encuentro de Muralismo y Arte Público «Amazonarte 4»", "tipo": "Encuentro de muralismo", "enlace": "", "foto": { "img": "amazonarte-shipibo", "titulo": "Pueblo Shipibo-Konibo" } }
+      ]
+    },
+    {
+      "id": "norte-de-santander", "ciudad": "Norte de Santander", "pais": "Colombia", "lat": 8.3, "lon": -73.05, "zona": true,
+      "eventos": [
+        { "anio": 2020, "nombre": "5° Encuentro de Muralismo por la Paz de Nuestros Pueblos", "tipo": "Encuentro de muralismo", "enlace": "" },
+        { "anio": 2025, "nombre": "10° Encuentro Internacional de Muralismo «Chizaita»", "tipo": "Encuentro de muralismo", "enlace": "" }
+      ]
+    },
+    {
+      "id": "arauca", "ciudad": "Arauca", "pais": "Colombia", "lat": 7.085, "lon": -70.759,
+      "eventos": [
+        { "anio": 2021, "nombre": "3° Encuentro de Muralismo «Por la Reconciliación con Nuestras Raíces»", "tipo": "Encuentro de muralismo", "enlace": "" }
+      ]
+    },
+    {
+      "id": "chinacota", "ciudad": "Chinácota", "pais": "Colombia", "lat": 7.605, "lon": -72.601,
+      "eventos": [
+        { "anio": 2024, "nombre": "9° Encuentro Internacional de Muralismo por la Paz de Nuestros Pueblos", "tipo": "Encuentro de muralismo", "enlace": "" },
+        { "anio": 2025, "nombre": "Café Santa Helena", "tipo": "Mural", "enlace": "" }
+      ]
+    },
+    {
+      "id": "bogota", "ciudad": "Bogotá", "pais": "Colombia", "lat": 4.711, "lon": -74.072,
+      "eventos": [
+        { "anio": 2024, "nombre": "11ª Surfest Spray Latino · gira Bogotá, Medellín y Cali", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "medellin", "ciudad": "Medellín", "pais": "Colombia", "lat": 6.244, "lon": -75.581,
+      "eventos": [
+        { "anio": 2024, "nombre": "11ª Surfest Spray Latino · gira Bogotá, Medellín y Cali", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "cali", "ciudad": "Cali", "pais": "Colombia", "lat": 3.452, "lon": -76.532,
+      "eventos": [
+        { "anio": 2024, "nombre": "11ª Surfest Spray Latino · gira Bogotá, Medellín y Cali", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "caldera", "ciudad": "Caldera", "pais": "Chile", "lat": -27.067, "lon": -70.817,
+      "eventos": [
+        { "anio": 2025, "nombre": "Hall of Fame Graffiti Chile", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "concepcion", "ciudad": "Concepción", "pais": "Chile", "lat": -36.827, "lon": -73.05, "casa": true,
+      "eventos": [
+        { "anio": 2025, "nombre": "Concegraff · Encuentro de Graffiti y Arte Público", "tipo": "Encuentro de graffiti", "enlace": "" }
+      ]
+    },
+    {
+      "id": "aguaytia", "ciudad": "Aguaytía", "pais": "Perú", "lat": -9.037, "lon": -75.509,
+      "fotos": [
+        { "img": "amazonarte-kakataibo-lider", "titulo": "Guerreros de la Selva, con Marcelo Odicio" }
+      ],
+      "eventos": [
+        { "anio": 2026, "nombre": "VII Encuentro Intercultural Amazonarte · homenaje al pueblo Kakataibo", "tipo": "Encuentro de muralismo", "enlace": "", "foto": { "img": "amazonarte-kakataibo", "titulo": "Guerreros de la Selva" } }
+      ]
+    },
+    {
+      "id": "chile-encargos", "ciudad": "Murales por encargo", "region": "Todo Chile", "pais": "Chile", "lat": -33.449, "lon": -70.669, "zona": true,
+      "fotos": [
+        { "img": "manos", "titulo": "Manos que sostienen" },
+        { "img": "mujer-perro-calle", "titulo": "Compañía" },
+        { "img": "piscina", "titulo": "Fondo marino en piscina" }
+      ],
+      "eventos": [
+        { "anio": 2026, "nombre": "Murales por encargo para casas, negocios y comunidades", "tipo": "Encargos", "enlace": "" }
+      ]
+    }
+  ],
+  "enLinea": [
+    { "anio": 2020, "nombre": "Encuentro Latinoamericano de Arte y Muralismo «Amazonarte 5» · edición en línea", "pais": "Perú" },
+    { "anio": 2023, "nombre": "«Somos Sudakas» · festival latinoamericano de murales digitales, coorganizado por PEW1", "pais": "Perú, Ecuador y Chile" }
+  ]
+}
