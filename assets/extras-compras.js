@@ -29,7 +29,7 @@
   const pop = el(`<div class="pw-pop" role="dialog" aria-modal="true" aria-labelledby="pw-pop-t" hidden>
     <div class="pw-card">
       <button class="pw-x" type="button" aria-label="Cerrar">×</button>
-      <figure class="pw-art"><img src="/assets/obras/sagrado-prohibido-original-paint.jpg?v=2" alt="" loading="lazy"><span class="pw-badge">−30%</span></figure>
+      <figure class="pw-art"><img src="https://raw.githack.com/pew1sark/PEW1-2.0-WEB/vista-previa-rediseno/assets/obras/sagrado-prohibido-original-paint.jpg?v=2" alt="" loading="lazy"><span class="pw-badge">−30%</span></figure>
       <div class="pw-body" data-paso="1">
         <p class="pw-eyebrow">Novedades de PEW1</p>
         <h2 id="pw-pop-t">Arte, sorteos y premios</h2>
@@ -47,7 +47,7 @@
         <h2>Tu código de bienvenida</h2>
         <button class="pw-code" type="button" aria-label="Copiar código ${CODIGO}"><b>${CODIGO}</b><span>Copiar</span></button>
         <p class="pw-lead">Ya quedó guardado: se aplica solo en tu carrito. 30% de descuento en tu primera compra.</p>
-        <a class="pw-go" href="/tienda/#/c/fine-art-print">Ver los prints</a>
+        <a class="pw-go" href="https://raw.githack.com/pew1sark/PEW1-2.0-WEB/vista-previa-rediseno/tienda/#/c/fine-art-print">Ver los prints</a>
       </div>
     </div>
   </div>`);
