@@ -13,12 +13,12 @@
   const WIDE = () => matchMedia("(min-width: 961px)").matches;
   const PAISES = ["Chile", "Argentina", "Brasil", "Perú", "Colombia"];
   const pad2 = (n) => String(n).padStart(2, "0");
-  const photo = (img, sm) => `/assets/portafolio/${sm ? "sm/" : ""}${img}.jpg`;
+  const photo = (img, sm) => `assets/portafolio/${sm ? "sm/" : ""}${img}.jpg`;
 
   let D, stops = [], order = [], cur = -1, curEv = 0, pais = "Todos";
   let map = null, L = null, markers = {}, arcs = {}, playing = false, timer = 0, picked = false;
 
-  fetch("/data/ruta.json", { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { root.classList.add("rt-off"); });
+  fetch("data/ruta.json", { cache: "no-cache" }).then((r) => r.json()).then(init).catch(() => { root.classList.add("rt-off"); });
 
   function init(data) {
     D = data;
@@ -195,8 +195,8 @@
   function loadLeaflet() {
     if (window.L && window.L.map) return Promise.resolve(window.L);
     return new Promise((ok, ko) => {
-      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/assets/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
-      const js = document.createElement("script"); js.src = "/assets/vendor/leaflet/leaflet.js"; js.onload = () => ok(window.L); js.onerror = ko; document.head.appendChild(js);
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
+      const js = document.createElement("script"); js.src = "assets/vendor/leaflet/leaflet.js"; js.onload = () => ok(window.L); js.onerror = ko; document.head.appendChild(js);
     });
   }
   function boundsOpts(maxZoom) {

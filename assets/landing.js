@@ -125,7 +125,7 @@
   const ficha = (d) => { const m = /(Acr[ií]lico[^\n·]*·\s*[\d,.]+\s*[×x]\s*[\d,.]+\s*cm)/i.exec(d || ""); return m ? m[1] : "Acrílico sobre tela · 2026"; };
   const numOf = (p) => { const t = (p.tags || []).find((x) => x.startsWith("n:")); return t ? +t.slice(2) : 99; };
 
-  fetch("/tienda/catalogo.json", { cache: "no-cache" }).then((r) => r.json()).then((cat) => {
+  fetch("tienda/catalogo.json", { cache: "no-cache" }).then((r) => r.json()).then((cat) => {
     // --- obras originales (precio a consultar) ---
     const obras = cat.products.filter((p) => p.collection === "originals").sort((a, b) => numOf(a) - numOf(b));
     const track = $("[data-hs-track]");
@@ -135,8 +135,8 @@
       const tec = f.replace(/\s*·\s*/, " · ");
       return `<article class="obra" style="--s:${(alto / 130).toFixed(3)}">
         <span class="lamp" aria-hidden="true"></span>
-        <a class="frame" href="/tienda/#/p/${esc(p.handle)}" aria-label="Ver ficha de ${esc(t)}">
-          <img src="/assets/obras/${esc(p.handle)}.jpg?v=2" data-alt-src="/tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy" decoding="async">
+        <a class="frame" href="tienda/#/p/${esc(p.handle)}" aria-label="Ver ficha de ${esc(t)}">
+          <img src="assets/obras/${esc(p.handle)}.jpg?v=2" data-alt-src="tienda/${esc(p.images[0])}" alt="${esc(t)}, obra ${ROMAN[n] || n} de la serie Animal Interior" loading="lazy" decoding="async">
         </a>
         <div class="cartela">
           <span class="n">N.º ${ROMAN[n] || n} · Animal Interior</span>
@@ -145,13 +145,13 @@
           <p>${esc(tec)}</p>
           <div class="acts">
             <a class="main" href="${wa(`Hola PEW1, me interesa la obra original «${t}» (${ROMAN[n] || n} de la serie Animal Interior). ¿Me puedes enviar su valor y disponibilidad?`)}" target="_blank" rel="noopener">Consultar valor</a>
-            <a href="/tienda/#/p/${esc(p.handle)}">Ver ficha</a>
+            <a href="tienda/#/p/${esc(p.handle)}">Ver ficha</a>
           </div>
         </div>
       </article>`;
     }).join("") + `<div class="obra end"><span class="pill">Texto de sala</span><h3>Animal Interior</h3>
         <p>Ocho obras, ocho almas. Conoce la serie completa, su historia y las piezas por revelar.</p>
-        <a class="btn" href="/animal-interior/">Ver la serie</a></div>`;
+        <a class="btn" href="animal-interior/">Ver la serie</a></div>`;
     $$(".frame img", track).forEach((im) => {
       const fit = () => { if (im.naturalWidth) im.parentNode.style.setProperty("--ar", (im.naturalWidth / im.naturalHeight).toFixed(4)); layout(); };
       im.addEventListener("load", fit, { once: true });
@@ -172,18 +172,18 @@
     const pNum = (p) => { const k = p.images.find((i) => NUM[i] != null); return k ? NUM[k] : 99; };
     const prints = cat.products.filter((p) => p.collection === "fine-art-print").sort((a, b) => pNum(a) - pNum(b));
     const vOf = (p, mode) => p.variants.find((v) => v.options[0] === (mode === "con" ? "Enmarcado" : "Sin marco")) || p.variants[0];
-    const artOf = (p) => { const src = p.images.find((i) => !/-(sin-marco|enmarcado)\.jpg(\?|$)/.test(i)) || p.images[0]; return ORIG[src] ? `/assets/obras/${ORIG[src]}.jpg?v=2` : `/tienda/${src}`; };
+    const artOf = (p) => { const src = p.images.find((i) => !/-(sin-marco|enmarcado)\.jpg(\?|$)/.test(i)) || p.images[0]; return ORIG[src] ? `assets/obras/${ORIG[src]}.jpg?v=2` : `tienda/${src}`; };
     const pBox = $("[data-prints]");
     pBox.innerHTML = prints.map((p, i) => {
       const t = prettyTitle(p.title).replace(/^Fine Art Print\s*[-–·]?\s*/i, "");
       return `<article class="print" data-reveal style="--d:${(i % 4) * 0.08}s" data-h="${esc(p.handle)}">
-        <a class="mount" href="/tienda/#/p/${esc(p.handle)}" aria-label="Fine art print ${esc(t)}">
+        <a class="mount" href="tienda/#/p/${esc(p.handle)}" aria-label="Fine art print ${esc(t)}">
           <span class="paper"><img src="${esc(artOf(p))}" alt="Fine art print de ${esc(t)} con margen blanco" loading="lazy" decoding="async"><span class="ed">1/20</span><span class="sig">PEW1</span></span>
           <span class="moldura" aria-hidden="true"></span>
         </a>
         <div class="pinfo"><h3>${esc(t)}</h3><span class="pp"></span></div>
         <span class="pt"></span>
-        <a class="buy" href="/tienda/#/p/${esc(p.handle)}">Comprar</a>
+        <a class="buy" href="tienda/#/p/${esc(p.handle)}">Comprar</a>
       </article>`;
     }).join("");
     if (prints[0]) {
@@ -197,7 +197,7 @@
       $("[data-spec-marco]").hidden = mode !== "con";
       prints.forEach((p) => {
         const card = pBox.querySelector(`[data-h="${p.handle}"]`), v = vOf(p, mode);
-        const href = `/tienda/#/p/${p.handle}/${v.id}`;
+        const href = `tienda/#/p/${p.handle}/${v.id}`;
         $(".pp", card).innerHTML = precioHTML(v);
         $(".pt", card).textContent = mode === "con" ? "Enmarcado · A3 · listo para colgar" : "Sin marco · A3 · listo para enmarcar";
         $(".mount", card).href = href; $(".buy", card).href = href;
@@ -210,14 +210,14 @@
     });
     setMode("sin");
     watch($("[data-prints]"));
-  }).catch(() => { $("[data-hs-track]").innerHTML = `<p class="lead" style="padding:0 var(--pad)">Mira las obras en <a href="/animal-interior/">la serie Animal Interior</a>.</p>`; });
+  }).catch(() => { $("[data-hs-track]").innerHTML = `<p class="lead" style="padding:0 var(--pad)">Mira las obras en <a href="animal-interior/">la serie Animal Interior</a>.</p>`; });
 
   let GALLERY = [];
-  fetch("/data/portafolio.json", { cache: "no-cache" }).then((r) => r.json()).then((pf) => {
+  fetch("data/portafolio.json", { cache: "no-cache" }).then((r) => r.json()).then((pf) => {
     // --- murales destacados (tarjetas apiladas) ---
     $("[data-stack]").innerHTML = pf.destacados.map((m, i) => `
       <article class="stack-card" style="--i:${i}">
-        <img src="/assets/portafolio/${esc(m.img)}.jpg" alt="${esc(m.titulo)}${m.lugar ? ", " + esc(m.lugar) : ""}" loading="${!LIGHT && i < 2 ? "eager" : "lazy"}" decoding="async">
+        <img src="assets/portafolio/${esc(m.img)}.jpg" alt="${esc(m.titulo)}${m.lugar ? ", " + esc(m.lugar) : ""}" loading="${!LIGHT && i < 2 ? "eager" : "lazy"}" decoding="async">
         <div class="stack-info">
           <div>
             <div class="where">${m.lugar ? `<span>${esc(m.lugar)}</span>` : ""}${m.anio ? `<span class="y">${esc(m.anio)}</span>` : ""}</div>
@@ -233,7 +233,7 @@
     const g = $("[data-gallery]");
     g.innerHTML = GALLERY.map((it, i) => `
       <figure class="tile" data-cat="${esc(it.cat)}" data-i="${i}" data-ar="${it.w && it.h ? (it.w / it.h).toFixed(4) : 1.33}" tabindex="0" role="button" aria-label="Ampliar ${esc(it.titulo)}">
-        <img src="/assets/portafolio/sm/${esc(it.img)}.jpg" alt="${esc(it.titulo)}" loading="lazy">
+        <img src="assets/portafolio/sm/${esc(it.img)}.jpg" alt="${esc(it.titulo)}" loading="lazy">
         <figcaption><span>${esc(it.titulo)}</span>${it.lugar ? `<span>${esc(it.lugar)}</span>` : ""}</figcaption>
       </figure>`).join("");
     setFilter("todo");
@@ -302,13 +302,13 @@
   }
   function showLb() {
     const it = GALLERY[lbList[lbPos]];
-    lb.style.setProperty("--lb-bg", `url("/assets/portafolio/sm/${it.img}.jpg")`);
+    lb.style.setProperty("--lb-bg", `url("assets/portafolio/sm/${it.img}.jpg")`);
     lbImg.classList.remove("on");
-    const src = `/assets/portafolio/${it.img}.jpg`;
+    const src = `assets/portafolio/${it.img}.jpg`;
     const pre = new Image(); pre.onload = pre.onerror = () => { lbImg.src = src; lbImg.alt = it.titulo; requestAnimationFrame(() => lbImg.classList.add("on")); }; pre.src = src;
     const CAT = { murales: "Mural", graffiti: "Graffiti", viajes: "Viaje", proceso: "Proceso", "3d": "Lab 3D" };
     lbCap.innerHTML = `<span class="lb-n">${String(lbPos + 1).padStart(2, "0")} / ${String(lbList.length).padStart(2, "0")}</span><b>${esc(it.titulo)}</b><span>${[CAT[it.cat], it.lugar].filter(Boolean).map(esc).join(" · ")}</span>`;
-    [1, -1].forEach((d) => { const n = GALLERY[lbList[(lbPos + d + lbList.length) % lbList.length]]; if (n) new Image().src = `/assets/portafolio/${n.img}.jpg`; });
+    [1, -1].forEach((d) => { const n = GALLERY[lbList[(lbPos + d + lbList.length) % lbList.length]]; if (n) new Image().src = `assets/portafolio/${n.img}.jpg`; });
   }
   const step = (d) => { lbPos = (lbPos + d + lbList.length) % lbList.length; showLb(); };
   const closeLb = () => { lb.hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); };
@@ -399,7 +399,7 @@
     box.style.setProperty("--t", T + "ms");
     const items = obras.map((p) => { const n = numOf(p), t = prettyTitle(p.title); return { n, t, r: ROMAN[n] || n, f: ficha(p.description), h: p.handle, alt: p.images[0] }; });
     stage.innerHTML = items.map((it, i) => `<figure class="st" data-i="${i}" data-pos="${i === 0 ? 0 : "x"}"${i === 0 ? ' style="--ar:.849"' : ""}>
-      <img src="/assets/obras/${esc(it.h)}.jpg?v=2" data-alt-src="/tienda/${esc(it.alt)}" alt="${esc(it.t)}, obra ${it.r} de la serie Animal Interior" ${i < 3 || i === N - 1 ? "" : 'loading="lazy"'} decoding="async"></figure>`).join("");
+      <img src="assets/obras/${esc(it.h)}.jpg?v=2" data-alt-src="tienda/${esc(it.alt)}" alt="${esc(it.t)}, obra ${it.r} de la serie Animal Interior" ${i < 3 || i === N - 1 ? "" : 'loading="lazy"'} decoding="async"></figure>`).join("");
     dots.innerHTML = items.map(() => "<i></i>").join("");
     const figs = $$(".st", stage), ds = $$("i", dots);
     figs.forEach((f) => {
@@ -422,7 +422,7 @@
     stage.addEventListener("click", (e) => {
       const f = e.target.closest(".st"); if (!f) return;
       const pos = +f.dataset.pos;
-      if (pos === 0) location.href = `/tienda/#/p/${items[+f.dataset.i].h}`; else if (!isNaN(pos)) show(+f.dataset.i);
+      if (pos === 0) location.href = `tienda/#/p/${items[+f.dataset.i].h}`; else if (!isNaN(pos)) show(+f.dataset.i);
     });
     $("[data-stage-prev]").addEventListener("click", () => show(cur - 1));
     $("[data-stage-next]").addEventListener("click", () => show(cur + 1));
