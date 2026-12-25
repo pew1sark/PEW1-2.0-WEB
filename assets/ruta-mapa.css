@@ -20,6 +20,8 @@
 .rt-stage{position:relative;height:clamp(560px,74vh,720px);background:var(--mist,#f2f2f0);overflow:hidden;border:1px solid var(--line)}
 .rt-map{position:absolute;inset:0;z-index:0;background:#eceae6;font:inherit}
 .rt-map .leaflet-tile-pane{filter:grayscale(.9) contrast(1.04) brightness(1.04)}
+/* evita las rayitas entre teselas con zoom fraccionario */
+.rt-map img.leaflet-tile{width:256.6px!important;height:256.6px!important}
 .rt-map .leaflet-control-attribution{font:400 10px/1.4 var(--body);background:rgba(255,255,255,.8)}
 .rt-map .leaflet-control-zoom{border:0;box-shadow:0 6px 20px rgba(0,0,0,.12);margin:0 18px 70px 0}
 .rt-map .leaflet-control-zoom a{border-radius:0!important;width:38px;height:38px;line-height:38px;color:var(--ink);font:500 20px/38px var(--body)}
