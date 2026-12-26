@@ -161,7 +161,7 @@
     const abrir = esAndroid
       ? `<a class="btn ghost" href="${esc(urlNavegador())}" data-abrir-navegador>Abrir en el navegador</a>`
       : `<button class="btn ghost" type="button" data-copiar-carrito>Copiar enlace del carrito</button>`;
-    const paso = esAndroid ? "" : `<br>Toca <b>···</b> arriba a la derecha y elige <b>Abrir en el navegador externo</b>, o copia el enlace y pégalo en Safari.`;
+    const paso = esAndroid ? "" : `<span class="iab-paso">Toca <b>···</b> arriba a la derecha y elige <b>Abrir en el navegador externo</b>, o copia el enlace y pégalo en Safari.</span>`;
     return `<span class="iab-opciones">${abrir} <a class="btn ghost" href="${WA(textoPedidoWA())}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>${paso}</span>`;
   }
   function activarOpcionesOtroNavegador(root) {
@@ -921,7 +921,7 @@
       // Carrito traído desde la app de Instagram o Facebook (?abrir=carrito&c=variante:cantidad,…).
       try {
         const q = new URLSearchParams(location.search);
-        if (q.get("abrir") === "carrito") { /* vista previa */
+        if (q.get("abrir") === "carrito") {
           const traidos = String(q.get("c") || "").split(",").slice(0, 30).map((x) => x.split(":"))
             .filter(([v, n]) => /^[A-Za-z0-9_-]{1,30}$/.test(v || "") && /^\d{1,2}$/.test(n || "") && +n > 0 && findVariant(v));
           if (traidos.length) cart.write(traidos.map(([v, n]) => ({ v, q: Math.min(+n, 20) })));
