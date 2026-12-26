@@ -136,7 +136,7 @@
   // Navegadores dentro de Instagram, Facebook, Messenger o Threads: a veces no dejan conectar
   // con el servicio de pago ("Failed to fetch"). Se ofrece abrir el mismo carrito en el navegador.
   const UA = navigator.userAgent || "";
-  const enAppSocial = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Barcelona|Threads/i.test(UA);
+  const enAppSocial = /iab=1/.test(location.search) || /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Barcelona|Threads/i.test(UA);
   const esAndroid = /Android/i.test(UA);
   const errorDeRed = (e) => e instanceof TypeError || /failed to fetch|load failed|networkerror|network request failed/i.test(String(e && e.message));
   // Enlace a este mismo carrito (sirve en otro navegador, que no comparte el carrito guardado).
@@ -921,7 +921,7 @@
       // Carrito traído desde la app de Instagram o Facebook (?abrir=carrito&c=variante:cantidad,…).
       try {
         const q = new URLSearchParams(location.search);
-        if (q.get("abrir") === "carrito") {
+        if (q.get("abrir") === "carrito") { /* vista previa */
           const traidos = String(q.get("c") || "").split(",").slice(0, 30).map((x) => x.split(":"))
             .filter(([v, n]) => /^[A-Za-z0-9_-]{1,30}$/.test(v || "") && /^\d{1,2}$/.test(n || "") && +n > 0 && findVariant(v));
           if (traidos.length) cart.write(traidos.map(([v, n]) => ({ v, q: Math.min(+n, 20) })));
