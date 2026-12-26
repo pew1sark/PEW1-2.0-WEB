@@ -132,6 +132,45 @@
   const piezaUnica = (p) => p.unique === true || p.collection === "originals";
   const rutaColeccion = (c) => c.parent ? `#/c/${esc(c.parent)}/${esc(c.handle)}` : `#/c/${esc(c.handle)}`;
   const WA = (txt) => `https://wa.me/${esc(CFG.whatsapp || "56935733021")}?text=${encodeURIComponent(txt)}`;
+
+  // Navegadores dentro de Instagram, Facebook, Messenger o Threads: a veces no dejan conectar
+  // con el servicio de pago ("Failed to fetch"). Se ofrece abrir el mismo carrito en el navegador.
+  const UA = navigator.userAgent || "";
+  const enAppSocial = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Barcelona|Threads/i.test(UA);
+  const esAndroid = /Android/i.test(UA);
+  const errorDeRed = (e) => e instanceof TypeError || /failed to fetch|load failed|networkerror|network request failed/i.test(String(e && e.message));
+  // Enlace a este mismo carrito (sirve en otro navegador, que no comparte el carrito guardado).
+  function urlCarrito() {
+    const c = cart.read().filter((i) => /^[A-Za-z0-9_-]{1,30}$/.test(i.v) && i.q > 0).slice(0, 30)
+      .map((i) => i.v + ":" + i.q).join(",");
+    return `https://${location.host}/tienda/?abrir=carrito${c ? "&c=" + encodeURIComponent(c) : ""}`;
+  }
+  function urlNavegador() {
+    const u = new URL(urlCarrito());
+    if (!esAndroid) return u.href;
+    return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(u.href)};end`;
+  }
+  function textoPedidoWA() {
+    const lines = cart.lines(), t = totals(lines);
+    return "Hola PEW1, quiero comprar en la tienda y no pude pagar con Mercado Pago:\n" + lines.map((l) =>
+      `• ${prettyTitle(l.p.title)}${l.v.title ? " (" + l.v.title + ")" : ""} x${l.q} — ${clp(l.v.price * l.q)}`).join("\n") +
+      `\nTotal: ${clp(t.total)}`;
+  }
+  // Opciones cuando el pago no puede salir desde este navegador.
+  function opcionesOtroNavegador() {
+    const abrir = esAndroid
+      ? `<a class="btn ghost" href="${esc(urlNavegador())}" data-abrir-navegador>Abrir en el navegador</a>`
+      : `<button class="btn ghost" type="button" data-copiar-carrito>Copiar enlace del carrito</button>`;
+    const paso = esAndroid ? "" : `<br>Toca <b>···</b> arriba a la derecha y elige <b>Abrir en el navegador externo</b>, o copia el enlace y pégalo en Safari.`;
+    return `<span class="iab-opciones">${abrir} <a class="btn ghost" href="${WA(textoPedidoWA())}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>${paso}</span>`;
+  }
+  function activarOpcionesOtroNavegador(root) {
+    const b = root && root.querySelector("[data-copiar-carrito]");
+    if (b) b.onclick = async () => {
+      try { await navigator.clipboard.writeText(urlCarrito()); b.textContent = "Enlace copiado"; }
+      catch (_) { prompt("Copia este enlace y ábrelo en tu navegador:", urlCarrito()); }
+    };
+  }
   const inStock = (v) => v.stock == null || v.stock > 0;
   const productAvailable = (p) => p.variants.some(inStock);
   const minPrice = (p) => Math.min(...p.variants.map((v) => v.price));
@@ -624,6 +663,7 @@
           </div>
           <label>Notas para el pedido (opcional)<textarea name="notas" rows="2" placeholder=" ">${esc(saved.notas)}</textarea></label>
           <label class="check"><input type="checkbox" name="acepto" required ${saved.acepto ? "checked" : ""}> Acepto las condiciones de <a href="#/info/despacho">despacho</a> y <a href="#/info/cambios">cambios y devoluciones</a>.</label>
+          ${enAppSocial ? `<p class="note iab-aviso" data-iab-aviso>Estás comprando desde la app de ${/Instagram/i.test(UA) ? "Instagram" : "Facebook"}. Si el pago no abre, termina la compra en tu navegador con el mismo carrito. ${opcionesOtroNavegador()}</p>` : ""}
           <p class="err" data-err>${hayUnicaNoVerificada ? "Una pieza única ya no tiene disponibilidad confirmada. Quítala y vuelve a comprobar su ficha." : ""}</p>
           <button class="btn" type="submit" ${esperando || hayUnicaNoVerificada || soloCoordinar ? "disabled" : ""}>${hayUnicaNoVerificada ? "Disponibilidad por confirmar" : esperando ? "Confirma el código para continuar" : soloCoordinar ? "Código para compra coordinada" : "Pagar " + clp(t.total) + " con Mercado Pago"}</button>
           <p class="mp">Pago seguro en Mercado Pago · tarjetas de crédito, débito y transferencia</p>
@@ -689,6 +729,7 @@
     });
     $$("[data-rm]").forEach((b) => b.onclick = () => { cart.set(b.dataset.rm, 0); viewCart(); });
     $("[data-checkout]").onsubmit = checkout;
+    activarOpcionesOtroNavegador($("[data-iab-aviso]", app));
     const cf = $("[data-cupon]");
     if (cf) cf.onsubmit = (e) => {
       e.preventDefault();
@@ -778,7 +819,10 @@
       track("begin_checkout", { items: its, value });
       setTimeout(() => { location.href = out.init_point; }, window.fbq || window.gtag ? 400 : 0);
     } catch (e) {
-      err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
+      if (errorDeRed(e)) {
+        err.innerHTML = `No pudimos conectar con Mercado Pago desde este navegador. No se hizo ningún cobro. ${opcionesOtroNavegador()}`;
+        activarOpcionesOtroNavegador(err);
+      } else err.textContent = e.message + " Intenta de nuevo o escríbenos por WhatsApp.";
       if (metodos) metodos.disabled = false;
       btn.disabled = false;
       btn.textContent = "Pagar con Mercado Pago";
@@ -874,6 +918,16 @@
       // Las fichas de los anuncios se muestran sin esperar un servicio de stock lento.
       // La disponibilidad se completa en la misma tarjeta cuando llega la respuesta.
       if (!/^#\/?c\/fine-art-print\/?$/.test(location.hash)) await esperaStock;
+      // Carrito traído desde la app de Instagram o Facebook (?abrir=carrito&c=variante:cantidad,…).
+      try {
+        const q = new URLSearchParams(location.search);
+        if (q.get("abrir") === "carrito") {
+          const traidos = String(q.get("c") || "").split(",").slice(0, 30).map((x) => x.split(":"))
+            .filter(([v, n]) => /^[A-Za-z0-9_-]{1,30}$/.test(v || "") && /^\d{1,2}$/.test(n || "") && +n > 0 && findVariant(v));
+          if (traidos.length) cart.write(traidos.map(([v, n]) => ({ v, q: Math.min(+n, 20) })));
+          history.replaceState(null, "", location.pathname + "#/carrito");
+        }
+      } catch (_) { /* enlace dañado: se abre la tienda normal */ }
       // Limpia del carrito variantes que ya no existen en el catálogo.
       cart.write(cart.read().filter((i) => { const f = findVariant(i.v); return f && vendible(f.p); }));
       window.addEventListener("hashchange", route);
